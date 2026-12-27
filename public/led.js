@@ -13,7 +13,7 @@ export function status(t) {
   return [NAME[t.at] ?? (t.at ?? '').slice(0, 5), // 긴 이름은 다섯 글자에서 자른다
     t.stops === null || t.stops === undefined ? '운행' : ahead(t.stops)];
 }
-const right = s => cell(s, W - width(s), width(s), R);
+const right = s => { const w = Math.max(40, width(s)); return cell(s, W - w, w, R, w); }; // '도착'·'출발'도 '전 역'과 줄을 맞춘다
 // 행선지 뒤에 붙는 말. 1호선에서 영등포가 종점인 것은 광명에서 오는 네 칸짜리 셔틀뿐이고, 실물도 '영등포 4량'으로 적는다
 const tail = t => t.kind || (t.line === 0 && t.dest === '영등포' ? '4량' : '행');
 // 전광판 한 장(같은 방향 열차 셋까지)의 글자 배치. 열차가 바로 앞 역까지 오면 안내 글과 번갈아 보인다
