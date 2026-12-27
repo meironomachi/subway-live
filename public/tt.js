@@ -12,7 +12,7 @@ export function timetable(l) {
   return files.get(l);
 }
 // 이 역에 다음으로 오는 열차를 방향마다 하나씩. 여기서 끝나는 열차와 표가 따로인 직통열차는 뺀다
-export function nextTrains(tt, line, station, now) {
+export function nextTrains(tt, line, station, now, at0 = now) { // at0: 열차 위치를 셀 시각
   const at = tt.n.indexOf(station), best = new Map();
   tt.t.forEach(p => {
     if (p.e || p.k === '직통') return;
@@ -24,7 +24,7 @@ export function nextTrains(tt, line, station, now) {
         for (const [t0, f] of p[dayType(mid)]) {
           const prof = p.p[f], eta = mid + (t0 + prof[i]) * 1e3;
           if (eta < now || eta >= (best.get(dir)?.eta ?? Infinity)) continue;
-          const gone = prof.findLastIndex(x => mid + (t0 + x) * 1e3 <= now);
+          const gone = prof.findLastIndex(x => mid + (t0 + x) * 1e3 <= at0);
           best.set(dir, { line, dir, dest: p.d ?? tt.n[p.s.at(-1)], next, kind: p.k, eta, stops: gone < 0 ? null : i - gone, state: '', msg: '', last: false, plan: true });
         }
       }

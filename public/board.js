@@ -32,6 +32,6 @@ export function boards(tt, line, station, trains, now, asked = now) {
   const pool = usable(tt, line, station, trains, asked), dir = t => directionOf(tt, line, station, t), rank = t => t.eta ?? now + (t.stops ?? 99) * 2 * MIN;
   return pick(tt, line, station, pool, now).map(a => {
     const d = a.plan ? a.dir : dir(a), next = d === null ? [] : pool.filter(t => t !== a && t.state !== '출발' && rank(t) >= rank(a) && dir(t) === d).sort((x, y) => rank(x) - rank(y));
-    return fillPlan(tt, line, station, [a, ...next].slice(0, 3));
+    return fillPlan(tt, line, station, [a, ...next].slice(0, 3), now);
   });
 }
