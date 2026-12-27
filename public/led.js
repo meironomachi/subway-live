@@ -4,8 +4,11 @@ export const W = 208, H = 54; // 가로 13자, 세로 3줄(줄마다 18점)
 const O = '#ff9c2e', G = '#23e25b', R = '#ff2f3f', width = s => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2000 ? 16 : 8), 0);
 const cell = (s, x, w, c, spread = 0) => ({ s, x, w, c, spread });
 const minutes = (t, now) => Math.max(1, Math.round((t.eta - now) / 60e3));
+// 실물에는 '당역 진입'이 없다. 역에 들어오는 중이면 아직 '전역 출발'이고, 서면 '당역 도착'이다
+const real = t => t.stops === 0 && t.state === '진입' ? { ...t, stops: 1, at: '전역', state: '전역 출발' } : t;
 // 열차 하나 -> 행선지, 지금 있는 역, 상태
 export function status(t, now) {
+  t = real(t);
   const left = t.eta === null ? '운행' : minutes(t, now) < 100 ? `${minutes(t, now)}분` : '';
   if (t.plan) return [new Date(t.eta + 9 * 3600e3).toISOString().slice(11, 16), left];
   if (t.stops === 0 && !t.parked) return ['당역', t.state || '도착'];
@@ -14,6 +17,7 @@ export function status(t, now) {
 }
 // 전광판 한 장(같은 방향 열차 셋까지)의 글자 배치. 열차가 바로 앞 역까지 오면 안내 글과 번갈아 보인다
 export function sheet(list, now, notice = Math.floor(now / 4e3) % 2 === 1) {
+  list = list.map(real);
   const t = list[0], word = t && !t.plan && !t.parked && (t.stops === 0 || t.stops === 1) ? (t.stops === 0 ? t.state || '도착' : /^전역 /.test(t.state) ? t.state.slice(3) : '') : '';
   if (notice && word) {
     const kind = t.kind || '행', at = t.stops ? '전 역' : '당 역', line = (y, parts) => { let x = Math.max(0, Math.floor((W - parts.reduce((a, [s]) => a + width(s), 0)) / 2)); return { y, cells: parts.map(([s, c]) => { const r = cell(s, x, width(s), c); x += r.w; return r; }) }; };

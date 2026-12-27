@@ -151,6 +151,9 @@ test('전광판: 셋까지 가까운 순서, 바로 앞 역이면 안내 글, �
   assert.deepEqual(s.map(x => x.at), ['영등포', '용산', '종로3가']);
   assert.deepEqual(sheet(s, now, false)[0].cells.map(c => c.s), ['서동탄', '행', '영등포', '출발']);
   assert.equal(sheet(s, now, true)[2].cells.map(c => c.s).join(''), '전 역을 출발하였습니다');
+  const come = [t('인천', '신도림', 0, { state: '진입' })];
+  assert.deepEqual(sheet(come, now, false)[0].cells.map(c => c.s), ['인천', '행', '전역', '출발']); assert.equal(sheet(come, now, true)[2].cells.map(c => c.s).join(''), '전 역을 출발하였습니다');
+  assert.deepEqual(sheet([t('인천', '신도림', 0, { state: '도착' })], now, false)[0].cells.map(c => c.s), ['인천', '행', '당역', '도착']);
   for (const n of [true, false]) for (const r of sheet(s, now, n)) for (const c of r.cells) { assert.ok(c.x + c.w <= 208); for (const ch of c.s) assert.ok(font[ch], ch); }
   for (const k of Object.keys(DATA.stations)) for (const ch of k) assert.ok(font[ch], ch);
   assert.equal(b.find(x => x[0].plan).length, 3); // 시각표뿐인 방향도 세 줄
