@@ -2,7 +2,7 @@
 import DATA from './public/stations.json' with { type: 'json' };
 
 const API = 'http://swopenapi.seoul.go.kr/api/subway';
-const CACHE_SEC = 20;
+const CACHE_SEC = 25;
 // API의 노선 번호 -> stations.json 의 노선 순번
 export const LINE = { 1001: 0, 1002: 1, 1003: 2, 1004: 3, 1005: 4, 1006: 5, 1007: 6, 1008: 7, 1009: 8, 1063: 9, 1067: 10, 1075: 11, 1077: 12, 1065: 13, 1093: 14, 1081: 15, 1032: 16, 1092: 21, 1094: 22 };
 // API가 노선도와 다른 이름으로 부르는 역. 앞에서부터 모두 물어보고 합친다.
@@ -19,6 +19,8 @@ export const ALIAS = {
 export const kst = s => { const t = Date.parse(String(s).replace(' ', 'T').slice(0, 19) + '+09:00'); return Number.isNaN(t) ? null : t; };
 const STATE = { 0: '진입', 1: '도착', 2: '출발', 3: '전역 출발', 4: '전역 진입', 5: '전역 도착' };
 
+const NAME = { 서울역: '서울', 총신대입구: '이수', 능길: '신길온천' };
+const plain = s => { const n = String(s ?? '').replace(/\(.*\)/, '').trim(); return NAME[n] ?? n; };
 // API 한 줄 -> 화면에 쓸 값. 노선도에 없는 노선이거나 10분 넘게 묵은 정보는 버린다.
 export function toTrain(r, now) {
   const line = LINE[r.subwayId], at = kst(r.recptnDt);
@@ -29,20 +31,29 @@ export function toTrain(r, now) {
   const stops = code <= 2 ? 0 : code <= 5 ? 1 : n ? Number(n[1]) : ord;
   const sec = Number(r.barvlDt);
   const kind = r.btrainSttus && r.btrainSttus !== '일반' ? r.btrainSttus : '';
+  // 6호선은 행선지가 '응암순환'으로 온다. 응암에서는 역촌 쪽으로 돈다
+  const dest = plain(r.bstatnNm || head.replace(/행.*$/, '')).replace(/^응암순환$/, '응암');
   return {
-    line, dir: r.updnLine ?? '', dest: (r.bstatnNm || head.replace(/행.*$/, '')).replace(/\(.*\)/, '').trim(), way: way.replace(/\s*\(.*\)/, '').trim(),
+    line, dir: r.updnLine ?? '', dest, way: way.replace(/\s*\(.*\)/, '').trim().replace(/^응암순환방면$/, '역촌방면'),
+    at: plain(r.arvlMsg3 || msg.match(/\((.+)\)$/)?.[1]), // 지금 열차가 있는 역
     // 받은 뒤 흐른 시간을 빼지 않고 도착 예정 시각으로 넘긴다. 초를 주지 않는 노선은 null
     eta: sec > 0 && at !== null ? at + sec * 1000 : null,
     stops, state: STATE[code] ?? '', msg, kind, last: r.lstcarAt === '1',
   };
 }
 
+// 서울시 서버가 이따금 끊기므로 한 번 더 물어본다
+async function ask(url, get, again = true) {
+  try {
+    const r = await get(url, { signal: AbortSignal.timeout(5000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } catch (e) { if (again) return ask(url, get, false); throw e; }
+}
 export async function arrivals(key, apiKey, now = Date.now(), get = fetch) {
   const names = ALIAS[key] ?? [key], lines = DATA.stations[key].map(l => l[0]);
   const rows = (await Promise.all(names.map(async n => {
-    const r = await get(`${API}/${encodeURIComponent(apiKey)}/json/realtimeStationArrival/0/40/${encodeURIComponent(n)}`, { signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const d = await r.json(), code = d.errorMessage?.code ?? d.code;
+    const d = await ask(`${API}/${encodeURIComponent(apiKey)}/json/realtimeStationArrival/0/40/${encodeURIComponent(n)}`, get), code = d.errorMessage?.code ?? d.code;
     if (code === 'INFO-200') return []; // 해당하는 데이터가 없음
     if (code && code !== 'INFO-000') throw new Error(code);
     return d.realtimeArrivalList ?? [];

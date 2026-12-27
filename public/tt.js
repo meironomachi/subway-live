@@ -42,12 +42,23 @@ export function directionOf(tt, line, station, t) {
   }
   return null;
 }
-// 남은 시간이 오지 않는 열차(1호선 등)가 첫차 시각을 기다리며 서 있는지. 40분 전부터 곧 닿을 무렵까지 시각표에 같은 방향 열차가 하나도 없으면 그렇게 본다
-export function waiting(tt, line, station, t, now) {
-  const dir = directionOf(tt, line, station, t); if (t.eta !== null || dir === null) return false;
-  const at = tt.n.indexOf(station), a = now - 40 * 60e3, b = now + ((t.stops ?? 0) * 4 + 10) * 60e3;
-  return !tt.t.some(p => p.s.some((s, i) => s === at && i < p.s.length - 1 && (line === 5 && LOOP[5] === station ? tt.n[p.s[i + 1]] : String(p.w)) === dir
-    && [midnight(now) - DAY, midnight(now)].some(mid => p[dayType(mid)].some(([t0, f]) => { const e = mid + (t0 + p.p[f][i]) * 1e3; return e >= a && e <= b; }))));
+// 남은 시간이 오지 않는 열차(코레일 노선)의 도착 시각을 지금 있는 역과 시각표로 셈한다.
+// 같은 행선지의 열차 가운데 그 역을 지금과 가장 가까운 때에 지나는 것을 고른다. 아직 떠날 때가 아니면 서 있는 열차이므로 시각표대로 둔다
+export function estimate(tt, station, t, now) {
+  if (t.eta !== null || !t.at) return t;
+  const from = tt.n.indexOf(t.at), to = tt.n.indexOf(station), pick = strict => {
+    let best = null;
+    for (const p of tt.t) {
+      if (strict && ((p.d ?? tt.n[p.s.at(-1)]) !== t.dest || (p.k === '급행') !== (t.kind === '급행'))) continue;
+      const i = p.s.indexOf(from), j = p.s.indexOf(to, Math.max(i, 0)); if (i < 0 || j < 0 || !strict && p.s.indexOf(tt.n.indexOf(t.dest), j) < 0) continue;
+      for (const mid of [midnight(now) - DAY, midnight(now)]) for (const [t0, f] of p[dayType(mid)]) {
+        const a = mid + (t0 + p.p[f][i]) * 1e3, gap = a - now; if (gap < -40 * 60e3 || gap > 120 * 60e3 || best && Math.abs(gap) >= Math.abs(best.gap)) continue;
+        best = { gap, run: (p.p[f][j] - p.p[f][i]) * 1e3 };
+      }
+    }
+    return best;
+  }, b = pick(true) ?? pick(false);
+  return b ? { ...t, eta: now + Math.max(b.gap > 3 * 60e3 ? b.gap : 0, 0) + b.run, est: true, parked: b.gap > 3 * 60e3 } : t;
 }
 // 2호선은 도는 열차도 실시간 정보에 성수행으로 온다. 시각표에서 가장 가까운 열차가 성수에서 끝날 때만 성수행으로 둔다
 export function loopName(tt, station, t, now) {
@@ -60,11 +71,3 @@ export function loopName(tt, station, t, now) {
   return best.end && best.d < 180e3 ? '성수' : /^[내외]선/.test(t.dir) ? t.dir.slice(0, 2) + '순환' : '순환';
 }
 export const bound = dest => /순환$/.test(dest) ? dest : dest + '행';
-// 실시간 열차에 시각표를 더한다. 방향마다 하나씩
-export function merge(tt, line, station, live, now) {
-  const have = live.map(t => directionOf(tt, line, station, t)); if (have.includes(null)) return live; // 방향을 모르는 열차가 있으면 섞지 않는다
-  const plan = nextTrains(tt, line, station, now), by = d => plan.find(p => p.dir === d);
-  // 남은 시간을 모르는 열차가 아직 멀리 있고, 시각표의 다음 열차가 15분 넘게 먼저 오면 시각표를 쓴다(역마다 2분으로 어림)
-  const out = live.map((t, i) => { const p = by(have[i]); return t.eta === null && p && now + (t.stops ?? 0) * 120e3 - p.eta > 15 * 60e3 ? p : t; });
-  return [...out, ...plan.filter(p => !have.includes(p.dir))];
-}

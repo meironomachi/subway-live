@@ -1,10 +1,13 @@
 import { NOAPI, when, where, rows, length } from './format.js';
-import { timetable, clock, loopName, bound, waiting, merge, LOOP } from './tt.js';
+import { timetable, clock, bound, LOOP } from './tt.js';
+import { board } from './board.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const DEMO = new URLSearchParams(location.search).has('demo'), EVERY = 20e3;
+const DEMO = new URLSearchParams(location.search).has('demo'), EVERY = 30e3, IDLE = 5 * 60e3;
 const label = k => k.split('|')[0], full = k => label(k) + '역';
+let touched = Date.now(); // 하루 조회 한도를 아끼려고, 5분 동안 만지지 않으면 실시간 조회를 쉰다
+for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
 let svg, vb, all, DATA, pts = [], cur = null, trains = null, note = '', skew = 0, asked = 0, seq = 0;
 
 // ---- 지도 ----
@@ -46,10 +49,10 @@ const badge = l => `<span class="o${l < 9 ? ' n' : (SHORT[l].some(x => x.length 
 let line = 0; const TT = new Map();
 const need = l => { if (l === 16 || TT.has(l)) return; TT.set(l, null); timetable(l).then(t => { TT.set(l, t); render(); }).catch(() => { TT.delete(l); }); };
 // 실시간 열차를 먼저 쓰고, 실시간 정보가 없는 방향은 시각표로 채운다
-function board(l, now) {
-  const tt = TT.get(l), live = (trains ? rows(tt && !DEMO ? trains.filter(t => t.line !== l || (t.dest !== label(cur) || LOOP[l] === cur) && !waiting(tt, l, cur, t, now)) : trains, l, now) : []).map(t => l === 1 && t.dest === '성수' && tt ? { ...t, dest: loopName(tt, cur, t, now) } : t);
-  if (DEMO || !tt || (!trains && !note && !NOAPI.includes(l))) return live;
-  return merge(tt, l, cur, live, now);
+function shownTrains(l, now) {
+  const tt = TT.get(l); if (DEMO || !tt) return trains ? rows(trains, l, now) : [];
+  if (!trains && !note && !NOAPI.includes(l)) return [];
+  return board(tt, l, cur, trains ?? [], now, asked + skew);
 }
 function render() {
   if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
@@ -57,9 +60,9 @@ function render() {
   if ($('tabs').dataset.v !== cur) { $('tabs').dataset.v = cur; $('tabs').innerHTML = tabs; }
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', +b.dataset.l === l);
   ls.forEach(a => need(a[0])); // 노선을 바꿀 때 기다리지 않게 미리 받는다
-  const g = board(l, now), plan = g.length && g.every(t => t.plan);
+  const g = shownTrains(l, now), plan = g.length && g.every(t => t.plan);
   const wait = live && !trains && !note || l !== 16 && TT.get(l) === null && !g.length;
-  const body = g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${l === 1 && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small>${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? '<i class="soon"></i>' : ''}${esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
+  const body = g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small>${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? '<i class="soon"></i>' : ''}${esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
   $('rows').innerHTML = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span></h2>${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}</div>`;
   $('when').className = DEMO ? 'demo' : '';
@@ -98,8 +101,8 @@ function open(k, center) {
 }
 function shut() { cur = null; seq++; info.hidden = true; svg.querySelector('#pick')?.remove(); history.replaceState(null, '', location.pathname + location.search); document.title = '실시간 전철 노선도'; }
 $('from').onclick = () => openWay('wf'); $('to').onclick = () => openWay('wt'); $('shut').onclick = shut; $('again').onclick = load;
-setInterval(() => { if (!cur || document.hidden) return; if (!DEMO && Date.now() - asked >= EVERY) load(); else if (!getSelection().toString()) render(); }, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && !DEMO && Date.now() - asked >= EVERY) load(); });
+setInterval(() => { if (!cur || document.hidden) return; if (!DEMO && Date.now() - asked >= EVERY && Date.now() - touched < IDLE) load(); else if (!getSelection().toString()) render(); }, 1000);
+document.addEventListener('visibilitychange', () => { touched = Date.now(); if (!document.hidden && cur && !DEMO && Date.now() - asked >= EVERY) load(); });
 
 // ---- 길찾기 ----
 const way = $('way'), wf = $('wf'), wt = $('wt'); let routes = [], chosen = 0, xfer = null, wseq = 0;

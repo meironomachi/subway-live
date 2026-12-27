@@ -7,11 +7,12 @@ const far = (t, now) => t.eta !== null && t.eta - now > FAR; // 한참 뒤에 �
 // 한 역 앞이거나 1분 30초 안이면 '곧 도착'. 다만 앞 역에 서서 첫차 시각을 기다리는 열차가 있어, 5분 넘게 남았으면 남은 시간을 보인다
 export function when(t, now) {
   if (far(t, now)) return clock(t.eta);
-  const near = t.eta === null || t.eta - now <= 5 * 60e3;
+  const near = !t.parked && (t.eta === null || t.eta - now <= 5 * 60e3);
   if (near && t.stops === 0 && t.state === '도착') return '도착';
   if (near && t.stops !== null && t.stops <= 1) return '곧 도착';
   if (t.eta === null) return t.state || (t.stops ? '운행 중' : t.msg);
   const s = Math.round((t.eta - now) / 1000);
+  if (t.est && (s > 90 || t.parked)) return `약 ${Math.max(Math.round(s / 60), 1)}분`; // 시각표로 셈한 값은 초까지 적지 않는다
   return s <= 90 ? '곧 도착' : `${Math.floor(s / 60)}분 ${s % 60}초`;
 }
 export function where(t, now) {

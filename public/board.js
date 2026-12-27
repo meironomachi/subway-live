@@ -1,0 +1,23 @@
+// 역 하나, 노선 하나에 보여 줄 열차를 고른다. 실시간 열차를 먼저 쓰고, 실시간 열차가 없는 방향은 시각표로 채운다
+import { rows } from './format.js';
+import { LOOP, nextTrains, directionOf, estimate, loopName } from './tt.js';
+const MIN = 60e3;
+export function board(tt, line, station, trains, now, asked = now) {
+  // 응암은 한 바퀴 도는 시작이자 끝이라 방향이 실시간 자료와 다르다. 상행은 역촌으로 돌고, 하행은 돌고 나와 새절로 간다
+  if (line === 5 && station === LOOP[5]) trains = trains.map(t => ({ ...t, way: t.dir === '상행' ? '역촌방면' : '새절방면', dest: t.dest === '응암' ? '응암순환' : t.dest }));
+  const name = station.split('|')[0], plans = new Map();
+  // 시각표에 앞뒤로 열차가 전혀 없는 때에 잡히는 것은 손님을 태우지 않는 열차로 보고 뺀다(첫차 전의 회송 등)
+  const service = t => {
+    const dir = directionOf(tt, line, station, t); if (dir === null || t.eta === null) return true;
+    const from = t.eta - 60 * MIN; if (!plans.has(from)) plans.set(from, nextTrains(tt, line, station, from));
+    return plans.get(from).some(p => p.dir === dir && p.eta <= t.eta + 30 * MIN);
+  };
+  const live = rows(trains.filter(t => t.line === line && (t.dest !== name || LOOP[line] === station)) // 이 역에서 끝나는 열차는 뺀다. 이어 도는 성수·응암은 그대로
+    .map(t => estimate(tt, station, t, asked)).filter(service), line, now)
+    .map(t => line === 1 && t.dest === '성수' ? { ...t, dest: loopName(tt, station, t, now) } : t);
+  const have = live.map(t => directionOf(tt, line, station, t)); if (have.includes(null)) return live; // 방향을 모르는 열차가 있으면 시각표를 섞지 않는다
+  const plan = nextTrains(tt, line, station, now);
+  // 서 있거나 아직 먼 열차보다 시각표의 다른 열차가 먼저 오면 그것을 보인다
+  const first = live.map((t, i) => { const p = plan.find(p => p.dir === have[i]); return p && (t.parked || t.eta - now > 30 * MIN) && p.eta < t.eta - 3 * MIN ? p : t; });
+  return [...first, ...plan.filter(p => !have.includes(p.dir))];
+}
