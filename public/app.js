@@ -58,9 +58,9 @@ function render() {
   if ($('tabs').dataset.v !== cur + l) { $('tabs').dataset.v = cur + l; $('tabs').innerHTML = tabs; }
   need(l); const g = board(l, now), plan = g.length && g.every(t => t.plan);
   const wait = live && !trains && !note || l !== 16 && TT.get(l) === null && !g.length;
-  const body = g.length ? `<table>${g.map(t => `<tr><td><span class="nm">${esc(t.dest)}</span>행${l === 1 && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small>${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
+  const body = g.length ? `<table>${g.map(t => `<tr><td>${esc(t.dest)}행${l === 1 && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small>${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
-  $('rows').innerHTML = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} <span class="nm">${esc(label(cur))}</span>역</span></h2>${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}</div>`;
+  $('rows').innerHTML = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span></h2>${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}</div>`;
   $('when').className = DEMO ? 'demo' : '';
   $('when').textContent = DEMO ? '예시입니다. 실제 운행 정보가 아닙니다.' : plan ? '시간표 기준' : g.length && isFinite(asked) ? new Date(asked).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' 기준' : '';
 }
