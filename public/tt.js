@@ -42,3 +42,14 @@ export function directionOf(tt, line, station, t) {
   }
   return null;
 }
+// 2호선은 도는 열차도 실시간 정보에 성수행으로 온다. 시각표에서 가장 가까운 열차가 성수에서 끝날 때만 성수행으로 둔다
+export function loopName(tt, station, t, now) {
+  const at = tt.n.indexOf(station), dir = directionOf(tt, 1, station, t); let best = { d: Infinity };
+  if (t.eta !== null) for (const p of tt.t) {
+    if (String(p.w) !== dir) continue;
+    const i = p.s.indexOf(at); if (i < 0 || i === p.s.length - 1) continue;
+    for (const mid of [midnight(now) - DAY, midnight(now)]) for (const [t0, f] of p[dayType(mid)]) { const d = Math.abs(mid + (t0 + p.p[f][i]) * 1e3 - t.eta); if (d < best.d) best = { d, end: !p.d && tt.n[p.s.at(-1)] === '성수' }; }
+  }
+  return best.end && best.d < 180e3 ? '성수' : /^[내외]선/.test(t.dir) ? t.dir.slice(0, 2) + '순환' : '순환';
+}
+export const bound = dest => /순환$/.test(dest) ? dest : dest + '행';

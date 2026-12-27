@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
-import { nextTrains, directionOf, dayType, midnight, clock } from './public/tt.js';
+import { nextTrains, directionOf, loopName, dayType, midnight, clock } from './public/tt.js';
 import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
 
@@ -80,4 +80,12 @@ test('길찾기: 이어지고, 환승 시간을 지키고, 모든 역에 닿는�
   }
   assert.equal(go('뚝섬', '건대입구')[0].xfers, 0); // 성수를 그대로 지난다
   assert.deepEqual(go('운정중앙', '시청'), []);
+});
+test('2호선은 평소에 내선·외선순환, 성수에서 끝날 때만 성수행', () => {
+  const now = at('2026-12-28T12:00'), two = TT.get(1);
+  assert.deepEqual(nextTrains(two, 1, '강남', now).map(t => [t.dest, t.next]), [['내선순환', '교대'], ['외선순환', '역삼']]);
+  const last = [...Array(200)].flatMap((_, i) => nextTrains(two, 1, '뚝섬', at('2026-12-28T23:00') + i * 60e3)).filter(t => t.dest === '성수' && t.next === '성수'); assert.ok(last.length);
+  const live = { dest: '성수', dir: '내선', way: '성수방면' };
+  assert.equal(loopName(two, '뚝섬', { ...live, eta: last[0].eta }, last[0].eta), '성수');
+  assert.equal(loopName(two, '강남', { ...live, way: '교대방면', eta: now }, now), '내선순환');
 });

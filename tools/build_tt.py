@@ -118,6 +118,25 @@ for s in (seq, seq[::-1]):
     for t in range(19800, 84600, 600):
         for d in ('wk', 'hol'): trips[Y].append((d, '', [(k, t + x) for k, x in zip(s, p)], ''))
 
+# 2호선: 성수에 닿은 열차는 대부분 번호만 바꿔 계속 돈다. 닿은 뒤 6분 안에 같은 방향으로 떠나는 열차와
+# 하나씩 짝지어, 짝이 있으면 순환, 없으면 정말 성수에서 끝나는 열차로 본다(원본에는 모두 성수행)
+two = trips[1]
+def turn(s):  # 역 번호가 커지는 쪽(시청-을지로입구-성수)이 시계 방향, 곧 내선
+    R = [next(a[2] for a in D['stations'][k] if a[0] == 1) for k, _ in s[:2]]
+    if not all(x.isdigit() for x in R): return None  # 지선
+    R = [int(x) for x in R]
+    return '내선' if R[1] - R[0] in (1, -42) else '외선'
+for d in ('wk', 'hol'):
+    for w in ('내선', '외선'):
+        go = sorted(s[0][1] for q, _, s, _ in two if q == d and s[0][0] == '성수' and s[1][0] != '용답' and turn(s) == w)
+        come = sorted((i for i, (q, _, s, _) in enumerate(two) if q == d and s[-1][0] == '성수' and s[-2][0] != '용답' and turn(s) == w), key=lambda i: two[i][2][-1][1])
+        on = set()
+        for t in go:
+            i = next((i for i in reversed(come) if i not in on and 0 <= t - two[i][2][-1][1] <= 360), None)
+            if i is not None: on.add(i); two[i] = (*two[i][:3], w + '순환')
+        end = [two[i][2][-1][1] for i in come if i not in on]
+        print('2호선', d, w, '성수 도착', len(come), '순환', len(on), '성수에서 끝', len(end), [f'{t // 3600}:{t // 60 % 60:02}' for t in end])
+
 ROOT = ['연천', '까치산', '대화', '진접', '방화', '신내', '장암', '별내', '개화', '문산', '춘천', '왕십리', '신사', '서울', '일산', '판교', None, '검단호수공원', '검단오류', '발곡', '기흥', '북한산우이', '샛강', '양촌']
 (PUB / 'tt').mkdir(exist_ok=True); total = 0
 for l, ts in sorted(trips.items()):
