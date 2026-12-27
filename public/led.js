@@ -1,6 +1,6 @@
 // 코레일 승강장 전광판. 글자마다 16x16 점을 찍어 그린다
 import { nextTrains } from './tt.js';
-export const W = 224, H = 54; // 가로 14자, 세로 3줄(줄마다 18점)
+export const W = 232, H = 54; // 가로 14자 반, 세로 3줄(줄마다 18점)
 const O = '#ff9c2e', G = '#23e25b', R = '#ff2f3f', width = s => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2000 ? 16 : 8), 0);
 const cell = (s, x, w, c, spread = 0) => ({ s, x, w, c, spread });
 const ahead = n => n === 1 ? '전역' : n === 2 ? '전전역' : `${n}전역`; // 몇 역 앞인지
@@ -11,7 +11,8 @@ const act = t => t.plan || t.parked && t.stops !== 0 ? '' : t.stops === 0 ? (t.s
 export function status(t) {
   if (t.plan) return [new Date(t.eta + 9 * 3600e3).toISOString().slice(11, 16), t.stops ? ahead(t.stops) : '예정'];
   if (act(t)) return act(t) === '도착' ? ['당역', '도착'] : ['전역', '출발'];
-  return [NAME[t.at] ?? t.at ?? '', t.stops === null || t.stops === undefined ? '운행' : ahead(t.stops)];
+  return [NAME[t.at] ?? (t.at ?? '').slice(0, 5), // 긴 이름은 다섯 글자에서 자른다
+    t.stops === null || t.stops === undefined ? '운행' : ahead(t.stops)];
 }
 // 전광판 한 장(같은 방향 열차 셋까지)의 글자 배치. 열차가 바로 앞 역까지 오면 안내 글과 번갈아 보인다
 // 급행이면 다음에 서는 역도 알린다
@@ -28,7 +29,7 @@ export function sheet(list, now, page = Math.floor(now / 4e3)) {
   const show = pages[page % pages.length]; if (show) return show;
   return list.slice(0, 3).map((t, i) => {
     const [place, state] = status(t), k = t.kind || '행', kw = width(k);
-    return { y: i * 18, cells: [cell(t.dest, 0, 88 - kw, O, 48), cell(k, 96 - kw, kw, t.kind ? R : O), cell(place, 104, 64, G, /^[당전]역$|:/.test(place) ? 0 : 64), cell(state, 176, 48, R)] };
+    return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind ? R : O), cell(place, 96, 80, G, /^[당전]역$|:/.test(place) ? 0 : 64), cell(state, 184, 48, R)] };
   });
 }
 // 켜진 점의 자리. 칸보다 긴 글은 왼쪽으로 흐른다

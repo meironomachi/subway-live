@@ -152,7 +152,8 @@ test('전광판: 셋까지 가까운 순서, 바로 앞 역이면 안내 글, �
   assert.deepEqual(sheet(s, now, 0)[0].cells.map(c => c.s), ['서동탄', '행', '전역', '출발']);
   assert.equal(sheet(s, now, 1)[2].cells.map(c => c.s).join(''), '전역을 출발하였습니다');
   assert.deepEqual(sheet(s, now, 0).map(r => r.cells[2].s + r.cells[3].s), ['전역출발', '용산4전역', '종로3가9전역']); assert.equal(sheet([t('인천', '노량진', 2)], now, 0)[0].cells[3].s, '전전역');
-  const digi = sheet([t('인천', '가산디지털단지', 3)], now, 0)[0].cells[2]; assert.deepEqual([digi.s, digi.w, digi.spread], ['가산Digi', 64, 64]);
+  const digi = sheet([t('인천', '가산디지털단지', 3)], now, 0)[0].cells[2]; assert.deepEqual([digi.s, digi.w, digi.spread], ['가산Digi', 80, 64]);
+  assert.equal(sheet([t('용문', '디지털미디어시티', 3)], now, 0)[0].cells[2].s, '디지털미디');
   const x = boards(TT.get(0), 0, '대방', [t('동인천', '노량진', 1, { kind: '급행', state: '전역 출발' }), t('인천', '노량진', 0, { state: '진입' })], now).flat().find(y => y.kind); if (x?.halt) assert.match(x.halt, /^(신길|영등포|신도림)$/);
   const ex = [t('청량리', '영등포', 3, { kind: '급행', halt: '신길' })]; assert.deepEqual(sheet(ex, now, 1).map(r => r.cells.map(c => c.s).join('')), ['이번열차 : 청량리 급행', '다음에 정차하는 역은', '신길 역입니다']);
   for (const r of sheet(ex, now, 1)) for (const c of r.cells) for (const ch of c.s) assert.ok(font[ch], ch);
@@ -160,7 +161,7 @@ test('전광판: 셋까지 가까운 순서, 바로 앞 역이면 안내 글, �
   const come = [t('인천', '신도림', 0, { state: '진입' })];
   assert.deepEqual(sheet(come, now, 0)[0].cells.map(c => c.s), ['인천', '행', '전역', '출발']); assert.equal(sheet(come, now, 1)[2].cells.map(c => c.s).join(''), '전역을 출발하였습니다');
   assert.deepEqual(sheet([t('인천', '신도림', 0, { state: '도착' })], now, 0)[0].cells.map(c => c.s), ['인천', '행', '당역', '도착']);
-  for (const n of [0, 1, 2]) for (const r of sheet(s, now, n)) for (const c of r.cells) { assert.ok(c.x + c.w <= 224); for (const ch of c.s) assert.ok(font[ch], ch); }
+  for (const n of [0, 1, 2]) for (const r of sheet(s, now, n)) for (const c of r.cells) { assert.ok(c.x + c.w <= 232); for (const ch of c.s) assert.ok(font[ch], ch); }
   for (const k of Object.keys(DATA.stations)) for (const ch of k) assert.ok(font[ch], ch);
   const p = b.find(x => x[0].plan); assert.equal(p.length, 3); // 시각표뿐인 방향도 세 줄
   const far = p.map(x => x.stops ?? 99); assert.deepEqual(far, [...far].sort((x, y) => x - y)); assert.ok(far[2] > far[0]);
