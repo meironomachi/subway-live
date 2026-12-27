@@ -24,6 +24,14 @@ test('1분 30초 안이면 곧 도착', () => {
   const t = s => when({ eta: now + s * 1e3, stops: 2, state: '' }, now);
   assert.deepEqual([t(90), t(91), t(-5)], ['곧 도착', '1분 31초', '곧 도착']);
 });
+test('앞 역에서 첫차 시각을 기다리는 열차는 곧 도착이 아니다', () => {
+  const t = (s, stops, state) => { const x = { eta: now + s * 1e3, stops, state }; return [when(x, now), where(x, now)]; };
+  assert.deepEqual(t(3461, 1, '전역 도착'), ['08:57', '57분 후']); // 04:35 천왕, 온수에 서 있는 장암행
+  assert.deepEqual(t(3270, 0, '도착'), ['08:54', '54분 후']);
+  assert.deepEqual(t(750, 1, '전역 도착'), ['12분 30초', '1전역']);
+  assert.deepEqual(t(170, 1, '전역 도착'), ['곧 도착', '1전역']);
+  assert.deepEqual(t(20, 0, '도착'), ['도착', '이번 역']);
+});
 test('묵은 정보와 모르는 노선은 버린다', () => {
   assert.equal(toTrain({ ...row, recptnDt: '2026-12-28 07:40:00' }, now), null);
   assert.equal(toTrain({ ...row, subwayId: '9999' }, now), null);

@@ -3,17 +3,19 @@ import { clock } from './tt.js';
 export const NOAPI = [17, 18, 19, 20, 23]; // 서울시 API가 다루지 않는 노선: 인천 1·2호선, 의정부, 용인, 김포
 const FAR = 30 * 60e3;
 const span = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? `${h}시간 ` : '') + (m || !h ? `${m}분` : ''); };
-// 한 역 앞이거나 1분 30초 안이면 '곧 도착'
+const far = (t, now) => t.eta !== null && t.eta - now > FAR; // 한참 뒤에 오는 열차는 시각으로 보인다
+// 한 역 앞이거나 1분 30초 안이면 '곧 도착'. 다만 앞 역에 서서 첫차 시각을 기다리는 열차가 있어, 5분 넘게 남았으면 남은 시간을 보인다
 export function when(t, now) {
-  if (t.stops === 0 && t.state === '도착') return '도착';
-  if (t.plan && t.eta - now > FAR) return clock(t.eta);
-  if (t.stops !== null && t.stops <= 1) return '곧 도착';
+  if (far(t, now)) return clock(t.eta);
+  const near = t.eta === null || t.eta - now <= 5 * 60e3;
+  if (near && t.stops === 0 && t.state === '도착') return '도착';
+  if (near && t.stops !== null && t.stops <= 1) return '곧 도착';
   if (t.eta === null) return t.state || (t.stops ? '운행 중' : t.msg);
   const s = Math.round((t.eta - now) / 1000);
   return s <= 90 ? '곧 도착' : `${Math.floor(s / 60)}분 ${s % 60}초`;
 }
 export function where(t, now) {
-  if (t.plan && t.eta - now > FAR) return `${span((t.eta - now) / 1000).trim()} 후`;
+  if (far(t, now)) return `${span((t.eta - now) / 1000).trim()} 후`;
   if (t.stops === null || t.stops === undefined) return t.plan ? clock(t.eta) : '';
   return t.stops === 0 ? '이번 역' : `${t.stops}전역`;
 }
