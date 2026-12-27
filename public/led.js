@@ -14,6 +14,8 @@ export function status(t) {
   return [NAME[t.at] ?? (t.at ?? '').slice(0, 5), // 긴 이름은 다섯 글자에서 자른다
     t.stops === null || t.stops === undefined ? '운행' : ahead(t.stops)];
 }
+// 오른쪽 칸은 '전   역'과 '4전역'의 '역'이 한 줄로 서게 오른쪽에 맞춘다
+const right = s => { const w = s === '전역' ? 48 : width(s); return cell(s, W - w, w, R, w); };
 // 행선지 뒤에 붙는 말. 1호선에서 영등포가 종점인 것은 광명에서 오는 네 칸짜리 셔틀뿐이고, 실물도 '영등포 4량'으로 적는다
 const tail = t => t.kind || (t.line === 0 && t.dest === '영등포' ? '4량' : '행');
 // 전광판 한 장(같은 방향 열차 셋까지)의 글자 배치. 열차가 바로 앞 역까지 오면 안내 글과 번갈아 보인다
@@ -35,7 +37,7 @@ export function sheet(list, now, page = Math.floor(now / 4e3)) {
   const show = pages[page % pages.length]; if (show) return show;
   return list.slice(0, 3).map((t, i) => {
     const [place, state] = status(t), k = tail(t), kw = width(k);
-    return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind ? R : O), cell(place, 96, 80, G, /^[당전]역$|:/.test(place) ? 0 : 64), cell(state, 184, 48, R)] };
+    return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind ? R : O), cell(place, 96, 80, G, place.includes(':') ? 0 : 64), right(state)] };
   });
 }
 // 켜진 점의 자리. 칸보다 긴 글은 왼쪽으로 흐른다
