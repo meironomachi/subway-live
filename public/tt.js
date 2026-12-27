@@ -60,3 +60,11 @@ export function loopName(tt, station, t, now) {
   return best.end && best.d < 180e3 ? '성수' : /^[내외]선/.test(t.dir) ? t.dir.slice(0, 2) + '순환' : '순환';
 }
 export const bound = dest => /순환$/.test(dest) ? dest : dest + '행';
+// 실시간 열차에 시각표를 더한다. 방향마다 하나씩
+export function merge(tt, line, station, live, now) {
+  const have = live.map(t => directionOf(tt, line, station, t)); if (have.includes(null)) return live; // 방향을 모르는 열차가 있으면 섞지 않는다
+  const plan = nextTrains(tt, line, station, now), by = d => plan.find(p => p.dir === d);
+  // 남은 시간을 모르는 열차가 아직 멀리 있고, 시각표의 다음 열차가 15분 넘게 먼저 오면 시각표를 쓴다(역마다 2분으로 어림)
+  const out = live.map((t, i) => { const p = by(have[i]); return t.eta === null && p && now + (t.stops ?? 0) * 120e3 - p.eta > 15 * 60e3 ? p : t; });
+  return [...out, ...plan.filter(p => !have.includes(p.dir))];
+}

@@ -1,5 +1,5 @@
 import { NOAPI, when, where, rows, length } from './format.js';
-import { timetable, nextTrains, directionOf, clock, loopName, bound, waiting } from './tt.js';
+import { timetable, clock, loopName, bound, waiting, merge, LOOP } from './tt.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -47,10 +47,9 @@ let line = 0; const TT = new Map();
 const need = l => { if (l === 16 || TT.has(l)) return; TT.set(l, null); timetable(l).then(t => { TT.set(l, t); render(); }).catch(() => { TT.delete(l); }); };
 // 실시간 열차를 먼저 쓰고, 실시간 정보가 없는 방향은 시각표로 채운다
 function board(l, now) {
-  const tt = TT.get(l), live = (trains ? rows(tt && !DEMO ? trains.filter(t => t.line !== l || !waiting(tt, l, cur, t, now)) : trains, l, now) : []).map(t => l === 1 && t.dest === '성수' && tt ? { ...t, dest: loopName(tt, cur, t, now) } : t);
+  const tt = TT.get(l), live = (trains ? rows(tt && !DEMO ? trains.filter(t => t.line !== l || (t.dest !== label(cur) || LOOP[l] === cur) && !waiting(tt, l, cur, t, now)) : trains, l, now) : []).map(t => l === 1 && t.dest === '성수' && tt ? { ...t, dest: loopName(tt, cur, t, now) } : t);
   if (DEMO || !tt || (!trains && !note && !NOAPI.includes(l))) return live;
-  const have = live.map(t => directionOf(tt, l, cur, t)); // 방향을 모르는 실시간 열차가 있으면 섞지 않는다
-  return have.includes(null) ? live : [...live, ...nextTrains(tt, l, cur, now).filter(t => !have.includes(t.dir))];
+  return merge(tt, l, cur, live, now);
 }
 function render() {
   if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);

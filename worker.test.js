@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
-import { nextTrains, directionOf, loopName, waiting, dayType, midnight, clock } from './public/tt.js';
+import { nextTrains, directionOf, loopName, waiting, merge, dayType, midnight, clock } from './public/tt.js';
 import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
 
@@ -106,4 +106,10 @@ test('급행은 지나가는 역에 서지 않는다', () => {
   const stops = (l, k) => TT.get(l).t.filter(p => p.k === '급행' && p.s.includes(TT.get(l).n.indexOf(k))).length;
   for (const [l, k] of [[0, '독산'], [0, '세마'], [11, '영통'], [3, '반월'], [8, '신방화']]) assert.equal(stops(l, k), 0, k);
   for (const [l, k] of [[0, '안양'], [0, '부평'], [9, '대곡'], [11, '기흥'], [3, '산본'], [8, '가양']]) assert.ok(stops(l, k), k);
+});
+test('멀리 있는 1호선 열차가 먼저 오는 시각표 열차를 가리지 않는다', () => {
+  const now = at('2026-12-28T04:38'), far = { line: 0, dest: '인천', way: '', eta: null, stops: 22 };
+  const m = merge(TT.get(0), 0, '구로', [far], now); assert.equal(m.length, 2); assert.ok(m.every(t => t.plan)); assert.equal(clock(m[0].eta), '05:00');
+  assert.equal(merge(TT.get(0), 0, '구로', [{ ...far, stops: 3 }], at('2026-12-28T12:00'))[0].stops, 3);
+  assert.equal(merge(TT.get(0), 0, '구로', [{ ...far, dest: '모르는역' }], now).length, 1);
 });
