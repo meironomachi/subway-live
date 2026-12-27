@@ -35,7 +35,7 @@ export function sheet(list, now, page = Math.floor(now / 4e3)) {
   const show = pages[page % pages.length]; if (show) return show;
   return list.slice(0, 3).map((t, i) => {
     const [place, state] = status(t), k = tail(t), kw = width(k);
-    return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind ? R : O), cell(place, 96, 80, G, 64), right(state)] };
+    return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind ? R : O), cell(place, 96, 80, G, 80), right(state)] };
   });
 }
 // 켜진 점의 자리. 칸보다 긴 글은 왼쪽으로 흐른다

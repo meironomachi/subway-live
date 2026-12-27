@@ -14,7 +14,7 @@ function usable(tt, line, station, trains, asked) {
     const from = t.eta - 60 * MIN; if (!plans.has(from)) plans.set(from, nextTrains(tt, line, station, from));
     return plans.get(from).some(p => p.dir === dir && p.eta <= t.eta + 30 * MIN);
   };
-  return trains.filter(t => t.line === line && (t.dest !== name || LOOP[line] === station)) // 이 역에서 끝나는 열차는 뺀다. 이어 도는 성수·응암은 그대로
+  return trains.filter(t => t.line === line && (t.dest !== name && t.at !== t.dest || LOOP[line])) // 이 역에서 끝나는 열차는 뺀다. 종점에 이미 닿은 열차도 뺀다. 이어 도는 2·6호선은 그대로
     .map(t => estimate(tt, station, t, asked)).filter(t => t && service(t));
 }
 function pick(tt, line, station, pool, now) {
