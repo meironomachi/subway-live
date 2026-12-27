@@ -1,4 +1,6 @@
-import { NOAPI, when, where, rows } from './format.js';
+import { NOAPI, when, where, rows, length } from './format.js';
+import { timetable, nextTrains, directionOf, clock } from './tt.js';
+import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const DEMO = new URLSearchParams(location.search).has('demo'), EVERY = 20e3;
@@ -36,20 +38,33 @@ stage.addEventListener('wheel', e => { e.preventDefault(); if (svg) zoom(Math.ex
 addEventListener('resize', () => svg && look(vb.x + vb.w / 2, vb.y + vb.h / 2, vb.w));
 
 // ---- 도착 정보 ----
-const ERR = { nokey: '서버에 서울시 인증키가 아직 등록되지 않았습니다.', quota: '오늘 쓸 수 있는 조회 횟수를 모두 썼습니다.', upstream: '서울시 서버가 응답하지 않습니다. 잠시 뒤 다시 시도합니다.' };
-function render() {
-  if (!cur) return; const now = Date.now() + skew;
-  $('rows').innerHTML = DATA.stations[cur].map(([l, op]) => {
-    const g = trains && rows(trains, l, now);
-    const body = NOAPI.includes(l) ? '<p>이 노선은 실시간 정보가 제공되지 않습니다.</p>'
-      : !trains ? `<p>${esc(note || '불러오는 중')}</p>`
-      : !g.length ? '<p>들어오는 열차 정보가 없습니다.</p>'
-      : `<table>${g.map((d, i) => d.map((t, j) => `<tr${i && !j ? ' class="g"' : ''}><td>${esc(t.dest)}행${t.kind ? `<small>${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}</td><td>${esc(when(t, now))}</td><td>${esc(where(t))}</td></tr>`).join('')).join('')}</table>`;
-    return `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i>${esc(DATA.lines[l][0])} ${esc(full(cur))}</h2>${body}</div>`;
-  }).join('');
-  $('when').className = DEMO ? 'demo' : '';
-  $('when').textContent = DEMO ? '예시입니다. 실제 운행 정보가 아닙니다.' : trains && note ? note : trains ? new Date(asked).toLocaleTimeString('ko-KR') + ' 기준' : '';
+const ERR = { nokey: '서버에 서울시 인증키가 아직 등록되지 않았습니다.', quota: '오늘 쓸 수 있는 실시간 조회를 모두 썼습니다.', upstream: '서울시 서버가 응답하지 않습니다.' };
+// 동그라미 안에 두 줄로 들어가는 노선 이름
+const SHORT = { 9: ['경의', '중앙'], 10: ['경춘'], 11: ['수인', '분당'], 12: ['신', '분당'], 13: ['공항', '철도'], 14: ['서해'], 15: ['경강'], 16: ['GTX', '-A'], 17: ['인천', '1'], 18: ['인천', '2'], 19: ['의정부', '경전철'], 20: ['용인', '경전철'], 21: ['우이', '신설'], 22: ['신림'], 23: ['김포', '골드'] };
+const ink = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r * .299 + g * .587 + b * .114 > 165 ? '#17191c' : '#fff'; };
+const badge = l => `<span class="o${l < 9 ? ' n' : (SHORT[l].some(x => x.length > 2) ? ' s' : '')}" style="--c:${DATA.lines[l][1]};--t:${ink(DATA.lines[l][1])}">${l < 9 ? l + 1 : SHORT[l].join('<br>')}</span>`;
+let line = 0; const TT = new Map();
+const need = l => { if (l === 16 || TT.has(l)) return; TT.set(l, null); timetable(l).then(t => { TT.set(l, t); render(); }).catch(() => { TT.delete(l); }); };
+// 실시간 열차를 먼저 쓰고, 실시간 정보가 없는 방향은 시각표로 채운다
+function board(l, now) {
+  const live = trains ? rows(trains, l, now) : [], tt = TT.get(l);
+  if (DEMO || !tt || (!trains && !note && !NOAPI.includes(l))) return live;
+  const have = live.map(t => directionOf(tt, l, cur, t)); // 방향을 모르는 실시간 열차가 있으면 섞지 않는다
+  return have.includes(null) ? live : [...live, ...nextTrains(tt, l, cur, now).filter(t => !have.includes(t.dir))];
 }
+function render() {
+  if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
+  const tabs = ls.length < 2 ? '' : ls.map(([k]) => `<button data-l="${k}" aria-pressed="${k === l}" aria-label="${esc(DATA.lines[k][0])}">${badge(k)}</button>`).join('');
+  if ($('tabs').dataset.v !== cur + l) { $('tabs').dataset.v = cur + l; $('tabs').innerHTML = tabs; }
+  need(l); const g = board(l, now), plan = g.length && g.every(t => t.plan);
+  const wait = live && !trains && !note || l !== 16 && TT.get(l) === null && !g.length;
+  const body = g.length ? `<table>${g.map(t => `<tr><td><span class="nm">${esc(t.dest)}</span>행${l === 1 && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small>${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
+    : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
+  $('rows').innerHTML = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} <span class="nm">${esc(label(cur))}</span>역</span></h2>${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}</div>`;
+  $('when').className = DEMO ? 'demo' : '';
+  $('when').textContent = DEMO ? '예시입니다. 실제 운행 정보가 아닙니다.' : plan ? '시간표 기준' : g.length && isFinite(asked) ? new Date(asked).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' 기준' : '';
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { line = +b.dataset.l; render(); $('tabs').querySelector('[aria-pressed=true]').focus(); } };
 // 화면 확인용 예시(?demo). 실제 운행과 관계없다
 const ENDS = [['연천', '인천'], ['성수', '성수'], ['대화', '오금'], ['진접', '오이도'], ['방화', '마천'], ['응암', '신내'], ['장암', '석남'], ['별내', '모란'], ['개화', '중앙보훈병원'], ['문산', '용문'], ['춘천', '상봉'], ['왕십리', '인천'], ['신사', '광교'], ['서울', '인천공항2터미널'], ['일산', '원시'], ['판교', '여주'], ['운정중앙', '서울'], , , , , ['북한산우이', '신설동'], ['샛강', '관악산']];
 function demo(k) { return DATA.stations[k].flatMap(([l]) => (ENDS[l] ?? []).flatMap((dest, d) => dest === k ? [] : [230 + d * 65 + l * 11, 560 + d * 40 + l * 17].map(s => ({ line: l, dir: String(d), dest, eta: Date.now() + s * 1e3, stops: Math.max(1, Math.floor(s / 75)), state: '', msg: '', kind: '', last: false })))); }
@@ -64,12 +79,14 @@ async function load() {
     if (res.ok) { const sent = Date.parse(res.headers.get('Date')); if (sent && Math.abs(sent - Date.now()) > 5e3) skew = sent - Date.now(); }
   } catch { r = { fail: '연결이 끊겼습니다. 잠시 뒤 다시 시도합니다.' }; }
   if (my !== seq || k !== cur) return;
-  if (r.fail) { note = r.fail; if (r.stop) { trains = null; asked = Infinity; } } else { note = ''; trains = r.trains; }
+  if (r.fail) { note = r.fail; trains = null; if (r.stop) asked = Infinity; } else { note = ''; trains = r.trains; }
   render();
 }
 function open(k, center) {
   const p = pts.find(p => p.k === k); if (!p) return;
-  if (k !== cur) { cur = k; trains = null; note = ''; $('rows').scrollTop = 0; info.scrollTop = 0; }
+  if (!way.hidden && !center) { pickWay(k); return; }
+  shutWay();
+  if (k !== cur) { cur = k; line = DATA.stations[k][0][0]; trains = null; note = ''; $('rows').scrollTop = 0; info.scrollTop = 0; }
   info.hidden = false; history.replaceState(null, '', location.pathname + location.search + '#' + encodeURIComponent(k)); document.title = `${full(k)} 실시간 전철`;
   svg.querySelector('#pick')?.remove(); const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   for (const [a, v] of Object.entries({ id: 'pick', cx: p.x, cy: p.y, r: p.r + 5 })) c.setAttribute(a, v); svg.querySelector('.st').append(c);
@@ -79,9 +96,76 @@ function open(k, center) {
   if (center || Y > bottom - 40 || Y < 70 || X < left + 20 || X > innerWidth - 20) { const w = center ? Math.min(vb.w, Math.max(430, innerWidth * .8)) : vb.w, z = w / stage.clientWidth; look(p.x + (innerWidth / 2 - (left + innerWidth) / 2) * z, p.y + (innerHeight / 2 - (60 + bottom) / 2) * z, w); }
 }
 function shut() { cur = null; seq++; info.hidden = true; svg.querySelector('#pick')?.remove(); history.replaceState(null, '', location.pathname + location.search); document.title = '실시간 전철 노선도'; }
-$('shut').onclick = shut; $('again').onclick = load;
-setInterval(() => { if (!cur || document.hidden) return; if (!DEMO && Date.now() - asked >= EVERY) load(); else if (trains && !getSelection().toString()) render(); }, 1000);
+$('from').onclick = () => openWay('wf'); $('to').onclick = () => openWay('wt'); $('shut').onclick = shut; $('again').onclick = load;
+setInterval(() => { if (!cur || document.hidden) return; if (!DEMO && Date.now() - asked >= EVERY) load(); else if (!getSelection().toString()) render(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && !DEMO && Date.now() - asked >= EVERY) load(); });
+
+// ---- 길찾기 ----
+const way = $('way'), wf = $('wf'), wt = $('wt'); let routes = [], chosen = 0, xfer = null, wseq = 0;
+const NAMES = new Map(), shown = k => k.includes('|') ? `${label(k)} (${k.split('|')[1]}호선)` : k;
+const named = v => { v = v.trim(); return NAMES.get(v) ?? NAMES.get(v.replace(/역$/, '')) ?? null; };
+const local = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 16);
+function openWay(slot) {
+  const k = cur; if (cur) shut(); way.hidden = false; $('wm').textContent = ''; if (!$('wd').value || Date.parse($('wd').value + ':00+09:00') < Date.now()) $('wd').value = local(Date.now());
+  if (k && slot) { $(slot).value = shown(k); if (wf.value && wt.value) return runWay(); }
+  if (!routes.length) (wf.value ? wt : wf).focus({ preventScroll: true });
+}
+function shutWay() { if (way.hidden) return; way.hidden = true; wseq++; routes = []; $('wr').innerHTML = ''; wf.value = wt.value = ''; drawWay(null); }
+function pickWay(k) { const box = !wf.value ? wf : wt; box.value = shown(k); if (wf.value && wt.value) runWay(); }
+async function runWay() {
+  const a = named(wf.value), b = named(wt.value), say = t => { routes = []; $('wr').innerHTML = ''; $('wm').textContent = t; drawWay(null); }, my = ++wseq;
+  if (!a || !b) return say(!wf.value || !wt.value ? '출발역과 도착역을 모두 적어 주세요.' : `'${(a ? wt : wf).value}' 역을 찾지 못했습니다.`);
+  if (a === b) return say('출발역과 도착역이 같습니다.');
+  const gtx = [a, b].find(k => DATA.stations[k].every(x => x[0] === 16)); if (gtx) return say(`${full(gtx)}에는 GTX-A만 서는데, GTX-A는 공개된 시간표가 없어 길을 찾을 수 없습니다.`);
+  document.activeElement?.blur(); say('찾는 중');
+  try {
+    if (!xfer) { const ids = DATA.lines.map((_, i) => i).filter(i => i !== 16), [x, ...t] = await Promise.all([fetch('tt/xfer.json').then(r => { if (!r.ok) throw 0; return r.json(); }), ...ids.map(timetable)]); xfer = { x, t: new Map(ids.map((l, i) => [l, t[i]])) }; }
+  } catch { if (my === wseq) say('시간표를 불러오지 못했습니다. 다시 시도해 주세요.'); return; }
+  if (my !== wseq) return;
+  const at = Date.parse($('wd').value + ':00+09:00'), found = findRoutes(xfer.t, xfer.x, a, b, Number.isNaN(at) ? Date.now() : at);
+  if (!found.length) return say('시간표로 갈 수 있는 길을 찾지 못했습니다.');
+  $('wm').textContent = ''; routes = found; chosen = 0; listWay(); drawWay(routes[0]);
+}
+function listWay() {
+  const tab = (r, i) => `<button data-i="${i}" aria-pressed="${i === chosen}">${i ? '환승 적은 길' : '빠른 길'} <b>${r.legs.some(l => l.est) ? '약 ' : ''}${length(r.arr - r.dep)}</b></button>`, r = routes[chosen];
+  $('wr').innerHTML = `${routes.length > 1 ? `<div class="alt">${routes.map(tab).join('')}</div>` : ''}<h2>${clock(r.dep)} 출발, ${clock(r.arr)} 도착</h2><p>${r.legs.some(l => l.est) ? '약 ' : ''}${length(r.arr - r.dep)}, ${r.xfers ? `환승 ${r.xfers}번` : '환승 없음'}</p><ol>${r.legs.map(l => `<li>${badge(l.line)}<div><p><b>${esc(label(l.stops[0]))}</b><time>${clock(l.dep)}</time></p><p class="m">${esc(l.dest)}행${l.kind ? ' ' + esc(l.kind) : ''}, ${l.stops.length - 1}개 역</p><p><b>${esc(label(l.stops.at(-1)))}</b><time>${clock(l.arr)}</time></p></div></li>`).join('')}</ol>${r.legs.some(l => l.est) ? '<p class="why">용인에버라인은 시간표가 공개되지 않아 어림한 시각입니다.</p>' : ''}<p class="why">시간표 기준입니다. GTX-A와 공항철도 직통열차는 넣지 않았습니다.</p>`;
+}
+$('wr').onclick = e => { const b = e.target.closest('.alt button'); if (b) { chosen = +b.dataset.i; listWay(); drawWay(routes[chosen]); $('wr').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } };
+// 노선도의 선을 따라 역과 역 사이를 잘라 낸다
+const traced = new Map();
+function trace(l) {
+  if (!traced.has(l)) traced.set(l, [...svg.querySelectorAll(`.ln path[data-l="${l}"]`)].map(p => { const n = p.getTotalLength(), a = []; for (let d = 0; d < n; d += 4) a.push(p.getPointAtLength(d)); a.push(p.getPointAtLength(n)); return a; }));
+  return traced.get(l);
+}
+function between(l, a, b) {
+  let best = null;
+  for (const t of trace(l)) {
+    const near = p => t.reduce((m, q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); return d < m.d ? { d, i } : m; }, { d: 9 }).i, i = near(a), j = near(b);
+    if (i === undefined || j === undefined) continue;
+    let c = i < j ? t.slice(i, j + 1) : t.slice(j, i + 1).reverse();
+    const f = t[0], z = t.at(-1); if (Math.hypot(f.x - z.x, f.y - z.y) < 1 && c.length > t.length / 2) c = i < j ? [...t.slice(0, i + 1).reverse(), ...t.slice(j).reverse()] : [...t.slice(i), ...t.slice(0, j + 1)]; // 순환선은 짧은 쪽으로
+    if (!best || c.length < best.length) best = c;
+  }
+  return best ?? [];
+}
+function drawWay(r) {
+  svg.querySelector('#rt')?.remove(); svg.classList.toggle('dim', !!r); svg.querySelectorAll('.on').forEach(e => e.classList.remove('on')); if (!r) return;
+  const at = new Map(pts.map(p => [p.k, p])), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), on = new Set(), all = []; g.id = 'rt';
+  for (const l of r.legs) {
+    const ps = l.stops.map(k => (on.add(k), at.get(k))), line = ps.slice(1).flatMap((p, i) => [ps[i], ...between(l.line, ps[i], p), p]); all.push(...line);
+    const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', 'M' + line.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L')); e.setAttribute('stroke', DATA.lines[l.line][1]); g.append(e);
+  }
+  svg.querySelector('.st').before(g); const ends = new Set(r.legs.flatMap(l => [l.stops[0], l.stops.at(-1)]));
+  svg.querySelectorAll('.st circle,.lbl text').forEach(e => { if (on.has(e.dataset.k)) e.classList.add('on'); });
+  const xs = all.map(p => p.x), ys = all.map(p => p.y), wide = innerWidth >= 760, left = wide ? 424 : 0, bottom = wide ? innerHeight : way.getBoundingClientRect().top;
+  const W = innerWidth - left, H = Math.max(bottom - 70, 120), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), z = Math.max((x1 - x0 + 90) / W, (y1 - y0 + 60) / H, 300 / innerWidth);
+  look((x0 + x1) / 2 + (innerWidth / 2 - (left + innerWidth) / 2) * z, (y0 + y1) / 2 + (innerHeight / 2 - (70 + bottom) / 2) * z, z * innerWidth);
+}
+$('wgo').onsubmit = e => { e.preventDefault(); runWay(); };
+$('wd').onchange = () => { if (wf.value && wt.value) runWay(); };
+$('wx').onclick = () => { [wf.value, wt.value] = [wt.value, wf.value]; if (wf.value && wt.value) runWay(); };
+for (const b of [wf, wt]) { b.onfocus = () => b.select(); b.onchange = () => { if (named(wf.value) && named(wt.value)) runWay(); }; }
+$('wc').onclick = shutWay; $('route').onclick = () => way.hidden ? openWay() : shutWay();
 
 // ---- 찾기 ----
 const q = $('q'), hits = $('hits'); let sel = 0, found = [];
@@ -95,13 +179,14 @@ function go(k) { q.value = ''; search(); q.blur(); open(k, true); }
 q.addEventListener('input', () => DATA && search());
 q.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter' && found[sel]) go(found[sel]); else if (e.key === 'Escape') { q.value = ''; search(); } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && found.length) { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length; list(); } });
 hits.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.k); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && cur && document.activeElement !== q) shut(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || document.activeElement === q) return; if (cur) shut(); else shutWay(); });
 
 try {
   const get = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r; };
   const [m, d] = await Promise.all([get('map.svg').then(r => r.text()), get('stations.json').then(r => r.json())]);
   DATA = d; stage.innerHTML = m; svg = stage.querySelector('svg'); all = svg.getAttribute('viewBox').split(' ').map(Number);
   pts = [...svg.querySelectorAll('.st circle')].map(c => ({ k: c.dataset.k, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r') }));
+  for (const p of pts) NAMES.set(shown(p.k), p.k); $('names').innerHTML = pts.map(p => `<option value="${esc(shown(p.k))}">`).join('');
   look(33, 180, Math.min(1500, Math.max(520, innerWidth * 1.05)));
   const k = decodeURIComponent(location.hash.slice(1)); if (k) open(k, true);
 } catch { stage.innerHTML = '<p style="padding:90px 20px">노선도를 불러오지 못했습니다. 새로고침해 주세요.</p>'; }

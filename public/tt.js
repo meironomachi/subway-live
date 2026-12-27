@@ -1,0 +1,44 @@
+// 공개 시각표(public/tt)를 읽는다. 하루는 새벽 3시에 바뀌고, 자정을 넘긴 시각은 24시 이후로 적혀 있다
+// 공휴일. 해마다 더 적어 주어야 한다(없는 해는 토·일요일만 휴일로 본다). 출처: @hyunbinseo/holidays-kr
+const HOL = new Set('2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-03-01 2026-03-02 2026-05-01 2026-05-05 2026-05-24 2026-05-25 2026-06-03 2026-06-06 2026-07-17 2026-08-15 2026-08-17 2026-09-24 2026-09-25 2026-09-26 2026-10-03 2026-10-05 2026-10-09 2026-12-25 2027-01-01 2027-02-06 2027-02-07 2027-02-08 2027-02-09 2027-03-01 2027-05-01 2027-05-03 2027-05-05 2027-05-13 2027-06-06 2027-07-17 2027-07-19 2027-08-15 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-03 2027-10-04 2027-10-09 2027-10-11 2027-12-25 2027-12-27'.split(' '));
+const DAY = 86400e3, KST = 9 * 3600e3;
+export const midnight = ms => Math.floor((ms + KST) / DAY) * DAY - KST;
+export const dayType = mid => { const d = new Date(mid + KST); return d.getUTCDay() % 6 === 0 || HOL.has(d.toISOString().slice(0, 10)) ? 'hol' : 'wk'; };
+export const clock = ms => new Date(ms + KST).toISOString().slice(11, 16);
+export const LOOP = { 1: '성수', 5: '응암' }; // 한 바퀴 돌아온 열차가 그대로 이어 달리는 역
+const files = new Map();
+export function timetable(l) {
+  if (!files.has(l)) files.set(l, fetch(`tt/${l}.json`).then(r => { if (!r.ok) throw new Error(l); return r.json(); }).catch(e => { files.delete(l); throw e; }));
+  return files.get(l);
+}
+// 이 역에 다음으로 오는 열차를 방향마다 하나씩. 여기서 끝나는 열차와 표가 따로인 직통열차는 뺀다
+export function nextTrains(tt, line, station, now) {
+  const at = tt.n.indexOf(station), best = new Map();
+  tt.t.forEach(p => {
+    if (p.e || p.k === '직통') return;
+    p.s.forEach((s, i) => {
+      if (s !== at || i === p.s.length - 1) return;
+      const next = tt.n[p.s[i + 1]], dir = LOOP[line] === station && line === 5 ? next : String(p.w);
+      for (const off of [-1, 0, 1]) {
+        const mid = midnight(now) + off * DAY;
+        for (const [t0, f] of p[dayType(mid)]) {
+          const prof = p.p[f], eta = mid + (t0 + prof[i]) * 1e3;
+          if (eta < now || eta >= (best.get(dir)?.eta ?? Infinity)) continue;
+          const gone = prof.findLastIndex(x => mid + (t0 + x) * 1e3 <= now);
+          best.set(dir, { line, dir, dest: p.d ?? tt.n[p.s.at(-1)], next, kind: p.k, eta, stops: gone < 0 ? null : i - gone, state: '', msg: '', last: false, plan: true });
+        }
+      }
+    });
+  });
+  return [...best.keys()].sort().map(d => best.get(d));
+}
+// 실시간 열차가 시각표의 어느 방향에 드는지. 알 수 없으면 null
+export function directionOf(tt, line, station, t) {
+  const at = tt.n.indexOf(station), dest = tt.n.indexOf(t.dest), way = t.way.replace(/방면$/, '');
+  for (const p of tt.t) for (let i = 0; i < p.s.length - 1; i++) {
+    if (p.s[i] !== at) continue;
+    const next = tt.n[p.s[i + 1]];
+    if (line === 1 || line === 5 && LOOP[5] === station ? next === way : p.s.indexOf(dest, i + 1) > 0) return line === 5 && LOOP[5] === station ? next : String(p.w);
+  }
+  return null;
+}

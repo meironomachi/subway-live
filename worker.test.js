@@ -1,7 +1,10 @@
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
+import { nextTrains, directionOf, dayType, midnight, clock } from './public/tt.js';
+import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
 
 const now = Date.parse('2026-12-28T08:00:10+09:00');
@@ -11,18 +14,23 @@ test('대화행 3분 50초 3전역', () => {
   const t = toTrain(row, now); // 받은 지 10초 지났으므로 240초 -> 3분 50초
   assert.deepEqual([t.dest + '행', when(t, now), where(t)], ['대화행', '3분 50초', '3전역']);
 });
-test('초를 주지 않는 노선은 상태로 보인다', () => {
+test('초를 주지 않는 노선', () => {
   const t = toTrain({ ...row, barvlDt: '0', arvlCd: '3', arvlMsg2: '전역 출발' }, now);
-  assert.deepEqual([when(t, now), where(t)], ['전역 출발', '1전역']);
+  assert.deepEqual([when(t, now), where(t, now)], ['곧 도착', '1전역']);
+  const u = toTrain({ ...row, barvlDt: '0', arvlMsg2: '[4]번째 전역 (옥수)' }, now);
+  assert.deepEqual([when(u, now), where(u, now)], ['운행 중', '4전역']);
+});
+test('1분 30초 안이면 곧 도착', () => {
+  const t = s => when({ eta: now + s * 1e3, stops: 2, state: '' }, now);
+  assert.deepEqual([t(90), t(91), t(-5)], ['곧 도착', '1분 31초', '곧 도착']);
 });
 test('묵은 정보와 모르는 노선은 버린다', () => {
   assert.equal(toTrain({ ...row, recptnDt: '2026-12-28 07:40:00' }, now), null);
   assert.equal(toTrain({ ...row, subwayId: '9999' }, now), null);
 });
-test('방향별로 묶고 빠른 순으로', () => {
+test('방향마다 먼저 오는 열차 하나씩', () => {
   const t = [toTrain({ ...row, barvlDt: '600' }, now), toTrain(row, now), toTrain({ ...row, updnLine: '하행', bstatnNm: '오금' }, now)];
-  assert.deepEqual(rows(t, 2, now).map(g => g.map(x => x.dest)), [['대화', '대화'], ['오금']]);
-  assert.ok(rows(t, 2, now)[0][0].eta < rows(t, 2, now)[0][1].eta);
+  assert.deepEqual(rows(t, 2, now).map(x => [x.dest, when(x, now)]), [['대화', '3분 50초'], ['오금', '3분 50초']]);
 });
 test('같은 이름의 양평역은 노선으로 가른다', async () => {
   const get = async () => Response.json({ errorMessage: { code: 'INFO-000' }, realtimeArrivalList: [{ ...row, subwayId: '1005' }, { ...row, subwayId: '1063' }] });
@@ -37,4 +45,39 @@ test('별칭과 노선 표가 노선도와 맞는다', () => {
   for (const k of Object.keys(ALIAS)) assert.ok(DATA.stations[k], k);
   const all = new Set([...Object.values(LINE), ...NOAPI]);
   DATA.lines.forEach((l, i) => assert.ok(all.has(i), l[0]));
+});
+
+const TT = new Map(DATA.lines.flatMap((_, i) => { const f = new URL(`public/tt/${i}.json`, import.meta.url); return fs.existsSync(f) ? [[i, JSON.parse(fs.readFileSync(f))]] : []; }));
+const XF = JSON.parse(fs.readFileSync(new URL('public/tt/xfer.json', import.meta.url))), at = s => Date.parse(s + ':00+09:00');
+test('시각표에는 노선도의 모든 역이 있고 시각이 거꾸로 가지 않는다', () => {
+  DATA.lines.forEach((l, i) => {
+    if (i === 16) return assert.ok(!TT.has(i)); // GTX-A는 공개 시각표가 없다
+    const want = Object.keys(DATA.stations).filter(k => DATA.stations[k].some(a => a[0] === i)).sort(); assert.deepEqual([...TT.get(i).n].sort(), want, l[0]);
+    for (const p of TT.get(i).t) for (const f of p.p) { assert.equal(f.length, p.s.length); f.forEach((x, j) => assert.ok(!j || x >= f[j - 1] && x - f[j - 1] < (p.k === '직통' ? 3600 : 1500), `${l[0]} ${p.s}`)); }
+  });
+});
+test('쉬는 날과 자정 넘은 시각', () => {
+  const d = s => dayType(midnight(at(s)));
+  assert.deepEqual([d('2026-12-28T03:00'), d('2026-12-27T03:00'), d('2027-01-01T00:10'), d('2027-02-09T12:00')], ['wk', 'hol', 'hol', 'hol']);
+  const [up, down] = nextTrains(TT.get(0), 0, '두정', at('2026-12-28T03:24'));
+  assert.deepEqual([up.dest, when(up, at('2026-12-28T03:24')), where(up, at('2026-12-28T03:24')), down.dest], ['청량리', '05:05', '1시간 41분 후', '신창']);
+  assert.equal(clock(nextTrains(TT.get(0), 0, '두정', at('2026-12-29T00:05'))[1].eta), '00:15'); // 전날 평일의 막차
+});
+test('실시간 열차의 방향을 시각표에서 찾는다', () => {
+  assert.notEqual(directionOf(TT.get(2), 2, '충무로', { dest: '대화', way: '' }), directionOf(TT.get(2), 2, '충무로', { dest: '오금', way: '' }));
+  assert.notEqual(directionOf(TT.get(1), 1, '시청', { dest: '성수', way: '을지로입구방면' }), directionOf(TT.get(1), 1, '시청', { dest: '성수', way: '충정로방면' }));
+  assert.equal(directionOf(TT.get(2), 2, '충무로', { dest: '없는역', way: '' }), null);
+});
+test('길찾기: 이어지고, 환승 시간을 지키고, 모든 역에 닿는다', () => {
+  const t = at('2026-12-28T08:30'), go = (a, b) => findRoutes(TT, XF, a, b, t);
+  for (const k of Object.keys(DATA.stations)) {
+    if (k === '시청' || DATA.stations[k].every(a => a[0] === 16)) continue;
+    const rs = go('시청', k); assert.ok(rs.length, k);
+    for (const r of rs) {
+      assert.equal(r.legs[0].stops[0], '시청'); assert.equal(r.legs.at(-1).stops.at(-1), k); assert.ok(r.dep >= t);
+      r.legs.forEach((l, i) => { assert.ok(l.arr >= l.dep); if (i) { const b = r.legs[i - 1]; assert.equal(b.stops.at(-1), l.stops[0]); assert.ok(l.dep - b.arr >= l.walk * 1e3, k); } });
+    }
+  }
+  assert.equal(go('뚝섬', '건대입구')[0].xfers, 0); // 성수를 그대로 지난다
+  assert.deepEqual(go('운정중앙', '시청'), []);
 });

@@ -696,658 +696,658 @@
 <circle stroke="#9A6292" cx="-715.0" cy="-429.0" r="4" data-k="킨텍스" data-l="16"/>
 <circle stroke="#9A6292" cx="363.0" cy="957.0" r="4" data-k="동탄" data-l="16"/>
 </g><g class="lbl">
-<text class="r ic" x="-1217.5" y="377.8" text-anchor="end" data-k="주안국가산단">주안국가산단</text>
-<text class="r sm" x="-71.5" y="431.5" text-anchor="middle" data-k="서울대입구">서울대입구</text>
-<text class="r sm" x="-8.2" y="431.5" text-anchor="middle" data-k="낙성대">낙성대</text>
-<text class="r sm" x="372.4" y="-229.2" text-anchor="end" data-k="상월곡">상월곡</text>
-<text class="i sm" x="510.4" y="-6.7" text-anchor="end" data-k="군자">군자</text>
-<text class="r sm" x="458.5" y="125.8" text-anchor="start" data-k="구의">구의</text>
-<text class="r kr" x="456.6" y="698.6" text-anchor="end" data-k="오리">오리</text>
-<text class="i sm" x="-235.4" y="-28.7" text-anchor="start" data-k="신촌">신촌</text>
-<text class="r sm" x="-755.4" y="190.8" text-anchor="start" data-k="춘의">춘의</text>
-<text class="r kr" x="-1158.5" y="399.8" text-anchor="start" data-k="동암">동암</text>
-<text class="i sm" x="-279.4" y="334.4" text-anchor="start" data-k="보라매">보라매</text>
-<text class="r kr" x="266.0" y="-413.1" text-anchor="middle" data-k="도봉">도봉</text>
-<text class="r sm" x="-550.0" y="-107.5" text-anchor="middle" data-k="신방화">신방화</text>
-<text class="r sm" x="423.5" y="-30.5" text-anchor="middle" data-k="답십리">답십리</text>
-<text class="r kr" x="-11.0" y="807.9" text-anchor="middle" data-k="병점">병점</text>
-<text class="r gtx" x="-709.6" y="-434.4" text-anchor="start" data-k="킨텍스">킨텍스</text>
-<text class="r kr" x="-1173.5" y="780.3" text-anchor="end" data-k="인하대">인하대</text>
-<text class="i sm" x="642.4" y="576.4" text-anchor="end" data-k="모란">모란</text>
-<text class="r kr" x="-1158.5" y="432.8" text-anchor="start" data-k="간석">간석</text>
-<text class="r kr" x="1041.5" y="-744.2" text-anchor="start" data-k="춘천">춘천</text>
-<text class="r kr" x="989.0" y="-19.5" text-anchor="middle" data-k="국수">국수</text>
-<text class="i kr" x="488.4" y="-160.6" text-anchor="end" data-k="중랑">중랑</text>
-<text class="r ic" x="-1202.5" y="0.1" text-anchor="start" data-k="아시아드경기장">아시아드경기장</text>
-<text class="r kr" x="813.9" y="-109.9" text-anchor="start" data-k="도심">도심</text>
-<text class="r sm" x="-399.5" y="68.8" text-anchor="start" data-k="망원">망원</text>
-<text class="r sm" x="172.2" y="-183.0" text-anchor="end" data-k="창신">창신</text>
-<text class="r kr" x="267.0" y="893.5" text-anchor="middle" data-k="천안">천안</text>
-<text class="r sm" x="9.9" y="67.3" text-anchor="end" data-k="한강진">한강진</text>
-<text class="r kr" x="-376.2" y="-514.5" text-anchor="middle" data-k="운정">운정</text>
-<text class="r sm" x="-553.5" y="48.4" text-anchor="start" data-k="우장산">우장산</text>
-<text class="i sm" x="330.0" y="-47.5" text-anchor="middle" data-k="왕십리">왕십리</text>
-<text class="r kr" x="337.5" y="872.8" text-anchor="start" data-k="직산">직산</text>
-<text class="r ic" x="-1202.5" y="-193.2" text-anchor="start" data-k="마전">마전</text>
-<text class="r ic" x="-1202.5" y="36.8" text-anchor="start" data-k="서구청">서구청</text>
-<text class="r kr" x="-132.4" y="616.6" text-anchor="end" data-k="정부과천청사">정부과천청사</text>
-<text class="r sm" x="151.5" y="288.7" text-anchor="end" data-k="반포">반포</text>
-<text class="r sm" x="117.5" y="-344.5" text-anchor="start" data-k="솔샘">솔샘</text>
-<text class="r kr" x="-33.1" y="759.1" text-anchor="start" data-k="세류">세류</text>
-<text class="r sm" x="286.0" y="-470.5" text-anchor="middle" data-k="수락산">수락산</text>
-<text class="r ic" x="-1202.5" y="204.5" text-anchor="start" data-k="서부여성회관">서부여성회관</text>
-<text class="i sm" x="22.0" y="-87.1" text-anchor="middle" data-k="을지로3가">을지로3가</text>
-<text class="r sm" x="-288.1" y="90.5" text-anchor="middle" data-k="광흥창">광흥창</text>
-<text class="r kr" x="416.2" y="519.5" text-anchor="middle" data-k="구룡">구룡</text>
-<text class="i sm" x="389.4" y="-468.6" text-anchor="end" data-k="노원">노원</text>
-<text class="r kr" x="-167.9" y="642.9" text-anchor="middle" data-k="인덕원">인덕원</text>
-<text class="r sm" x="-412.5" y="332.5" text-anchor="middle" data-k="남구로">남구로</text>
-<text class="r sm" x="-553.5" y="92.1" text-anchor="start" data-k="화곡">화곡</text>
-<text class="r sm" x="-12.9" y="4.9" text-anchor="middle" data-k="명동">명동</text>
-<text class="r kr" x="322.5" y="465.8" text-anchor="end" data-k="한티">한티</text>
-<text class="i sm" x="543.4" y="334.3" text-anchor="end" data-k="석촌">석촌</text>
-<text class="r sm" x="654.6" y="324.6" text-anchor="end" data-k="경찰병원">경찰병원</text>
-<text class="r etc" x="-842.6" y="-314.4" text-anchor="start" data-k="장기">장기</text>
-<text class="r sm" x="617.9" y="240.3" text-anchor="end" data-k="한성백제">한성백제</text>
-<text class="r kr" x="-1158.5" y="501.4" text-anchor="start" data-k="도화">도화</text>
-<text class="r kr" x="-353.2" y="560.0" text-anchor="start" data-k="안양">안양</text>
-<text class="r sm" x="747.7" y="24.5" text-anchor="middle" data-k="굽은다리">굽은다리</text>
-<text class="r kr" x="38.1" y="893.5" text-anchor="middle" data-k="온양온천">온양온천</text>
-<text class="r sm" x="105.5" y="-301.2" text-anchor="end" data-k="북한산보국문">북한산보국문</text>
-<text class="r etc" x="659.2" y="694.0" text-anchor="end" data-k="용인중앙시장">용인중앙시장</text>
-<text class="i sm" x="66.0" y="-100.5" text-anchor="middle" data-k="을지로4가">을지로4가</text>
-<text class="r sm" x="-612.3" y="-55.2" text-anchor="end" data-k="송정">송정</text>
-<text class="r shr" x="-718.5" y="701.7" text-anchor="start" data-k="시흥시청">시흥시청</text>
-<text class="i sm" x="671.0" y="-340.1" text-anchor="middle" data-k="별내">별내</text>
-<text class="i etc" x="-1203.4" y="-83.6" text-anchor="start" data-k="검암">검암</text>
-<text class="r kr" x="314.5" y="-437.5" text-anchor="middle" data-k="방학">방학</text>
-<text class="r etc" x="7.0" y="-784.5" text-anchor="middle" data-k="동오">동오</text>
-<text class="i sm" x="-378.4" y="169.4" text-anchor="start" data-k="당산">당산</text>
-<text class="i kr" x="-814.0" y="990.9" text-anchor="middle" data-k="신길온천">신길온천</text>
-<text class="r kr" x="722.5" y="531.8" text-anchor="start" data-k="태평">태평</text>
-<text class="r ic" x="-1026.5" y="36.8" text-anchor="start" data-k="계산">계산</text>
-<text class="i sm" x="-15.4" y="246.4" text-anchor="start" data-k="동작">동작</text>
-<text class="r ic" x="-1202.5" y="-233.2" text-anchor="start" data-k="검단사거리">검단사거리</text>
-<text class="i kr" x="-149.6" y="136.3" text-anchor="end" data-k="용산">용산</text>
-<text class="r kr" x="-910.8" y="310.5" text-anchor="middle" data-k="송내">송내</text>
-<text class="r kr" x="372.8" y="802.0" text-anchor="start" data-k="상갈">상갈</text>
-<text class="r ic" x="-1026.5" y="821.8" text-anchor="start" data-k="동춘">동춘</text>
-<text class="i etc" x="-1027.4" y="-83.6" text-anchor="start" data-k="계양">계양</text>
-<text class="r etc" x="699.8" y="655.7" text-anchor="middle" data-k="보평">보평</text>
-<text class="r sbd" x="341.4" y="587.9" text-anchor="middle" data-k="청계산입구">청계산입구</text>
-<text class="r kr" x="822.5" y="-338.5" text-anchor="middle" data-k="금곡">금곡</text>
-<text class="r slm" x="-119.3" y="507.9" text-anchor="start" data-k="서울대벤처타운">서울대벤처타운</text>
-<text class="r sm" x="226.0" y="-61.1" text-anchor="middle" data-k="상왕십리">상왕십리</text>
-<text class="r sm" x="-471.7" y="133.5" text-anchor="start" data-k="목동">목동</text>
-<text class="r ic" x="-1026.5" y="932.8" text-anchor="start" data-k="테크노파크">테크노파크</text>
-<text class="r kr" x="-972.4" y="310.5" text-anchor="middle" data-k="부개">부개</text>
-<text class="r sm" x="518.1" y="171.0" text-anchor="start" data-k="몽촌토성">몽촌토성</text>
-<text class="r kr" x="-204.6" y="737.5" text-anchor="end" data-k="의왕">의왕</text>
-<text class="r kr" x="152.6" y="893.5" text-anchor="middle" data-k="아산">아산</text>
-<text class="i sm" x="369.6" y="488.4" text-anchor="start" data-k="도곡">도곡</text>
-<text class="r ic" x="-1026.5" y="64.3" text-anchor="start" data-k="경인교대입구">경인교대입구</text>
-<text class="r sm" x="660.0" y="24.5" text-anchor="middle" data-k="강동">강동</text>
-<text class="r kr" x="1041.5" y="-425.2" text-anchor="start" data-k="청평">청평</text>
-<text class="r sm" x="546.5" y="-56.2" text-anchor="start" data-k="중곡">중곡</text>
-<text class="r sm" x="-336.5" y="90.5" text-anchor="middle" data-k="상수">상수</text>
-<text class="r slm" x="-155.9" y="471.3" text-anchor="start" data-k="서원">서원</text>
-<text class="r sm" x="225.6" y="474.8" text-anchor="end" data-k="남부터미널">남부터미널</text>
-<text class="r etc" x="-960.5" y="-410.2" text-anchor="end" data-k="양촌">양촌</text>
-<text class="r sm" x="-27.6" y="-203.4" text-anchor="start" data-k="경복궁">경복궁</text>
-<text class="r kr" x="782.7" y="-141.1" text-anchor="start" data-k="덕소">덕소</text>
-<text class="r sm" x="698.4" y="188.8" text-anchor="start" data-k="둔촌오륜">둔촌오륜</text>
-<text class="r ic" x="-1026.5" y="858.8" text-anchor="start" data-k="동막">동막</text>
-<text class="r kr" x="255.4" y="786.6" text-anchor="start" data-k="평택지제">평택지제</text>
-<text class="r kr" x="1151.7" y="128.9" text-anchor="start" data-k="용문">용문</text>
-<text class="i sm" x="501.6" y="-314.7" text-anchor="start" data-k="태릉입구">태릉입구</text>
-<text class="r kr" x="261.5" y="728.5" text-anchor="middle" data-k="영통">영통</text>
-<text class="i kr" x="561.0" y="570.5" text-anchor="middle" data-k="이매">이매</text>
-<text class="r gtx" x="-876.5" y="-579.2" text-anchor="end" data-k="운정중앙">운정중앙</text>
-<text class="r sbd" x="229.8" y="672.4" text-anchor="end" data-k="광교중앙">광교중앙</text>
-<text class="r sm" x="-476.2" y="74.0" text-anchor="start" data-k="염창">염창</text>
-<text class="r kr" x="627.0" y="-206.5" text-anchor="middle" data-k="양원">양원</text>
-<text class="r sm" x="113.8" y="37.0" text-anchor="start" data-k="금호">금호</text>
-<text class="r kr" x="1028.7" y="5.9" text-anchor="start" data-k="아신">아신</text>
-<text class="r sbd" x="297.0" y="528.2" text-anchor="start" data-k="양재시민의숲">양재시민의숲</text>
-<text class="r sm" x="731.4" y="324.6" text-anchor="start" data-k="개롱">개롱</text>
-<text class="i kr" x="356.4" y="-435.6" text-anchor="end" data-k="창동">창동</text>
-<text class="r kr" x="631.0" y="-311.8" text-anchor="end" data-k="갈매">갈매</text>
-<text class="r kr" x="-462.0" y="310.5" text-anchor="middle" data-k="구로">구로</text>
-<text class="i sm" x="597.7" y="487.7" text-anchor="end" data-k="수서">수서</text>
-<text class="r sm" x="201.8" y="-278.6" text-anchor="end" data-k="길음">길음</text>
-<text class="r sm" x="556.6" y="486.5" text-anchor="middle" data-k="일원">일원</text>
-<text class="r kr" x="-169.0" y="-728.5" text-anchor="middle" data-k="동두천">동두천</text>
-<text class="r sm" x="675.2" y="469.0" text-anchor="end" data-k="산성">산성</text>
-<text class="r kr" x="238.5" y="-587.2" text-anchor="start" data-k="망월사">망월사</text>
-<text class="i kr" x="-290.4" y="246.3" text-anchor="start" data-k="신길">신길</text>
-<text class="r kr" x="-960.5" y="963.8" text-anchor="start" data-k="월곶">월곶</text>
-<text class="r etc" x="-737.6" y="-209.4" text-anchor="start" data-k="사우">사우</text>
-<text class="i sm" x="653.4" y="202.4" text-anchor="end" data-k="올림픽공원">올림픽공원</text>
-<text class="r sm" x="-20.2" y="332.5" text-anchor="middle" data-k="남성">남성</text>
-<text class="r kr" x="-1158.5" y="366.8" text-anchor="start" data-k="백운">백운</text>
-<text class="r kr" x="795.5" y="607.5" text-anchor="middle" data-k="곤지암">곤지암</text>
-<text class="r sm" x="423.6" y="115.6" text-anchor="end" data-k="자양">자양</text>
-<text class="i sm" x="267.7" y="-127.0" text-anchor="end" data-k="신설동">신설동</text>
-<text class="r sm" x="703.9" y="24.5" text-anchor="middle" data-k="길동">길동</text>
-<text class="r sm" x="383.3" y="49.4" text-anchor="end" data-k="뚝섬">뚝섬</text>
-<text class="r etc" x="127.0" y="-760.1" text-anchor="middle" data-k="의정부시청">의정부시청</text>
-<text class="r sm" x="-886.4" y="134.5" text-anchor="middle" data-k="상동">상동</text>
-<text class="i sm" x="531.7" y="-205.3" text-anchor="end" data-k="상봉">상봉</text>
-<text class="r etc" x="623.9" y="729.3" text-anchor="end" data-k="명지대">명지대</text>
-<text class="r sm" x="232.9" y="-309.7" text-anchor="end" data-k="미아사거리">미아사거리</text>
-<text class="r sm" x="-588.5" y="-137.2" text-anchor="start" data-k="방화">방화</text>
-<text class="r kr" x="722.5" y="487.8" text-anchor="start" data-k="가천대">가천대</text>
-<text class="r sm" x="-359.5" y="-91.3" text-anchor="end" data-k="증산">증산</text>
-<text class="i sm" x="-318.1" y="26.5" text-anchor="end" data-k="홍대입구">홍대입구</text>
-<text class="r kr" x="721.5" y="-338.5" text-anchor="middle" data-k="퇴계원">퇴계원</text>
-<text class="i kr" x="583.0" y="-178.9" text-anchor="middle" data-k="망우">망우</text>
-<text class="r shr" x="-718.5" y="929.0" text-anchor="start" data-k="선부">선부</text>
-<text class="i kr" x="-551.9" y="-402.5" text-anchor="start" data-k="백마">백마</text>
-<text class="r sm" x="999.4" y="60.6" text-anchor="end" data-k="하남풍산">하남풍산</text>
-<text class="i sm" x="-278.7" y="-249.3" text-anchor="start" data-k="연신내">연신내</text>
-<text class="i sm" x="28.6" y="-50.6" text-anchor="start" data-k="충무로">충무로</text>
-<text class="r sm" x="678.5" y="-282.2" text-anchor="start" data-k="다산">다산</text>
-<text class="r kr" x="-311.2" y="-63.5" text-anchor="middle" data-k="가좌">가좌</text>
-<text class="r sm" x="300.6" y="-99.2" text-anchor="end" data-k="용두">용두</text>
-<text class="r sm" x="368.6" y="170.6" text-anchor="end" data-k="청담">청담</text>
-<text class="r kr" x="-249.0" y="-728.5" text-anchor="middle" data-k="청산">청산</text>
-<text class="r etc" x="-1312.5" y="80.8" text-anchor="start" data-k="영종">영종</text>
-<text class="r kr" x="432.5" y="-168.2" text-anchor="end" data-k="외대앞">외대앞</text>
-<text class="i sm" x="323.4" y="180.4" text-anchor="end" data-k="강남구청">강남구청</text>
-<text class="r sm" x="-553.5" y="4.8" text-anchor="start" data-k="발산">발산</text>
-<text class="r sm" x="-1122.0" y="134.5" text-anchor="middle" data-k="산곡">산곡</text>
-<text class="i sm" x="391.6" y="-61.7" text-anchor="start" data-k="청량리">청량리</text>
-<text class="r kr" x="-1158.5" y="537.0" text-anchor="start" data-k="제물포">제물포</text>
-<text class="i sm" x="-37.4" y="147.4" text-anchor="start" data-k="이촌">이촌</text>
-<text class="r sm" x="139.5" y="140.8" text-anchor="start" data-k="압구정">압구정</text>
-<text class="r ic" x="-1026.5" y="91.8" text-anchor="start" data-k="작전">작전</text>
-<text class="r sm" x="508.2" y="486.5" text-anchor="middle" data-k="대청">대청</text>
-<text class="r sm" x="879.3" y="24.5" text-anchor="middle" data-k="상일동">상일동</text>
-<text class="r sm" x="432.7" y="-492.5" text-anchor="middle" data-k="상계">상계</text>
-<text class="r kr" x="1039.1" y="607.5" text-anchor="middle" data-k="세종대왕릉">세종대왕릉</text>
-<text class="r sm" x="-341.0" y="222.5" text-anchor="middle" data-k="영등포시장">영등포시장</text>
-<text class="r sm" x="40.7" y="36.5" text-anchor="end" data-k="버티고개">버티고개</text>
-<text class="i sm" x="-369.6" y="356.3" text-anchor="end" data-k="대림">대림</text>
-<text class="r kr" x="421.5" y="740.8" text-anchor="end" data-k="죽전">죽전</text>
-<text class="r kr" x="-211.0" y="618.5" text-anchor="middle" data-k="평촌">평촌</text>
-<text class="r sm" x="733.5" y="146.8" text-anchor="start" data-k="중앙보훈병원">중앙보훈병원</text>
-<text class="i ic" x="-1027.4" y="455.4" text-anchor="start" data-k="인천시청">인천시청</text>
-<text class="r etc" x="-912.6" y="-384.4" text-anchor="start" data-k="구래">구래</text>
-<text class="r sbd" x="190.5" y="718.8" text-anchor="end" data-k="광교">광교</text>
-<text class="r shr" x="-718.5" y="550.1" text-anchor="start" data-k="신천">신천</text>
-<text class="r kr" x="715.0" y="-206.5" text-anchor="middle" data-k="도농">도농</text>
-<text class="r sm" x="546.5" y="-125.2" text-anchor="start" data-k="사가정">사가정</text>
-<text class="r kr" x="-91.5" y="-502.2" text-anchor="start" data-k="임진강">임진강</text>
-<text class="i kr" x="-551.9" y="-468.5" text-anchor="start" data-k="풍산">풍산</text>
-<text class="r sm" x="-73.3" y="332.5" text-anchor="middle" data-k="숭실대입구">숭실대입구</text>
-<text class="i kr" x="-248.6" y="224.4" text-anchor="end" data-k="대방">대방</text>
-<text class="r kr" x="945.5" y="-19.5" text-anchor="middle" data-k="신원">신원</text>
-<text class="r sm" x="117.5" y="-611.7" text-anchor="start" data-k="솔밭공원">솔밭공원</text>
-<text class="r kr" x="-217.8" y="-514.5" text-anchor="middle" data-k="파주">파주</text>
-<text class="r kr" x="114.4" y="893.5" text-anchor="middle" data-k="탕정">탕정</text>
-<text class="r kr" x="191.0" y="-728.5" text-anchor="middle" data-k="의정부">의정부</text>
-<text class="r ic" x="-1026.5" y="518.9" text-anchor="start" data-k="예술회관">예술회관</text>
-<text class="i sm" x="-570.1" y="136.5" text-anchor="end" data-k="까치산">까치산</text>
-<text class="r sm" x="656.5" y="513.8" text-anchor="start" data-k="단대오거리">단대오거리</text>
-<text class="i sm" x="598.4" y="37.3" text-anchor="end" data-k="천호">천호</text>
-<text class="i sm" x="102.7" y="357.0" text-anchor="end" data-k="고속터미널">고속터미널</text>
-<text class="r kr" x="212.7" y="783.5" text-anchor="middle" data-k="서정리">서정리</text>
-<text class="r etc" x="-113.0" y="-760.1" text-anchor="middle" data-k="효자">효자</text>
-<text class="i sm" x="336.6" y="334.3" text-anchor="start" data-k="선정릉">선정릉</text>
-<text class="r etc" x="588.6" y="764.6" text-anchor="end" data-k="삼가">삼가</text>
-<text class="r kr" x="-117.7" y="777.9" text-anchor="end" data-k="고색">고색</text>
-<text class="r sm" x="517.4" y="-252.4" text-anchor="start" data-k="중화">중화</text>
-<text class="r sm" x="-22.0" y="79.5" text-anchor="middle" data-k="이태원">이태원</text>
-<text class="r sm" x="546.5" y="-90.7" text-anchor="start" data-k="용마산">용마산</text>
-<text class="r kr" x="151.0" y="-728.5" text-anchor="middle" data-k="가능">가능</text>
-<text class="r kr" x="-129.0" y="-728.5" text-anchor="middle" data-k="보산">보산</text>
-<text class="r sm" x="-513.5" y="-59.5" text-anchor="end" data-k="양천향교">양천향교</text>
-<text class="r kr" x="602.7" y="574.5" text-anchor="middle" data-k="야탑">야탑</text>
-<text class="r kr" x="-1125.0" y="772.5" text-anchor="middle" data-k="송도">송도</text>
-<text class="r sm" x="643.2" y="-27.0" text-anchor="end" data-k="암사">암사</text>
-<text class="r kr" x="-1158.5" y="689.3" text-anchor="start" data-k="신포">신포</text>
-<text class="r ic" x="-1026.5" y="9.3" text-anchor="start" data-k="임학">임학</text>
-<text class="r sm" x="-302.6" y="-269.4" text-anchor="start" data-k="구파발">구파발</text>
-<text class="i sm" x="100.9" y="-28.5" text-anchor="end" data-k="청구">청구</text>
-<text class="r kr" x="-7.5" y="905.8" text-anchor="end" data-k="신창">신창</text>
-<text class="r sm" x="-315.0" y="407.1" text-anchor="end" data-k="구로디지털단지">구로디지털단지</text>
-<text class="r etc" x="676.8" y="676.4" text-anchor="end" data-k="고진">고진</text>
-<text class="r kr" x="-960.5" y="929.3" text-anchor="start" data-k="소래포구">소래포구</text>
-<text class="r kr" x="-518.6" y="-199.4" text-anchor="start" data-k="강매">강매</text>
-<text class="r sm" x="799.5" y="399.8" text-anchor="start" data-k="마천">마천</text>
-<text class="r kr" x="190.7" y="893.5" text-anchor="middle" data-k="쌍용">쌍용</text>
-<text class="r ic" x="-927.5" y="729.8" text-anchor="start" data-k="운연">운연</text>
-<text class="r kr" x="-363.5" y="682.7" text-anchor="end" data-k="수리산">수리산</text>
-<text class="r sm" x="-181.0" y="-228.5" text-anchor="middle" data-k="녹번">녹번</text>
-<text class="r kr" x="-9.0" y="-728.5" text-anchor="middle" data-k="덕정">덕정</text>
-<text class="i sm" x="441.9" y="224.5" text-anchor="end" data-k="잠실">잠실</text>
-<text class="r kr" x="1041.5" y="-664.5" text-anchor="start" data-k="김유정">김유정</text>
-<text class="r sm" x="641.5" y="562.4" text-anchor="end" data-k="수진">수진</text>
-<text class="r ic" x="-1122.0" y="477.9" text-anchor="middle" data-k="시민공원">시민공원</text>
-<text class="r etc" x="-772.6" y="-244.4" text-anchor="start" data-k="걸포북변">걸포북변</text>
-<text class="r ic" x="-1202.5" y="262.3" text-anchor="start" data-k="인천가좌">인천가좌</text>
-<text class="r ic" x="-1026.5" y="234.8" text-anchor="start" data-k="부평시장">부평시장</text>
-<text class="r kr" x="612.8" y="607.5" text-anchor="middle" data-k="삼동">삼동</text>
-<text class="i sm" x="158.4" y="246.3" text-anchor="end" data-k="논현">논현</text>
-<text class="r kr" x="-138.6" y="-514.5" text-anchor="middle" data-k="운천">운천</text>
-<text class="i kr" x="-501.6" y="906.4" text-anchor="end" data-k="중앙">중앙</text>
-<text class="r kr" x="481.9" y="596.5" text-anchor="middle" data-k="수내">수내</text>
-<text class="r sm" x="578.3" y="365.4" text-anchor="end" data-k="송파">송파</text>
-<text class="r etc" x="755.5" y="663.8" text-anchor="start" data-k="전대·에버랜드">전대·에버랜드</text>
-<text class="i sm" x="259.6" y="334.3" text-anchor="start" data-k="신논현">신논현</text>
-<text class="i kr" x="521.4" y="565.4" text-anchor="end" data-k="성남">성남</text>
-<text class="r kr" x="65.0" y="728.5" text-anchor="middle" data-k="수원시청">수원시청</text>
-<text class="r kr" x="-394.0" y="713.2" text-anchor="end" data-k="대야미">대야미</text>
-<text class="r kr" x="-425.9" y="-106.7" text-anchor="start" data-k="수색">수색</text>
-<text class="r kr" x="544.6" y="540.8" text-anchor="end" data-k="대모산입구">대모산입구</text>
-<text class="r sm" x="-790.2" y="156.0" text-anchor="start" data-k="신중동">신중동</text>
-<text class="i kr" x="-726.0" y="989.9" text-anchor="middle" data-k="초지">초지</text>
-<text class="r sm" x="537.5" y="-6.1" text-anchor="middle" data-k="아차산">아차산</text>
-<text class="i kr" x="-290.4" y="620.4" text-anchor="start" data-k="금정">금정</text>
-<text class="i kr" x="-495.0" y="-516.1" text-anchor="middle" data-k="일산">일산</text>
-<text class="i sm" x="-154.0" y="-57.9" text-anchor="middle" data-k="충정로">충정로</text>
-<text class="r ic" x="-1026.5" y="731.6" text-anchor="start" data-k="신연수">신연수</text>
-<text class="r sm" x="-201.0" y="-11.8" text-anchor="start" data-k="애오개">애오개</text>
-<text class="r kr" x="196.0" y="752.9" text-anchor="middle" data-k="망포">망포</text>
-<text class="r kr" x="-41.4" y="525.6" text-anchor="end" data-k="경마공원">경마공원</text>
-<text class="r sm" x="524.4" y="-492.5" text-anchor="middle" data-k="별내별가람">별내별가람</text>
-<text class="i kr" x="429.0" y="888.1" text-anchor="middle" data-k="기흥">기흥</text>
-<text class="r ic" x="-1202.5" y="-153.2" text-anchor="start" data-k="완정">완정</text>
-<text class="r etc" x="47.0" y="-784.5" text-anchor="middle" data-k="의정부중앙">의정부중앙</text>
-<text class="r kr" x="1120.9" y="98.1" text-anchor="start" data-k="원덕">원덕</text>
-<text class="r etc" x="-1312.5" y="157.8" text-anchor="start" data-k="운서">운서</text>
-<text class="r sm" x="-935.6" y="134.5" text-anchor="middle" data-k="삼산체육관">삼산체육관</text>
-<text class="i sm" x="-202.4" y="191.4" text-anchor="start" data-k="샛강">샛강</text>
-<text class="r sm" x="341.0" y="-470.5" text-anchor="middle" data-k="마들">마들</text>
-<text class="r ic" x="-1202.5" y="110.1" text-anchor="start" data-k="가정중앙시장">가정중앙시장</text>
-<text class="r etc" x="-233.0" y="-784.5" text-anchor="middle" data-k="송산">송산</text>
-<text class="r sm" x="117.5" y="-389.0" text-anchor="start" data-k="삼양사거리">삼양사거리</text>
-<text class="r kr" x="673.7" y="607.5" text-anchor="middle" data-k="경기광주">경기광주</text>
-<text class="r kr" x="-257.4" y="-514.5" text-anchor="middle" data-k="월롱">월롱</text>
-<text class="r etc" x="519.3" y="860.5" text-anchor="middle" data-k="어정">어정</text>
-<text class="r ic" x="-1026.5" y="-193.2" text-anchor="start" data-k="검단호수공원">검단호수공원</text>
-<text class="r sm" x="568.2" y="-293.6" text-anchor="end" data-k="봉화산">봉화산</text>
-<text class="r sm" x="-561.0" y="400.9" text-anchor="middle" data-k="광명사거리">광명사거리</text>
-<text class="r ic" x="-1026.5" y="1006.8" text-anchor="start" data-k="인천대입구">인천대입구</text>
-<text class="i sm" x="259.6" y="433.4" text-anchor="start" data-k="강남">강남</text>
-<text class="r sm" x="692.4" y="451.8" text-anchor="end" data-k="남위례">남위례</text>
-<text class="r kr" x="957.2" y="-363.0" text-anchor="end" data-k="마석">마석</text>
-<text class="r ic" x="-1026.5" y="358.5" text-anchor="start" data-k="동수">동수</text>
-<text class="i kr" x="-375.9" y="323.5" text-anchor="start" data-k="신도림">신도림</text>
-<text class="i sm" x="-506.0" y="-109.1" text-anchor="middle" data-k="마곡나루">마곡나루</text>
-<text class="r sm" x="-45.8" y="-151.5" text-anchor="middle" data-k="광화문">광화문</text>
-<text class="r sm" x="539.0" y="-338.5" text-anchor="middle" data-k="화랑대">화랑대</text>
-<text class="r sm" x="-64.0" y="-228.5" text-anchor="middle" data-k="독립문">독립문</text>
-<text class="r etc" x="274.5" y="-680.2" text-anchor="start" data-k="발곡">발곡</text>
-<text class="r sm" x="66.0" y="-162.6" text-anchor="middle" data-k="종로5가">종로5가</text>
-<text class="r sm" x="502.5" y="-283.2" text-anchor="start" data-k="먹골">먹골</text>
-<text class="r sm" x="117.5" y="-522.6" text-anchor="start" data-k="가오리">가오리</text>
-<text class="r kr" x="-445.6" y="467.6" text-anchor="start" data-k="금천구청">금천구청</text>
-<text class="i sm" x="-719.4" y="224.4" text-anchor="start" data-k="부천종합운동장">부천종합운동장</text>
-<text class="r kr" x="1184.5" y="168.8" text-anchor="start" data-k="지평">지평</text>
-<text class="r ic" x="-1026.5" y="678.4" text-anchor="start" data-k="선학">선학</text>
-<text class="r sm" x="546.5" y="-159.7" text-anchor="start" data-k="면목">면목</text>
-<text class="r sm" x="157.7" y="431.5" text-anchor="middle" data-k="서초">서초</text>
-<text class="r kr" x="-135.5" y="55.8" text-anchor="start" data-k="남영">남영</text>
-<text class="r sm" x="296.3" y="-217.5" text-anchor="middle" data-k="고려대">고려대</text>
-<text class="i kr" x="-858.0" y="990.9" text-anchor="middle" data-k="정왕">정왕</text>
-<text class="r sm" x="517.0" y="347.0" text-anchor="middle" data-k="석촌고분">석촌고분</text>
-<text class="r kr" x="-226.4" y="686.8" text-anchor="start" data-k="당정">당정</text>
-<text class="r kr" x="856.4" y="607.5" text-anchor="middle" data-k="신둔도예촌">신둔도예촌</text>
-<text class="r sm" x="-179.7" y="332.5" text-anchor="middle" data-k="장승배기">장승배기</text>
-<text class="i sm" x="117.3" y="-84.3" text-anchor="start" data-k="동대문역사문화공원">동대문역사문화공원</text>
-<text class="r sm" x="656.5" y="538.1" text-anchor="start" data-k="신흥">신흥</text>
-<text class="r sm" x="-422.6" y="156.6" text-anchor="end" data-k="선유도">선유도</text>
-<text class="r kr" x="483.1" y="519.5" text-anchor="middle" data-k="개포동">개포동</text>
-<text class="r sm" x="-611.6" y="-107.2" text-anchor="start" data-k="개화산">개화산</text>
-<text class="r sm" x="117.5" y="-433.6" text-anchor="start" data-k="삼양">삼양</text>
-<text class="r kr" x="31.0" y="-728.5" text-anchor="middle" data-k="덕계">덕계</text>
-<text class="r sm" x="-676.6" y="269.6" text-anchor="start" data-k="까치울">까치울</text>
-<text class="r ic" x="-1078.0" y="453.5" text-anchor="middle" data-k="석바위시장">석바위시장</text>
-<text class="i sm" x="-378.4" y="246.3" text-anchor="start" data-k="영등포구청">영등포구청</text>
-<text class="i sm" x="611.6" y="-259.7" text-anchor="start" data-k="신내">신내</text>
-<text class="r sm" x="498.0" y="41.2" text-anchor="end" data-k="어린이대공원">어린이대공원</text>
-<text class="i sm" x="-378.4" y="114.3" text-anchor="start" data-k="합정">합정</text>
-<text class="r sm" x="1067.0" y="125.9" text-anchor="middle" data-k="하남검단산">하남검단산</text>
-<text class="r ic" x="-1202.5" y="320.0" text-anchor="start" data-k="가재울">가재울</text>
-<text class="r ic" x="-927.5" y="685.8" text-anchor="start" data-k="인천대공원">인천대공원</text>
-<text class="r kr" x="138.1" y="783.5" text-anchor="middle" data-k="진위">진위</text>
-<text class="r kr" x="-352.5" y="827.5" text-anchor="middle" data-k="사리">사리</text>
-<text class="r kr" x="1041.5" y="-544.8" text-anchor="start" data-k="굴봉산">굴봉산</text>
-<text class="r sm" x="460.1" y="-408.7" text-anchor="start" data-k="하계">하계</text>
-<text class="r sm" x="-321.3" y="202.9" text-anchor="middle" data-k="국회의사당">국회의사당</text>
-<text class="r sm" x="340.0" y="-217.5" text-anchor="middle" data-k="월곡">월곡</text>
-<text class="r sm" x="-142.0" y="-228.5" text-anchor="middle" data-k="홍제">홍제</text>
-<text class="r kr" x="-297.0" y="-514.5" text-anchor="middle" data-k="금촌">금촌</text>
-<text class="r kr" x="-955.5" y="992.5" text-anchor="middle" data-k="달월">달월</text>
-<text class="r kr" x="-960.5" y="894.8" text-anchor="start" data-k="인천논현">인천논현</text>
-<text class="r sm" x="-498.5" y="-23.7" text-anchor="start" data-k="가양">가양</text>
-<text class="r kr" x="-415.8" y="-514.5" text-anchor="middle" data-k="야당">야당</text>
-<text class="r ic" x="-1026.5" y="1080.8" text-anchor="start" data-k="국제업무지구">국제업무지구</text>
-<text class="i sm" x="-101.3" y="6.5" text-anchor="start" data-k="서울">서울</text>
-<text class="i kr" x="411.4" y="-116.6" text-anchor="end" data-k="회기">회기</text>
-<text class="r kr" x="-792.0" y="-283.5" text-anchor="middle" data-k="대화">대화</text>
-<text class="i sm" x="-395.1" y="-50.5" text-anchor="end" data-k="디지털미디어시티">디지털미디어시티</text>
-<text class="r sm" x="-506.0" y="400.9" text-anchor="middle" data-k="철산">철산</text>
-<text class="r kr" x="432.5" y="-326.2" text-anchor="end" data-k="광운대">광운대</text>
-<text class="i kr" x="-1027.4" y="774.4" text-anchor="start" data-k="원인재">원인재</text>
-<text class="r etc" x="579.6" y="872.8" text-anchor="start" data-k="초당">초당</text>
-<text class="r sm" x="117.5" y="-656.2" text-anchor="start" data-k="북한산우이">북한산우이</text>
-<text class="r shr" x="-718.5" y="853.2" text-anchor="start" data-k="달미">달미</text>
-<text class="r kr" x="334.5" y="740.8" text-anchor="start" data-k="청명">청명</text>
-<text class="r sm" x="339.6" y="-60.2" text-anchor="end" data-k="신답">신답</text>
-<text class="i sm" x="-176.0" y="107.1" text-anchor="middle" data-k="효창공원앞">효창공원앞</text>
-<text class="r kr" x="447.5" y="-225.2" text-anchor="start" data-k="신이문">신이문</text>
-<text class="r sm" x="44.1" y="-3.8" text-anchor="end" data-k="동대입구">동대입구</text>
-<text class="r ic" x="-1026.5" y="625.3" text-anchor="start" data-k="문학경기장">문학경기장</text>
-<text class="r kr" x="71.0" y="-728.5" text-anchor="middle" data-k="양주">양주</text>
-<text class="i sm" x="-110.0" y="121.5" text-anchor="middle" data-k="삼각지">삼각지</text>
-<text class="r sm" x="678.5" y="-70.2" text-anchor="start" data-k="암사역사공원">암사역사공원</text>
-<text class="r slm" x="-216.5" y="410.7" text-anchor="start" data-k="당곡">당곡</text>
-<text class="r sm" x="484.0" y="310.5" text-anchor="middle" data-k="삼전">삼전</text>
-<text class="r ic" x="-1026.5" y="1117.8" text-anchor="start" data-k="송도달빛축제공원">송도달빛축제공원</text>
-<text class="r kr" x="1059.4" y="36.6" text-anchor="start" data-k="오빈">오빈</text>
-<text class="r sm" x="-471.5" y="221.7" text-anchor="start" data-k="양천구청">양천구청</text>
-<text class="i kr" x="438.1" y="807.5" text-anchor="start" data-k="구성">구성</text>
-<text class="r sbd" x="456.0" y="686.9" text-anchor="middle" data-k="동천">동천</text>
-<text class="r ic" x="-1026.5" y="430.0" text-anchor="start" data-k="간석오거리">간석오거리</text>
-<text class="r sm" x="-225.4" y="-71.4" text-anchor="end" data-k="이대">이대</text>
-<text class="i sm" x="215.6" y="-215.6" text-anchor="start" data-k="보문">보문</text>
-<text class="r ic" x="-927.5" y="553.8" text-anchor="start" data-k="모래내시장">모래내시장</text>
-<text class="r kr" x="175.4" y="783.5" text-anchor="middle" data-k="송탄">송탄</text>
-<text class="r kr" x="436.5" y="839.8" text-anchor="start" data-k="신갈">신갈</text>
-<text class="r kr" x="-259.0" y="654.2" text-anchor="start" data-k="군포">군포</text>
-<text class="r kr" x="-506.0" y="310.5" text-anchor="middle" data-k="구일">구일</text>
-<text class="r kr" x="-960.5" y="825.8" text-anchor="start" data-k="남동인더스파크">남동인더스파크</text>
-<text class="r kr" x="-158.2" y="728.5" text-anchor="middle" data-k="성균관대">성균관대</text>
-<text class="r etc" x="-877.6" y="-349.4" text-anchor="start" data-k="마산">마산</text>
-<text class="r etc" x="641.5" y="711.7" text-anchor="end" data-k="김량장">김량장</text>
-<text class="i kr" x="237.6" y="-726.6" text-anchor="start" data-k="회룡">회룡</text>
-<text class="r kr" x="-699.6" y="-283.5" text-anchor="middle" data-k="정발산">정발산</text>
-<text class="r kr" x="1041.5" y="-624.6" text-anchor="start" data-k="강촌">강촌</text>
-<text class="r ic" x="-1202.5" y="73.4" text-anchor="start" data-k="가정">가정</text>
-<text class="r sm" x="117.5" y="-567.2" text-anchor="start" data-k="4.19민주묘지">4.19민주묘지</text>
-<text class="r ic" x="-1202.5" y="-313.2" text-anchor="start" data-k="검단오류">검단오류</text>
-<text class="r etc" x="-702.6" y="-174.4" text-anchor="start" data-k="풍무">풍무</text>
-<text class="r kr" x="1041.5" y="-584.7" text-anchor="start" data-k="백양리">백양리</text>
-<text class="i sm" x="215.6" y="433.4" text-anchor="start" data-k="교대">교대</text>
-<text class="r kr" x="-322.4" y="590.8" text-anchor="start" data-k="명학">명학</text>
-<text class="r kr" x="992.9" y="-398.7" text-anchor="end" data-k="대성리">대성리</text>
-<text class="i kr" x="-165.0" y="242.5" text-anchor="middle" data-k="노량진">노량진</text>
-<text class="r sm" x="-414.5" y="25.8" text-anchor="end" data-k="마포구청">마포구청</text>
-<text class="r sm" x="180.3" y="-30.5" text-anchor="middle" data-k="신금호">신금호</text>
-<text class="r kr" x="-384.0" y="529.2" text-anchor="start" data-k="관악">관악</text>
-<text class="r ic" x="-927.5" y="509.8" text-anchor="start" data-k="석천사거리">석천사거리</text>
-<text class="r kr" x="100.9" y="783.5" text-anchor="middle" data-k="오산">오산</text>
-<text class="r ic" x="-1026.5" y="1043.8" text-anchor="start" data-k="센트럴파크">센트럴파크</text>
-<text class="i kr" x="-66.0" y="726.9" text-anchor="middle" data-k="수원">수원</text>
-<text class="r etc" x="466.4" y="884.9" text-anchor="middle" data-k="강남대">강남대</text>
-<text class="r ic" x="-1026.5" y="895.8" text-anchor="start" data-k="캠퍼스타운">캠퍼스타운</text>
-<text class="r sm" x="489.4" y="-379.4" text-anchor="start" data-k="공릉">공릉</text>
-<text class="r sm" x="305.7" y="486.5" text-anchor="middle" data-k="매봉">매봉</text>
-<text class="r sbd" x="285.0" y="662.5" text-anchor="middle" data-k="상현">상현</text>
-<text class="r etc" x="-73.0" y="-784.5" text-anchor="middle" data-k="경기도청북부청사">경기도청북부청사</text>
-<text class="r kr" x="-437.4" y="-283.5" text-anchor="middle" data-k="원흥">원흥</text>
-<text class="r sm" x="-227.5" y="102.8" text-anchor="end" data-k="마포">마포</text>
-<text class="r sm" x="385.1" y="374.1" text-anchor="end" data-k="삼성">삼성</text>
-<text class="r sm" x="-61.4" y="-19.5" text-anchor="middle" data-k="회현">회현</text>
-<text class="r kr" x="-682.0" y="310.5" text-anchor="middle" data-k="역곡">역곡</text>
-<text class="r ic" x="-1202.5" y="-36.6" text-anchor="start" data-k="검바위">검바위</text>
-<text class="r sm" x="678.5" y="-238.2" text-anchor="start" data-k="동구릉">동구릉</text>
-<text class="r sm" x="-300.5" y="-199.2" text-anchor="start" data-k="구산">구산</text>
-<text class="i kr" x="504.1" y="675.5" text-anchor="start" data-k="미금">미금</text>
-<text class="r kr" x="-745.8" y="-283.5" text-anchor="middle" data-k="주엽">주엽</text>
-<text class="r kr" x="-960.5" y="860.3" text-anchor="start" data-k="호구포">호구포</text>
-<text class="r sm" x="-498.5" y="47.8" text-anchor="start" data-k="등촌">등촌</text>
-<text class="r kr" x="399.3" y="-403.5" text-anchor="start" data-k="녹천">녹천</text>
-<text class="i kr" x="221.9" y="-457.5" text-anchor="end" data-k="도봉산">도봉산</text>
-<text class="i sm" x="-646.7" y="-107.7" text-anchor="end" data-k="김포공항">김포공항</text>
-<text class="r etc" x="606.2" y="747.0" text-anchor="end" data-k="시청·용인대">시청·용인대</text>
-<text class="r ic" x="-1041.5" y="969.8" text-anchor="end" data-k="지식정보단지">지식정보단지</text>
-<text class="r sm" x="-444.0" y="106.2" text-anchor="start" data-k="신목동">신목동</text>
-<text class="r sm" x="-315.5" y="-150.2" text-anchor="end" data-k="응암">응암</text>
-<text class="r kr" x="-287.0" y="827.5" text-anchor="middle" data-k="야목">야목</text>
-<text class="r kr" x="902.0" y="4.9" text-anchor="middle" data-k="양수">양수</text>
-<text class="r kr" x="876.2" y="-47.6" text-anchor="start" data-k="운길산">운길산</text>
-<text class="r sm" x="-984.8" y="134.5" text-anchor="middle" data-k="굴포천">굴포천</text>
-<text class="r sm" x="371.4" y="-27.4" text-anchor="end" data-k="마장">마장</text>
-<text class="r sm" x="425.5" y="25.8" text-anchor="start" data-k="용답">용답</text>
-<text class="r sm" x="117.5" y="265.5" text-anchor="start" data-k="잠원">잠원</text>
-<text class="r sm" x="-111.5" y="-130.3" text-anchor="end" data-k="서대문">서대문</text>
-<text class="r sm" x="255.1" y="-30.5" text-anchor="middle" data-k="행당">행당</text>
-<text class="r sm" x="36.0" y="256.2" text-anchor="start" data-k="구반포">구반포</text>
-<text class="r etc" x="723.1" y="675.9" text-anchor="middle" data-k="둔전">둔전</text>
-<text class="i kr" x="-770.0" y="990.9" text-anchor="middle" data-k="안산">안산</text>
-<text class="r sm" x="403.5" y="-260.3" text-anchor="end" data-k="돌곶이">돌곶이</text>
-<text class="r sm" x="186.1" y="332.5" text-anchor="middle" data-k="사평">사평</text>
-<text class="r sm" x="-255.4" y="68.6" text-anchor="end" data-k="대흥">대흥</text>
-<text class="r ic" x="-927.5" y="641.8" text-anchor="start" data-k="남동구청">남동구청</text>
-<text class="r sm" x="149.9" y="-278.9" text-anchor="start" data-k="정릉">정릉</text>
-<text class="r sbd" x="399.0" y="662.5" text-anchor="middle" data-k="수지구청">수지구청</text>
-<text class="r kr" x="873.0" y="-338.5" text-anchor="middle" data-k="평내호평">평내호평</text>
-<text class="r sm" x="-212.5" y="153.8" text-anchor="start" data-k="여의나루">여의나루</text>
-<text class="r sm" x="-425.5" y="267.7" text-anchor="start" data-k="도림천">도림천</text>
-<text class="r sm" x="-190.0" y="-85.5" text-anchor="middle" data-k="아현">아현</text>
-<text class="r ic" x="-1026.5" y="-45.7" text-anchor="start" data-k="귤현">귤현</text>
-<text class="r sm" x="569.0" y="91.2" text-anchor="end" data-k="강동구청">강동구청</text>
-<text class="r sm" x="-599.6" y="346.6" text-anchor="start" data-k="천왕">천왕</text>
-<text class="r etc" x="207.0" y="-760.1" text-anchor="middle" data-k="범골">범골</text>
-<text class="r kr" x="-1079.5" y="772.5" text-anchor="middle" data-k="연수">연수</text>
-<text class="r gtx" x="370.5" y="960.8" text-anchor="start" data-k="동탄">동탄</text>
-<text class="r sm" x="271.5" y="-491.2" text-anchor="start" data-k="장암">장암</text>
-<text class="r kr" x="-607.2" y="-283.5" text-anchor="middle" data-k="백석">백석</text>
-<text class="r kr" x="436.5" y="773.8" text-anchor="start" data-k="보정">보정</text>
-<text class="r etc" x="-1312.5" y="234.8" text-anchor="start" data-k="공항화물청사">공항화물청사</text>
-<text class="i kr" x="-551.9" y="-336.5" text-anchor="start" data-k="곡산">곡산</text>
-<text class="r kr" x="309.4" y="837.6" text-anchor="start" data-k="성환">성환</text>
-<text class="r ic" x="-1026.5" y="119.3" text-anchor="start" data-k="갈산">갈산</text>
-<text class="r sm" x="923.1" y="24.5" text-anchor="middle" data-k="강일">강일</text>
-<text class="r sm" x="117.5" y="-478.1" text-anchor="start" data-k="화계">화계</text>
-<text class="i sm" x="259.6" y="477.4" text-anchor="start" data-k="양재">양재</text>
-<text class="i sm" x="677.6" y="-204.6" text-anchor="start" data-k="구리">구리</text>
-<text class="i kr" x="-1156.9" y="644.5" text-anchor="start" data-k="인천">인천</text>
-<text class="r sm" x="-410.3" y="194.9" text-anchor="start" data-k="양평|5">양평</text>
-<text class="r kr" x="-89.0" y="-728.5" text-anchor="middle" data-k="동두천중앙">동두천중앙</text>
-<text class="r sm" x="459.8" y="486.5" text-anchor="middle" data-k="학여울">학여울</text>
-<text class="r kr" x="-1158.5" y="608.2" text-anchor="start" data-k="동인천">동인천</text>
-<text class="r sm" x="-711.5" y="-95.2" text-anchor="end" data-k="개화">개화</text>
-<text class="i sm" x="-259.6" y="180.4" text-anchor="end" data-k="여의도">여의도</text>
-<text class="i sm" x="114.4" y="180.4" text-anchor="end" data-k="신사">신사</text>
-<text class="i sm" x="160.6" y="-61.7" text-anchor="start" data-k="신당">신당</text>
-<text class="r kr" x="77.6" y="120.6" text-anchor="end" data-k="한남">한남</text>
-<text class="r sm" x="-121.6" y="241.6" text-anchor="start" data-k="노들">노들</text>
-<text class="r sm" x="470.2" y="-30.5" text-anchor="middle" data-k="장한평">장한평</text>
-<text class="i kr" x="-1027.4" y="312.4" text-anchor="start" data-k="부평">부평</text>
-<text class="r kr" x="1041.5" y="-505.0" text-anchor="start" data-k="가평">가평</text>
-<text class="r sm" x="791.6" y="24.5" text-anchor="middle" data-k="명일">명일</text>
-<text class="r kr" x="-11.1" y="495.3" text-anchor="end" data-k="선바위">선바위</text>
-<text class="r sm" x="-328.7" y="-122.1" text-anchor="end" data-k="새절">새절</text>
-<text class="r kr" x="29.5" y="762.8" text-anchor="start" data-k="서동탄">서동탄</text>
-<text class="i sm" x="323.4" y="433.4" text-anchor="end" data-k="선릉">선릉</text>
-<text class="r kr" x="-519.8" y="-283.5" text-anchor="middle" data-k="화정">화정</text>
-<text class="r sm" x="410.7" y="310.5" text-anchor="middle" data-k="봉은사">봉은사</text>
-<text class="i sm" x="699.6" y="290.4" text-anchor="start" data-k="오금">오금</text>
-<text class="i kr" x="433.4" y="-292.6" text-anchor="end" data-k="석계">석계</text>
-<text class="r sm" x="-355.0" y="-283.5" text-anchor="middle" data-k="지축">지축</text>
-<text class="r sm" x="443.5" y="193.8" text-anchor="end" data-k="잠실나루">잠실나루</text>
-<text class="r shr" x="-718.5" y="1092.8" text-anchor="start" data-k="원시">원시</text>
-<text class="r kr" x="-289.0" y="-728.5" text-anchor="middle" data-k="전곡">전곡</text>
-<text class="i sm" x="-191.4" y="433.4" text-anchor="start" data-k="신림">신림</text>
-<text class="r etc" x="167.0" y="-784.5" text-anchor="middle" data-k="경전철의정부">경전철의정부</text>
-<text class="r sm" x="-253.0" y="455.9" text-anchor="middle" data-k="신대방">신대방</text>
-<text class="r kr" x="76.3" y="893.5" text-anchor="middle" data-k="배방">배방</text>
-<text class="r sm" x="678.5" y="-132.2" text-anchor="start" data-k="장자호수공원">장자호수공원</text>
-<text class="r kr" x="-332.9" y="652.1" text-anchor="end" data-k="산본">산본</text>
-<text class="r sm" x="-11.0" y="-61.1" text-anchor="middle" data-k="을지로입구">을지로입구</text>
-<text class="r sm" x="-16.4" y="-115.4" text-anchor="end" data-k="종각">종각</text>
-<text class="r kr" x="-454.5" y="410.8" text-anchor="start" data-k="독산">독산</text>
-<text class="r kr" x="751.6" y="-172.2" text-anchor="start" data-k="양정">양정</text>
-<text class="r kr" x="-1158.5" y="572.6" text-anchor="start" data-k="도원">도원</text>
-<text class="i sm" x="185.1" y="-237.5" text-anchor="start" data-k="성신여대입구">성신여대입구</text>
-<text class="r sm" x="-71.6" y="115.6" text-anchor="start" data-k="신용산">신용산</text>
-<text class="i sm" x="-213.4" y="-204.7" text-anchor="start" data-k="불광">불광</text>
-<text class="r slm" x="-93.4" y="562.8" text-anchor="end" data-k="관악산">관악산</text>
-<text class="r ic" x="-1026.5" y="-113.2" text-anchor="start" data-k="아라">아라</text>
-<text class="r sm" x="-837.2" y="134.5" text-anchor="middle" data-k="부천시청">부천시청</text>
-<text class="i kr" x="-411.4" y="829.4" text-anchor="start" data-k="한대앞">한대앞</text>
-<text class="r sm" x="478.5" y="-492.5" text-anchor="middle" data-k="불암산">불암산</text>
-<text class="r kr" x="-221.5" y="827.5" text-anchor="middle" data-k="어천">어천</text>
-<text class="i sm" x="138.6" y="70.4" text-anchor="start" data-k="옥수">옥수</text>
-<text class="r kr" x="-346.4" y="269.6" text-anchor="end" data-k="영등포">영등포</text>
-<text class="r kr" x="25.3" y="145.5" text-anchor="middle" data-k="서빙고">서빙고</text>
-<text class="r kr" x="249.6" y="47.6" text-anchor="end" data-k="응봉">응봉</text>
-<text class="r sm" x="106.3" y="431.5" text-anchor="middle" data-k="방배">방배</text>
-<text class="r kr" x="-178.2" y="-514.5" text-anchor="middle" data-k="문산">문산</text>
-<text class="r sm" x="296.9" y="452.8" text-anchor="start" data-k="역삼">역삼</text>
-<text class="r sm" x="-134.8" y="431.5" text-anchor="middle" data-k="봉천">봉천</text>
-<text class="i sm" x="160.6" y="-127.7" text-anchor="start" data-k="동묘앞">동묘앞</text>
-<text class="r sm" x="1030.5" y="91.7" text-anchor="end" data-k="하남시청">하남시청</text>
-<text class="i kr" x="-627.0" y="990.9" text-anchor="middle" data-k="고잔">고잔</text>
-<text class="r kr" x="111.0" y="-728.5" text-anchor="middle" data-k="녹양">녹양</text>
-<text class="i kr" x="-719.4" y="312.4" text-anchor="start" data-k="소사">소사</text>
-<text class="r slm" x="-262.3" y="371.9" text-anchor="start" data-k="보라매공원">보라매공원</text>
-<text class="r sm" x="264.1" y="-340.9" text-anchor="end" data-k="미아">미아</text>
-<text class="i sm" x="-208.9" y="48.5" text-anchor="start" data-k="공덕">공덕</text>
-<text class="r kr" x="-414.8" y="498.4" text-anchor="start" data-k="석수">석수</text>
-<text class="r kr" x="-336.5" y="-716.2" text-anchor="end" data-k="연천">연천</text>
-<text class="i sm" x="-1040.6" y="136.4" text-anchor="end" data-k="부평구청">부평구청</text>
-<text class="r ic" x="-927.5" y="597.8" text-anchor="start" data-k="만수">만수</text>
-<text class="r shr" x="-718.5" y="398.6" text-anchor="start" data-k="소새울">소새울</text>
-<text class="r shr" x="-718.5" y="777.4" text-anchor="start" data-k="시흥능곡">시흥능곡</text>
-<text class="r kr" x="-164.0" y="824.2" text-anchor="end" data-k="오목천">오목천</text>
-<text class="i sm" x="457.6" y="334.3" text-anchor="start" data-k="종합운동장">종합운동장</text>
-<text class="r etc" x="-667.6" y="-139.4" text-anchor="start" data-k="고촌">고촌</text>
-<text class="r sm" x="-66.0" y="79.5" text-anchor="middle" data-k="녹사평">녹사평</text>
-<text class="r kr" x="130.5" y="728.5" text-anchor="middle" data-k="매탄권선">매탄권선</text>
-<text class="r sm" x="-594.0" y="-83.1" text-anchor="middle" data-k="공항시장">공항시장</text>
-<text class="r etc" x="-1312.5" y="311.8" text-anchor="start" data-k="인천공항1터미널">인천공항1터미널</text>
-<text class="i kr" x="-902.0" y="990.9" text-anchor="middle" data-k="오이도">오이도</text>
-<text class="r sm" x="458.5" y="149.8" text-anchor="start" data-k="강변">강변</text>
-<text class="r etc" x="-193.0" y="-784.5" text-anchor="middle" data-k="어룡">어룡</text>
-<text class="r kr" x="-550.0" y="310.5" text-anchor="middle" data-k="개봉">개봉</text>
-<text class="r sm" x="835.4" y="24.5" text-anchor="middle" data-k="고덕">고덕</text>
-<text class="r kr" x="-443.5" y="575.8" text-anchor="start" data-k="광명">광명</text>
-<text class="r kr" x="1107.5" y="619.8" text-anchor="start" data-k="여주">여주</text>
-<text class="r sm" x="570.2" y="-492.5" text-anchor="middle" data-k="오남">오남</text>
-<text class="r kr" x="-257.0" y="13.5" text-anchor="middle" data-k="서강대">서강대</text>
-<text class="r kr" x="-455.4" y="-514.5" text-anchor="middle" data-k="탄현">탄현</text>
-<text class="i sm" x="457.6" y="114.3" text-anchor="start" data-k="건대입구">건대입구</text>
-<text class="r kr" x="-410.5" y="796.6" text-anchor="start" data-k="상록수">상록수</text>
-<text class="r sm" x="667.5" y="251.8" text-anchor="start" data-k="방이">방이</text>
-<text class="r kr" x="-336.6" y="-514.5" text-anchor="middle" data-k="금릉">금릉</text>
-<text class="r sm" x="-517.6" y="123.5" text-anchor="middle" data-k="신정">신정</text>
-<text class="r sm" x="295.3" y="-372.1" text-anchor="end" data-k="수유">수유</text>
-<text class="r kr" x="-102.1" y="586.3" text-anchor="end" data-k="과천">과천</text>
-<text class="r etc" x="-1312.5" y="388.8" text-anchor="start" data-k="인천공항2터미널">인천공항2터미널</text>
-<text class="r sm" x="692.1" y="406.3" text-anchor="start" data-k="장지">장지</text>
-<text class="r kr" x="772.0" y="-338.5" text-anchor="middle" data-k="사릉">사릉</text>
-<text class="i sm" x="77.0" y="-12.5" text-anchor="middle" data-k="약수">약수</text>
-<text class="r sm" x="-266.2" y="-184.6" text-anchor="end" data-k="역촌">역촌</text>
-<text class="r kr" x="-567.0" y="-204.1" text-anchor="middle" data-k="행신">행신</text>
-<text class="r sm" x="430.7" y="-438.1" text-anchor="start" data-k="중계">중계</text>
-<text class="i sm" x="-1219.1" y="147.5" text-anchor="end" data-k="석남">석남</text>
-<text class="r sbd" x="342.0" y="662.5" text-anchor="middle" data-k="성복">성복</text>
-<text class="r kr" x="308.4" y="908.8" text-anchor="start" data-k="두정">두정</text>
-<text class="r sm" x="764.4" y="357.6" text-anchor="start" data-k="거여">거여</text>
-<text class="r sm" x="623.5" y="-480.2" text-anchor="start" data-k="진접">진접</text>
-<text class="r sm" x="370.3" y="310.5" text-anchor="middle" data-k="삼성중앙">삼성중앙</text>
-<text class="i sm" x="29.3" y="-150.3" text-anchor="start" data-k="종로3가">종로3가</text>
-<text class="r sm" x="-392.5" y="278.8" text-anchor="end" data-k="문래">문래</text>
-<text class="r kr" x="-849.2" y="310.5" text-anchor="middle" data-k="중동">중동</text>
-<text class="r kr" x="63.6" y="783.5" text-anchor="middle" data-k="오산대">오산대</text>
-<text class="r etc" x="-33.0" y="-760.1" text-anchor="middle" data-k="새말">새말</text>
-<text class="r kr" x="523.7" y="620.9" text-anchor="middle" data-k="서현">서현</text>
-<text class="r ic" x="-1026.5" y="394.3" text-anchor="start" data-k="부평삼거리">부평삼거리</text>
-<text class="i sm" x="627.0" y="339.5" text-anchor="middle" data-k="가락시장">가락시장</text>
-<text class="r sm" x="-248.0" y="-226.1" text-anchor="middle" data-k="독바위">독바위</text>
-<text class="r kr" x="-594.0" y="334.9" text-anchor="middle" data-k="오류동">오류동</text>
-<text class="r sm" x="311.0" y="-151.5" text-anchor="middle" data-k="제기동">제기동</text>
-<text class="r sm" x="75.7" y="295.9" text-anchor="start" data-k="신반포">신반포</text>
-<text class="r ic" x="-1026.5" y="-18.2" text-anchor="start" data-k="박촌">박촌</text>
-<text class="r ic" x="-1026.5" y="-153.2" text-anchor="start" data-k="신검단중앙">신검단중앙</text>
-<text class="r sm" x="252.7" y="-217.5" text-anchor="middle" data-k="안암">안암</text>
-<text class="r sm" x="-414.5" y="-17.2" text-anchor="end" data-k="월드컵경기장">월드컵경기장</text>
-<text class="r etc" x="87.0" y="-784.5" text-anchor="middle" data-k="흥선">흥선</text>
-<text class="r sm" x="-102.5" y="42.3" text-anchor="start" data-k="숙대입구">숙대입구</text>
-<text class="r kr" x="-653.4" y="-283.5" text-anchor="middle" data-k="마두">마두</text>
-<text class="r sm" x="-324.5" y="332.5" text-anchor="middle" data-k="신풍">신풍</text>
-<text class="r kr" x="-209.0" y="-728.5" text-anchor="middle" data-k="소요산">소요산</text>
-<text class="i kr" x="-468.6" y="334.4" text-anchor="end" data-k="가산디지털단지">가산디지털단지</text>
-<text class="r kr" x="-472.3" y="-153.1" text-anchor="start" data-k="한국항공대">한국항공대</text>
-<text class="r sm" x="71.5" y="332.5" text-anchor="middle" data-k="내방">내방</text>
-<text class="i kr" x="-1159.4" y="455.4" text-anchor="start" data-k="주안">주안</text>
-<text class="r slm" x="-280.6" y="289.6" text-anchor="start" data-k="서울지방병무청">서울지방병무청</text>
-<text class="r etc" x="-818.4" y="-261.2" text-anchor="end" data-k="운양">운양</text>
-<text class="i kr" x="-611.6" y="-226.6" text-anchor="end" data-k="능곡">능곡</text>
-<text class="r shr" x="-718.5" y="1048.8" text-anchor="start" data-k="시우">시우</text>
-<text class="r shr" x="-718.5" y="625.9" text-anchor="start" data-k="신현">신현</text>
-<text class="i sm" x="103.4" y="-127.7" text-anchor="end" data-k="동대문">동대문</text>
-<text class="r shr" x="-718.5" y="474.3" text-anchor="start" data-k="시흥대야">시흥대야</text>
-<text class="r kr" x="923.5" y="-314.1" text-anchor="middle" data-k="천마산">천마산</text>
-<text class="r kr" x="978.2" y="607.5" text-anchor="middle" data-k="부발">부발</text>
-<text class="r sm" x="-517.4" y="175.8" text-anchor="start" data-k="신정네거리">신정네거리</text>
-<text class="r sm" x="364.7" y="1.9" text-anchor="start" data-k="한양대">한양대</text>
-<text class="r kr" x="26.3" y="783.5" text-anchor="middle" data-k="세마">세마</text>
-<text class="r sm" x="-438.9" y="173.4" text-anchor="start" data-k="오목교">오목교</text>
-<text class="r ic" x="-1202.5" y="-113.2" text-anchor="start" data-k="독정">독정</text>
-<text class="r sm" x="-570.4" y="-42.2" text-anchor="start" data-k="마곡">마곡</text>
-<text class="r kr" x="430.1" y="-372.7" text-anchor="start" data-k="월계">월계</text>
-<text class="i sm" x="26.4" y="356.3" text-anchor="end" data-k="이수">이수</text>
-<text class="r etc" x="545.7" y="860.5" text-anchor="middle" data-k="동백">동백</text>
-<text class="r kr" x="917.3" y="607.5" text-anchor="middle" data-k="이천">이천</text>
-<text class="r etc" x="-280.5" y="-772.2" text-anchor="end" data-k="탑석">탑석</text>
-<text class="r ic" x="-1026.5" y="572.1" text-anchor="start" data-k="인천터미널">인천터미널</text>
-<text class="r etc" x="492.9" y="860.5" text-anchor="middle" data-k="지석">지석</text>
-<text class="r sm" x="967.0" y="24.5" text-anchor="middle" data-k="미사">미사</text>
-<text class="r sm" x="-498.5" y="12.0" text-anchor="start" data-k="증미">증미</text>
-<text class="r sm" x="558.0" y="-30.5" text-anchor="middle" data-k="광나루">광나루</text>
-<text class="r sm" x="-75.7" y="244.5" text-anchor="middle" data-k="흑석">흑석</text>
-<text class="r kr" x="-254.0" y="642.9" text-anchor="middle" data-k="범계">범계</text>
-<text class="r sm" x="-126.5" y="332.5" text-anchor="middle" data-k="상도">상도</text>
-<text class="r sm" x="443.5" y="273.8" text-anchor="end" data-k="잠실새내">잠실새내</text>
-<text class="r kr" x="-425.5" y="753.4" text-anchor="end" data-k="반월">반월</text>
-<text class="r kr" x="1090.2" y="67.4" text-anchor="start" data-k="양평">양평</text>
-<text class="r sm" x="-232.8" y="356.9" text-anchor="middle" data-k="신대방삼거리">신대방삼거리</text>
-<text class="r kr" x="322.5" y="46.8" text-anchor="end" data-k="서울숲">서울숲</text>
-<text class="r kr" x="-112.1" y="728.5" text-anchor="middle" data-k="화서">화서</text>
-<text class="r sm" x="663.4" y="483.1" text-anchor="middle" data-k="남한산성입구">남한산성입구</text>
-<text class="r sm" x="581.3" y="276.9" text-anchor="end" data-k="송파나루">송파나루</text>
-<text class="r kr" x="845.1" y="-78.7" text-anchor="start" data-k="팔당">팔당</text>
-<text class="r kr" x="-1158.5" y="734.8" text-anchor="start" data-k="숭의">숭의</text>
-<text class="r kr" x="-718.5" y="123.8" text-anchor="start" data-k="원종">원종</text>
-<text class="r ic" x="-1202.5" y="-273.2" text-anchor="start" data-k="왕길">왕길</text>
-<text class="r etc" x="-153.0" y="-784.5" text-anchor="middle" data-k="곤제">곤제</text>
-<text class="r sm" x="110.6" y="-187.4" text-anchor="end" data-k="혜화">혜화</text>
-<text class="r sm" x="667.5" y="124.8" text-anchor="start" data-k="둔촌동">둔촌동</text>
-<text class="r sm" x="291.5" y="310.5" text-anchor="middle" data-k="언주">언주</text>
-<text class="r etc" x="-1312.5" y="3.8" text-anchor="start" data-k="청라국제도시">청라국제도시</text>
-<text class="r sm" x="663.9" y="378.1" text-anchor="start" data-k="문정">문정</text>
-<text class="r kr" x="228.9" y="893.5" text-anchor="middle" data-k="봉명">봉명</text>
-<text class="r sm" x="140.6" y="-217.4" text-anchor="end" data-k="한성대입구">한성대입구</text>
-<text class="r kr" x="1041.5" y="-465.1" text-anchor="start" data-k="상천">상천</text>
-<text class="i kr" x="433.4" y="620.3" text-anchor="end" data-k="정자">정자</text>
-<text class="r sm" x="238.4" y="178.5" text-anchor="middle" data-k="학동">학동</text>
-<text class="r slm" x="-240.5" y="386.7" text-anchor="start" data-k="보라매병원">보라매병원</text>
-<text class="i sm" x="724.1" y="444.5" text-anchor="start" data-k="복정">복정</text>
-<text class="r kr" x="-60.9" y="574.1" text-anchor="start" data-k="대공원">대공원</text>
-<text class="i kr" x="-561.0" y="-239.5" text-anchor="middle" data-k="대곡">대곡</text>
-<text class="r kr" x="-396.2" y="-283.5" text-anchor="middle" data-k="삼송">삼송</text>
-<text class="r sm" x="-0.1" y="-175.9" text-anchor="start" data-k="안국">안국</text>
-<text class="r sm" x="-103.0" y="-228.5" text-anchor="middle" data-k="무악재">무악재</text>
-<text class="i sm" x="-50.6" y="-83.6" text-anchor="end" data-k="시청">시청</text>
-<text class="r kr" x="-49.0" y="-728.5" text-anchor="middle" data-k="지행">지행</text>
-<text class="r sm" x="19.3" y="464.9" text-anchor="end" data-k="남태령">남태령</text>
-<text class="r kr" x="337.5" y="141.8" text-anchor="start" data-k="압구정로데오">압구정로데오</text>
-<text class="i sbd" x="407.0" y="561.9" text-anchor="middle" data-k="판교">판교</text>
-<text class="r kr" x="734.6" y="607.5" text-anchor="middle" data-k="초월">초월</text>
-<text class="r kr" x="-478.6" y="-283.5" text-anchor="middle" data-k="원당">원당</text>
-<text class="r kr" x="282.4" y="810.6" text-anchor="start" data-k="평택">평택</text>
-<text class="r kr" x="-0.5" y="728.5" text-anchor="middle" data-k="매교">매교</text>
-<text class="i kr" x="-631.4" y="312.4" text-anchor="start" data-k="온수">온수</text>
-<text class="r sm" x="411.4" y="486.5" text-anchor="middle" data-k="대치">대치</text>
-<text class="r kr" x="-787.6" y="310.5" text-anchor="middle" data-k="부천">부천</text>
-<text class="r kr" x="1041.5" y="-704.3" text-anchor="start" data-k="남춘천">남춘천</text>
-<text class="r sm" x="326.4" y="-403.2" text-anchor="end" data-k="쌍문">쌍문</text>
-<text class="i sm" x="61.6" y="433.4" text-anchor="start" data-k="사당">사당</text>
-<text class="r sm" x="423.4" y="60.6" text-anchor="start" data-k="성수">성수</text>
+<text class="r" x="822.5" y="-338.5" text-anchor="middle" data-k="금곡">금곡</text>
+<text class="r" x="-682.0" y="310.5" text-anchor="middle" data-k="역곡">역곡</text>
+<text class="r" x="264.1" y="-340.9" text-anchor="end" data-k="미아">미아</text>
+<text class="r" x="-93.4" y="562.8" text-anchor="end" data-k="관악산">관악산</text>
+<text class="r" x="1041.5" y="-465.1" text-anchor="start" data-k="상천">상천</text>
+<text class="r" x="-1026.5" y="64.3" text-anchor="start" data-k="경인교대입구">경인교대입구</text>
+<text class="r" x="558.0" y="-30.5" text-anchor="middle" data-k="광나루">광나루</text>
+<text class="r" x="430.1" y="-372.7" text-anchor="start" data-k="월계">월계</text>
+<text class="r" x="-363.5" y="682.7" text-anchor="end" data-k="수리산">수리산</text>
+<text class="i" x="185.1" y="-237.5" text-anchor="start" data-k="성신여대입구">성신여대입구</text>
+<text class="i" x="-149.6" y="136.3" text-anchor="end" data-k="용산">용산</text>
+<text class="r" x="1041.5" y="-744.2" text-anchor="start" data-k="춘천">춘천</text>
+<text class="r" x="-955.5" y="992.5" text-anchor="middle" data-k="달월">달월</text>
+<text class="r" x="-1158.5" y="537.0" text-anchor="start" data-k="제물포">제물포</text>
+<text class="r" x="579.6" y="872.8" text-anchor="start" data-k="초당">초당</text>
+<text class="r" x="-216.5" y="410.7" text-anchor="start" data-k="당곡">당곡</text>
+<text class="r" x="252.7" y="-217.5" text-anchor="middle" data-k="안암">안암</text>
+<text class="r" x="196.0" y="752.9" text-anchor="middle" data-k="망포">망포</text>
+<text class="r" x="38.1" y="893.5" text-anchor="middle" data-k="온양온천">온양온천</text>
+<text class="r" x="416.2" y="519.5" text-anchor="middle" data-k="구룡">구룡</text>
+<text class="r" x="1120.9" y="98.1" text-anchor="start" data-k="원덕">원덕</text>
+<text class="r" x="-410.5" y="796.6" text-anchor="start" data-k="상록수">상록수</text>
+<text class="r" x="40.7" y="36.5" text-anchor="end" data-k="버티고개">버티고개</text>
+<text class="r" x="-288.1" y="90.5" text-anchor="middle" data-k="광흥창">광흥창</text>
+<text class="r" x="-248.0" y="-250.5" text-anchor="middle" data-k="독바위">독바위</text>
+<text class="r" x="-75.7" y="244.5" text-anchor="middle" data-k="흑석">흑석</text>
+<text class="i" x="158.4" y="246.3" text-anchor="end" data-k="논현">논현</text>
+<text class="r" x="-1026.5" y="-113.2" text-anchor="start" data-k="아라">아라</text>
+<text class="r" x="-16.4" y="-115.4" text-anchor="end" data-k="종각">종각</text>
+<text class="r" x="117.5" y="-567.2" text-anchor="start" data-k="4.19민주묘지">4.19민주묘지</text>
+<text class="r" x="190.5" y="718.8" text-anchor="end" data-k="광교">광교</text>
+<text class="r" x="656.5" y="538.1" text-anchor="start" data-k="신흥">신흥</text>
+<text class="r" x="-443.5" y="575.8" text-anchor="start" data-k="광명">광명</text>
+<text class="r" x="581.3" y="276.9" text-anchor="end" data-k="송파나루">송파나루</text>
+<text class="r" x="71.0" y="-728.5" text-anchor="middle" data-k="양주">양주</text>
+<text class="r" x="-225.4" y="-71.4" text-anchor="end" data-k="이대">이대</text>
+<text class="r" x="282.4" y="810.6" text-anchor="start" data-k="평택">평택</text>
+<text class="i" x="653.4" y="202.4" text-anchor="end" data-k="올림픽공원">올림픽공원</text>
+<text class="r" x="722.5" y="531.8" text-anchor="start" data-k="태평">태평</text>
+<text class="r" x="65.0" y="728.5" text-anchor="middle" data-k="수원시청">수원시청</text>
+<text class="r" x="-960.5" y="963.8" text-anchor="start" data-k="월곶">월곶</text>
+<text class="r" x="-336.5" y="-716.2" text-anchor="end" data-k="연천">연천</text>
+<text class="r" x="-960.5" y="894.8" text-anchor="start" data-k="인천논현">인천논현</text>
+<text class="r" x="149.9" y="-278.9" text-anchor="start" data-k="정릉">정릉</text>
+<text class="r" x="-718.5" y="853.2" text-anchor="start" data-k="달미">달미</text>
+<text class="r" x="7.0" y="-784.5" text-anchor="middle" data-k="동오">동오</text>
+<text class="i" x="-501.6" y="906.4" text-anchor="end" data-k="중앙">중앙</text>
+<text class="r" x="423.4" y="60.6" text-anchor="start" data-k="성수">성수</text>
+<text class="r" x="-1173.5" y="780.3" text-anchor="end" data-k="인하대">인하대</text>
+<text class="r" x="845.1" y="-78.7" text-anchor="start" data-k="팔당">팔당</text>
+<text class="r" x="-1158.5" y="689.3" text-anchor="start" data-k="신포">신포</text>
+<text class="r" x="483.1" y="519.5" text-anchor="middle" data-k="개포동">개포동</text>
+<text class="r" x="-89.0" y="-728.5" text-anchor="middle" data-k="동두천중앙">동두천중앙</text>
+<text class="r" x="255.1" y="-30.5" text-anchor="middle" data-k="행당">행당</text>
+<text class="i" x="-290.4" y="620.4" text-anchor="start" data-k="금정">금정</text>
+<text class="r" x="-837.2" y="134.5" text-anchor="middle" data-k="부천시청">부천시청</text>
+<text class="r" x="-1026.5" y="1006.8" text-anchor="start" data-k="인천대입구">인천대입구</text>
+<text class="i" x="-631.4" y="312.4" text-anchor="start" data-k="온수">온수</text>
+<text class="r" x="-1122.0" y="453.5" text-anchor="middle" data-k="시민공원">시민공원</text>
+<text class="i" x="-248.6" y="224.4" text-anchor="end" data-k="대방">대방</text>
+<text class="i" x="-375.9" y="323.5" text-anchor="start" data-k="신도림">신도림</text>
+<text class="r" x="-702.6" y="-174.4" text-anchor="start" data-k="풍무">풍무</text>
+<text class="r" x="-513.5" y="-59.5" text-anchor="end" data-k="양천향교">양천향교</text>
+<text class="i" x="446.6" y="598.4" text-anchor="start" data-k="정자">정자</text>
+<text class="r" x="399.0" y="662.5" text-anchor="middle" data-k="수지구청">수지구청</text>
+<text class="r" x="879.3" y="24.5" text-anchor="middle" data-k="상일동">상일동</text>
+<text class="r" x="-1125.0" y="772.5" text-anchor="middle" data-k="송도">송도</text>
+<text class="i" x="215.6" y="-215.6" text-anchor="start" data-k="보문">보문</text>
+<text class="r" x="71.5" y="332.5" text-anchor="middle" data-k="내방">내방</text>
+<text class="r" x="-1026.5" y="119.3" text-anchor="start" data-k="갈산">갈산</text>
+<text class="i" x="-1203.4" y="-83.6" text-anchor="start" data-k="검암">검암</text>
+<text class="r" x="75.7" y="295.9" text-anchor="start" data-k="신반포">신반포</text>
+<text class="r" x="723.1" y="651.5" text-anchor="middle" data-k="둔전">둔전</text>
+<text class="i" x="323.4" y="433.4" text-anchor="end" data-k="선릉">선릉</text>
+<text class="r" x="-1026.5" y="731.6" text-anchor="start" data-k="신연수">신연수</text>
+<text class="r" x="-126.5" y="332.5" text-anchor="middle" data-k="상도">상도</text>
+<text class="r" x="654.4" y="522.7" text-anchor="start" data-k="단대오거리">단대오거리</text>
+<text class="r" x="1067.0" y="125.9" text-anchor="middle" data-k="하남검단산">하남검단산</text>
+<text class="r" x="9.9" y="67.3" text-anchor="end" data-k="한강진">한강진</text>
+<text class="r" x="250.0" y="783.5" text-anchor="middle" data-k="평택지제">평택지제</text>
+<text class="r" x="-1312.5" y="234.8" text-anchor="start" data-k="공항화물청사">공항화물청사</text>
+<text class="r" x="731.4" y="324.6" text-anchor="start" data-k="개롱">개롱</text>
+<text class="i" x="330.0" y="-47.5" text-anchor="middle" data-k="왕십리">왕십리</text>
+<text class="r" x="-617.0" y="-139.6" text-anchor="middle" data-k="개화산">개화산</text>
+<text class="r" x="-927.5" y="553.8" text-anchor="start" data-k="모래내시장">모래내시장</text>
+<text class="r" x="443.5" y="273.8" text-anchor="end" data-k="잠실새내">잠실새내</text>
+<text class="r" x="-1202.5" y="-193.2" text-anchor="start" data-k="마전">마전</text>
+<text class="i" x="28.6" y="-50.6" text-anchor="start" data-k="충무로">충무로</text>
+<text class="i" x="-378.4" y="169.4" text-anchor="start" data-k="당산">당산</text>
+<text class="i" x="-15.4" y="246.4" text-anchor="start" data-k="동작">동작</text>
+<text class="r" x="699.8" y="655.7" text-anchor="middle" data-k="보평">보평</text>
+<text class="r" x="-528.2" y="193.9" text-anchor="end" data-k="신정네거리">신정네거리</text>
+<text class="r" x="-61.4" y="-19.5" text-anchor="middle" data-k="회현">회현</text>
+<text class="r" x="-45.8" y="-151.5" text-anchor="middle" data-k="광화문">광화문</text>
+<text class="r" x="-414.5" y="25.8" text-anchor="end" data-k="마포구청">마포구청</text>
+<text class="r" x="-91.5" y="-502.2" text-anchor="start" data-k="임진강">임진강</text>
+<text class="r" x="588.6" y="764.6" text-anchor="end" data-k="삼가">삼가</text>
+<text class="r" x="-71.6" y="115.6" text-anchor="start" data-k="신용산">신용산</text>
+<text class="i" x="724.1" y="444.5" text-anchor="start" data-k="복정">복정</text>
+<text class="r" x="-8.2" y="431.5" text-anchor="middle" data-k="낙성대">낙성대</text>
+<text class="r" x="-927.5" y="509.8" text-anchor="start" data-k="석천사거리">석천사거리</text>
+<text class="i" x="-719.4" y="312.4" text-anchor="start" data-k="소사">소사</text>
+<text class="r" x="-181.0" y="-228.5" text-anchor="middle" data-k="녹번">녹번</text>
+<text class="r" x="-718.5" y="777.4" text-anchor="start" data-k="시흥능곡">시흥능곡</text>
+<text class="r" x="-132.4" y="616.6" text-anchor="end" data-k="정부과천청사">정부과천청사</text>
+<text class="r" x="-1312.5" y="3.8" text-anchor="start" data-k="청라국제도시">청라국제도시</text>
+<text class="i" x="561.0" y="570.5" text-anchor="middle" data-k="이매">이매</text>
+<text class="r" x="117.5" y="-656.2" text-anchor="start" data-k="북한산우이">북한산우이</text>
+<text class="r" x="678.5" y="-238.2" text-anchor="start" data-k="동구릉">동구릉</text>
+<text class="r" x="556.6" y="486.5" text-anchor="middle" data-k="일원">일원</text>
+<text class="i" x="66.0" y="-87.1" text-anchor="middle" data-k="을지로4가">을지로4가</text>
+<text class="r" x="-553.5" y="4.8" text-anchor="start" data-k="발산">발산</text>
+<text class="r" x="151.0" y="-728.5" text-anchor="middle" data-k="가능">가능</text>
+<text class="i" x="597.7" y="487.7" text-anchor="end" data-k="수서">수서</text>
+<text class="r" x="-190.0" y="-85.5" text-anchor="middle" data-k="아현">아현</text>
+<text class="r" x="-11.0" y="807.9" text-anchor="middle" data-k="병점">병점</text>
+<text class="r" x="-478.6" y="-283.5" text-anchor="middle" data-k="원당">원당</text>
+<text class="i" x="114.4" y="180.4" text-anchor="end" data-k="신사">신사</text>
+<text class="i" x="-110.0" y="121.5" text-anchor="middle" data-k="삼각지">삼각지</text>
+<text class="r" x="456.6" y="698.6" text-anchor="end" data-k="오리">오리</text>
+<text class="r" x="-709.6" y="-434.4" text-anchor="start" data-k="킨텍스">킨텍스</text>
+<text class="r" x="175.4" y="783.5" text-anchor="middle" data-k="송탄">송탄</text>
+<text class="r" x="923.5" y="-314.1" text-anchor="middle" data-k="천마산">천마산</text>
+<text class="i" x="-411.4" y="829.4" text-anchor="start" data-k="한대앞">한대앞</text>
+<text class="r" x="1039.1" y="607.5" text-anchor="middle" data-k="세종대왕릉">세종대왕릉</text>
+<text class="i" x="-191.4" y="433.4" text-anchor="start" data-k="신림">신림</text>
+<text class="i" x="-468.6" y="334.4" text-anchor="end" data-k="가산디지털단지">가산디지털단지</text>
+<text class="r" x="-594.0" y="334.9" text-anchor="middle" data-k="오류동">오류동</text>
+<text class="i" x="391.6" y="-61.7" text-anchor="start" data-k="청량리">청량리</text>
+<text class="r" x="334.5" y="740.8" text-anchor="start" data-k="청명">청명</text>
+<text class="r" x="63.6" y="783.5" text-anchor="middle" data-k="오산대">오산대</text>
+<text class="r" x="-1026.5" y="518.9" text-anchor="start" data-k="예술회관">예술회관</text>
+<text class="r" x="425.5" y="25.8" text-anchor="start" data-k="용답">용답</text>
+<text class="i" x="-1027.4" y="774.4" text-anchor="start" data-k="원인재">원인재</text>
+<text class="i" x="-147.4" y="-61.7" text-anchor="start" data-k="충정로">충정로</text>
+<text class="i" x="77.0" y="-12.5" text-anchor="middle" data-k="약수">약수</text>
+<text class="i" x="627.0" y="339.5" text-anchor="middle" data-k="가락시장">가락시장</text>
+<text class="r" x="-240.5" y="386.7" text-anchor="start" data-k="보라매병원">보라매병원</text>
+<text class="r" x="-153.0" y="-784.5" text-anchor="middle" data-k="곤제">곤제</text>
+<text class="r" x="-1026.5" y="932.8" text-anchor="start" data-k="테크노파크">테크노파크</text>
+<text class="r" x="-1158.5" y="366.8" text-anchor="start" data-k="백운">백운</text>
+<text class="r" x="117.5" y="-389.0" text-anchor="start" data-k="삼양사거리">삼양사거리</text>
+<text class="r" x="-471.7" y="133.5" text-anchor="start" data-k="목동">목동</text>
+<text class="r" x="-910.8" y="310.5" text-anchor="middle" data-k="송내">송내</text>
+<text class="r" x="-1026.5" y="36.8" text-anchor="start" data-k="계산">계산</text>
+<text class="r" x="152.6" y="893.5" text-anchor="middle" data-k="아산">아산</text>
+<text class="r" x="295.3" y="-372.1" text-anchor="end" data-k="수유">수유</text>
+<text class="r" x="-425.9" y="-106.7" text-anchor="start" data-k="수색">수색</text>
+<text class="r" x="-1026.5" y="625.3" text-anchor="start" data-k="문학경기장">문학경기장</text>
+<text class="r" x="-11.0" y="-61.1" text-anchor="middle" data-k="을지로입구">을지로입구</text>
+<text class="r" x="-984.8" y="134.5" text-anchor="middle" data-k="굴포천">굴포천</text>
+<text class="r" x="-1026.5" y="858.8" text-anchor="start" data-k="동막">동막</text>
+<text class="i" x="14.7" y="-127.0" text-anchor="end" data-k="종로3가">종로3가</text>
+<text class="r" x="-211.0" y="618.5" text-anchor="middle" data-k="평촌">평촌</text>
+<text class="r" x="-257.0" y="13.5" text-anchor="middle" data-k="서강대">서강대</text>
+<text class="i" x="671.0" y="-340.1" text-anchor="middle" data-k="별내">별내</text>
+<text class="r" x="-498.5" y="-23.7" text-anchor="start" data-k="가양">가양</text>
+<text class="r" x="261.5" y="728.5" text-anchor="middle" data-k="영통">영통</text>
+<text class="i" x="323.4" y="180.4" text-anchor="end" data-k="강남구청">강남구청</text>
+<text class="i" x="699.6" y="290.4" text-anchor="start" data-k="오금">오금</text>
+<text class="r" x="111.0" y="-728.5" text-anchor="middle" data-k="녹양">녹양</text>
+<text class="r" x="436.5" y="773.8" text-anchor="start" data-k="보정">보정</text>
+<text class="i" x="-176.0" y="107.1" text-anchor="middle" data-k="효창공원앞">효창공원앞</text>
+<text class="i" x="-290.4" y="246.3" text-anchor="start" data-k="신길">신길</text>
+<text class="r" x="-1312.5" y="311.8" text-anchor="start" data-k="인천공항1터미널">인천공항1터미널</text>
+<text class="r" x="-1158.5" y="501.4" text-anchor="start" data-k="도화">도화</text>
+<text class="r" x="-226.4" y="686.8" text-anchor="start" data-k="당정">당정</text>
+<text class="r" x="-607.2" y="-283.5" text-anchor="middle" data-k="백석">백석</text>
+<text class="r" x="663.9" y="378.1" text-anchor="start" data-k="문정">문정</text>
+<text class="r" x="-718.5" y="1048.8" text-anchor="start" data-k="시우">시우</text>
+<text class="r" x="-27.6" y="-203.4" text-anchor="start" data-k="경복궁">경복궁</text>
+<text class="i" x="-646.7" y="-107.7" text-anchor="end" data-k="김포공항">김포공항</text>
+<text class="r" x="-960.5" y="860.3" text-anchor="start" data-k="호구포">호구포</text>
+<text class="r" x="673.7" y="607.5" text-anchor="middle" data-k="경기광주">경기광주</text>
+<text class="r" x="432.7" y="-492.5" text-anchor="middle" data-k="상계">상계</text>
+<text class="r" x="-818.4" y="-261.2" text-anchor="end" data-k="운양">운양</text>
+<text class="r" x="-1202.5" y="110.1" text-anchor="start" data-k="가정중앙시장">가정중앙시장</text>
+<text class="r" x="-567.0" y="-204.1" text-anchor="middle" data-k="행신">행신</text>
+<text class="r" x="-311.2" y="-63.5" text-anchor="middle" data-k="가좌">가좌</text>
+<text class="r" x="578.3" y="365.4" text-anchor="end" data-k="송파">송파</text>
+<text class="r" x="25.3" y="145.5" text-anchor="middle" data-k="서빙고">서빙고</text>
+<text class="r" x="-60.9" y="574.1" text-anchor="start" data-k="대공원">대공원</text>
+<text class="i" x="-770.0" y="990.9" text-anchor="middle" data-k="안산">안산</text>
+<text class="r" x="923.1" y="24.5" text-anchor="middle" data-k="강일">강일</text>
+<text class="r" x="372.8" y="802.0" text-anchor="start" data-k="상갈">상갈</text>
+<text class="r" x="545.7" y="860.5" text-anchor="middle" data-k="동백">동백</text>
+<text class="r" x="-451.8" y="182.4" text-anchor="end" data-k="오목교">오목교</text>
+<text class="r" x="350.4" y="-78.4" text-anchor="start" data-k="신답">신답</text>
+<text class="r" x="-876.5" y="-579.2" text-anchor="end" data-k="운정중앙">운정중앙</text>
+<text class="r" x="675.2" y="469.0" text-anchor="end" data-k="산성">산성</text>
+<text class="i" x="-208.9" y="48.5" text-anchor="start" data-k="공덕">공덕</text>
+<text class="r" x="-718.5" y="398.6" text-anchor="start" data-k="소새울">소새울</text>
+<text class="r" x="-253.0" y="455.9" text-anchor="middle" data-k="신대방">신대방</text>
+<text class="i" x="501.6" y="-138.7" text-anchor="start" data-k="중랑">중랑</text>
+<text class="r" x="-410.3" y="194.9" text-anchor="start" data-k="양평|5">양평</text>
+<text class="r" x="-1202.5" y="-113.2" text-anchor="start" data-k="독정">독정</text>
+<text class="r" x="692.1" y="406.3" text-anchor="start" data-k="장지">장지</text>
+<text class="i" x="451.0" y="352.5" text-anchor="middle" data-k="종합운동장">종합운동장</text>
+<text class="i" x="-1040.6" y="136.4" text-anchor="end" data-k="부평구청">부평구청</text>
+<text class="r" x="340.0" y="-217.5" text-anchor="middle" data-k="월곡">월곡</text>
+<text class="r" x="-498.5" y="47.8" text-anchor="start" data-k="등촌">등촌</text>
+<text class="r" x="-49.0" y="-728.5" text-anchor="middle" data-k="지행">지행</text>
+<text class="r" x="-111.5" y="-130.3" text-anchor="end" data-k="서대문">서대문</text>
+<text class="r" x="-280.5" y="-772.2" text-anchor="end" data-k="탑석">탑석</text>
+<text class="i" x="411.4" y="-116.6" text-anchor="end" data-k="회기">회기</text>
+<text class="i" x="-1156.9" y="644.5" text-anchor="start" data-k="인천">인천</text>
+<text class="i" x="-1027.4" y="-83.6" text-anchor="start" data-k="계양">계양</text>
+<text class="r" x="-169.0" y="-728.5" text-anchor="middle" data-k="동두천">동두천</text>
+<text class="i" x="160.6" y="-127.7" text-anchor="start" data-k="동묘앞">동묘앞</text>
+<text class="r" x="623.5" y="-480.2" text-anchor="start" data-k="진접">진접</text>
+<text class="r" x="764.4" y="357.6" text-anchor="start" data-k="거여">거여</text>
+<text class="r" x="-336.5" y="90.5" text-anchor="middle" data-k="상수">상수</text>
+<text class="r" x="945.5" y="-19.5" text-anchor="middle" data-k="신원">신원</text>
+<text class="r" x="-1202.5" y="320.0" text-anchor="start" data-k="가재울">가재울</text>
+<text class="r" x="-927.5" y="597.8" text-anchor="start" data-k="만수">만수</text>
+<text class="r" x="232.9" y="-309.7" text-anchor="end" data-k="미아사거리">미아사거리</text>
+<text class="r" x="19.3" y="464.9" text-anchor="end" data-k="남태령">남태령</text>
+<text class="r" x="-588.5" y="-137.2" text-anchor="start" data-k="방화">방화</text>
+<text class="r" x="399.3" y="-403.5" text-anchor="start" data-k="녹천">녹천</text>
+<text class="r" x="458.5" y="125.8" text-anchor="start" data-k="구의">구의</text>
+<text class="r" x="-960.5" y="825.8" text-anchor="start" data-k="남동인더스파크">남동인더스파크</text>
+<text class="r" x="-550.0" y="310.5" text-anchor="middle" data-k="개봉">개봉</text>
+<text class="r" x="285.0" y="662.5" text-anchor="middle" data-k="상현">상현</text>
+<text class="r" x="-113.0" y="-784.5" text-anchor="middle" data-k="효자">효자</text>
+<text class="r" x="734.6" y="607.5" text-anchor="middle" data-k="초월">초월</text>
+<text class="r" x="992.9" y="-398.7" text-anchor="end" data-k="대성리">대성리</text>
+<text class="r" x="1028.7" y="5.9" text-anchor="start" data-k="아신">아신</text>
+<text class="r" x="-7.5" y="905.8" text-anchor="end" data-k="신창">신창</text>
+<text class="r" x="-553.5" y="92.1" text-anchor="start" data-k="화곡">화곡</text>
+<text class="r" x="799.5" y="399.8" text-anchor="start" data-k="마천">마천</text>
+<text class="r" x="305.7" y="486.5" text-anchor="middle" data-k="매봉">매봉</text>
+<text class="r" x="-718.5" y="550.1" text-anchor="start" data-k="신천">신천</text>
+<text class="r" x="29.5" y="762.8" text-anchor="start" data-k="서동탄">서동탄</text>
+<text class="r" x="692.4" y="451.8" text-anchor="end" data-k="남위례">남위례</text>
+<text class="r" x="-1026.5" y="-153.2" text-anchor="start" data-k="신검단중앙">신검단중앙</text>
+<text class="r" x="249.6" y="47.6" text-anchor="end" data-k="응봉">응봉</text>
+<text class="i" x="102.7" y="357.0" text-anchor="end" data-k="고속터미널">고속터미널</text>
+<text class="r" x="489.4" y="-379.4" text-anchor="start" data-k="공릉">공릉</text>
+<text class="r" x="-259.0" y="654.2" text-anchor="start" data-k="군포">군포</text>
+<text class="r" x="-227.5" y="102.8" text-anchor="end" data-k="마포">마포</text>
+<text class="r" x="546.5" y="-125.2" text-anchor="start" data-k="사가정">사가정</text>
+<text class="r" x="229.8" y="672.4" text-anchor="end" data-k="광교중앙">광교중앙</text>
+<text class="r" x="-321.3" y="178.5" text-anchor="middle" data-k="국회의사당">국회의사당</text>
+<text class="r" x="654.6" y="324.6" text-anchor="end" data-k="경찰병원">경찰병원</text>
+<text class="r" x="-33.1" y="759.1" text-anchor="start" data-k="세류">세류</text>
+<text class="r" x="-1202.5" y="-153.2" text-anchor="start" data-k="완정">완정</text>
+<text class="r" x="-9.0" y="-728.5" text-anchor="middle" data-k="덕정">덕정</text>
+<text class="i" x="117.3" y="-61.0" text-anchor="start" data-k="동대문역사문화공원">동대문역사문화공원</text>
+<text class="r" x="-134.8" y="431.5" text-anchor="middle" data-k="봉천">봉천</text>
+<text class="i" x="-1219.1" y="147.5" text-anchor="end" data-k="석남">석남</text>
+<text class="r" x="-517.6" y="123.5" text-anchor="middle" data-k="신정">신정</text>
+<text class="i" x="100.9" y="-28.5" text-anchor="end" data-k="청구">청구</text>
+<text class="r" x="-73.3" y="332.5" text-anchor="middle" data-k="숭실대입구">숭실대입구</text>
+<text class="r" x="110.6" y="-187.4" text-anchor="end" data-k="혜화">혜화</text>
+<text class="r" x="-1026.5" y="430.0" text-anchor="start" data-k="간석오거리">간석오거리</text>
+<text class="r" x="537.5" y="-6.1" text-anchor="middle" data-k="아차산">아차산</text>
+<text class="r" x="747.7" y="24.5" text-anchor="middle" data-k="굽은다리">굽은다리</text>
+<text class="r" x="-1202.5" y="-233.2" text-anchor="start" data-k="검단사거리">검단사거리</text>
+<text class="r" x="751.6" y="-172.2" text-anchor="start" data-k="양정">양정</text>
+<text class="r" x="105.5" y="-301.2" text-anchor="end" data-k="북한산보국문">북한산보국문</text>
+<text class="r" x="459.8" y="486.5" text-anchor="middle" data-k="학여울">학여울</text>
+<text class="r" x="-328.7" y="-122.1" text-anchor="end" data-k="새절">새절</text>
+<text class="i" x="-1159.4" y="477.3" text-anchor="start" data-k="주안">주안</text>
+<text class="i" x="457.6" y="114.3" text-anchor="start" data-k="건대입구">건대입구</text>
+<text class="r" x="113.8" y="37.0" text-anchor="start" data-k="금호">금호</text>
+<text class="i" x="677.6" y="-204.6" text-anchor="start" data-k="구리">구리</text>
+<text class="r" x="-718.5" y="1092.8" text-anchor="start" data-k="원시">원시</text>
+<text class="r" x="-396.2" y="-283.5" text-anchor="middle" data-k="삼송">삼송</text>
+<text class="r" x="370.5" y="960.8" text-anchor="start" data-k="동탄">동탄</text>
+<text class="r" x="678.5" y="-282.2" text-anchor="start" data-k="다산">다산</text>
+<text class="i" x="-561.0" y="-239.5" text-anchor="middle" data-k="대곡">대곡</text>
+<text class="r" x="44.1" y="-3.8" text-anchor="end" data-k="동대입구">동대입구</text>
+<text class="r" x="-570.4" y="-42.2" text-anchor="start" data-k="마곡">마곡</text>
+<text class="r" x="-412.5" y="332.5" text-anchor="middle" data-k="남구로">남구로</text>
+<text class="r" x="643.2" y="-27.0" text-anchor="end" data-k="암사">암사</text>
+<text class="r" x="-1158.5" y="432.8" text-anchor="start" data-k="간석">간석</text>
+<text class="r" x="606.2" y="747.0" text-anchor="end" data-k="시청·용인대">시청·용인대</text>
+<text class="r" x="337.5" y="872.8" text-anchor="start" data-k="직산">직산</text>
+<text class="r" x="-1202.5" y="-313.2" text-anchor="start" data-k="검단오류">검단오류</text>
+<text class="r" x="1041.5" y="-664.5" text-anchor="start" data-k="김유정">김유정</text>
+<text class="r" x="-518.6" y="-199.4" text-anchor="start" data-k="강매">강매</text>
+<text class="r" x="228.9" y="893.5" text-anchor="middle" data-k="봉명">봉명</text>
+<text class="r" x="967.0" y="24.5" text-anchor="middle" data-k="미사">미사</text>
+<text class="r" x="795.5" y="607.5" text-anchor="middle" data-k="곤지암">곤지암</text>
+<text class="r" x="-737.6" y="-209.4" text-anchor="start" data-k="사우">사우</text>
+<text class="r" x="-297.0" y="-514.5" text-anchor="middle" data-k="금촌">금촌</text>
+<text class="r" x="470.2" y="-30.5" text-anchor="middle" data-k="장한평">장한평</text>
+<text class="r" x="-341.0" y="222.5" text-anchor="middle" data-k="영등포시장">영등포시장</text>
+<text class="r" x="-1202.5" y="-36.6" text-anchor="start" data-k="검바위">검바위</text>
+<text class="r" x="-217.8" y="-514.5" text-anchor="middle" data-k="파주">파주</text>
+<text class="r" x="167.0" y="-784.5" text-anchor="middle" data-k="경전철의정부">경전철의정부</text>
+<text class="r" x="659.2" y="694.0" text-anchor="end" data-k="용인중앙시장">용인중앙시장</text>
+<text class="r" x="309.4" y="837.6" text-anchor="start" data-k="성환">성환</text>
+<text class="r" x="782.7" y="-141.1" text-anchor="start" data-k="덕소">덕소</text>
+<text class="i" x="22.0" y="-100.5" text-anchor="middle" data-k="을지로3가">을지로3가</text>
+<text class="r" x="-1026.5" y="572.1" text-anchor="start" data-k="인천터미널">인천터미널</text>
+<text class="r" x="-414.8" y="498.4" text-anchor="start" data-k="석수">석수</text>
+<text class="r" x="225.6" y="474.8" text-anchor="end" data-k="남부터미널">남부터미널</text>
+<text class="r" x="-462.0" y="310.5" text-anchor="middle" data-k="구로">구로</text>
+<text class="r" x="372.4" y="-229.2" text-anchor="end" data-k="상월곡">상월곡</text>
+<text class="r" x="856.4" y="607.5" text-anchor="middle" data-k="신둔도예촌">신둔도예촌</text>
+<text class="i" x="-719.4" y="224.4" text-anchor="start" data-k="부천종합운동장">부천종합운동장</text>
+<text class="r" x="-927.5" y="641.8" text-anchor="start" data-k="남동구청">남동구청</text>
+<text class="r" x="76.3" y="893.5" text-anchor="middle" data-k="배방">배방</text>
+<text class="r" x="410.7" y="310.5" text-anchor="middle" data-k="봉은사">봉은사</text>
+<text class="r" x="-1312.5" y="80.8" text-anchor="start" data-k="영종">영종</text>
+<text class="i" x="-395.1" y="-50.5" text-anchor="end" data-k="디지털미디어시티">디지털미디어시티</text>
+<text class="r" x="-233.0" y="-784.5" text-anchor="middle" data-k="송산">송산</text>
+<text class="r" x="421.5" y="740.8" text-anchor="end" data-k="죽전">죽전</text>
+<text class="i" x="-165.0" y="242.5" text-anchor="middle" data-k="노량진">노량진</text>
+<text class="r" x="77.6" y="120.6" text-anchor="end" data-k="한남">한남</text>
+<text class="r" x="1184.5" y="168.8" text-anchor="start" data-k="지평">지평</text>
+<text class="r" x="873.0" y="-338.5" text-anchor="middle" data-k="평내호평">평내호평</text>
+<text class="r" x="-1079.5" y="772.5" text-anchor="middle" data-k="연수">연수</text>
+<text class="r" x="641.5" y="711.7" text-anchor="end" data-k="김량장">김량장</text>
+<text class="i" x="-627.0" y="990.9" text-anchor="middle" data-k="고잔">고잔</text>
+<text class="r" x="678.5" y="-132.2" text-anchor="start" data-k="장자호수공원">장자호수공원</text>
+<text class="r" x="-1312.5" y="157.8" text-anchor="start" data-k="운서">운서</text>
+<text class="r" x="-849.2" y="310.5" text-anchor="middle" data-k="중동">중동</text>
+<text class="r" x="902.0" y="4.9" text-anchor="middle" data-k="양수">양수</text>
+<text class="i" x="-66.0" y="726.9" text-anchor="middle" data-k="수원">수원</text>
+<text class="r" x="-66.0" y="79.5" text-anchor="middle" data-k="녹사평">녹사평</text>
+<text class="i" x="-378.4" y="246.3" text-anchor="start" data-k="영등포구청">영등포구청</text>
+<text class="i" x="-551.9" y="-336.5" text-anchor="start" data-k="곡산">곡산</text>
+<text class="i" x="-551.9" y="-468.5" text-anchor="start" data-k="풍산">풍산</text>
+<text class="r" x="-257.4" y="-514.5" text-anchor="middle" data-k="월롱">월롱</text>
+<text class="i" x="-235.4" y="-28.7" text-anchor="start" data-k="신촌">신촌</text>
+<text class="r" x="267.0" y="893.5" text-anchor="middle" data-k="천안">천안</text>
+<text class="i" x="501.6" y="-314.7" text-anchor="start" data-k="태릉입구">태릉입구</text>
+<text class="i" x="-37.4" y="147.4" text-anchor="start" data-k="이촌">이촌</text>
+<text class="r" x="-322.4" y="590.8" text-anchor="start" data-k="명학">명학</text>
+<text class="r" x="1151.7" y="128.9" text-anchor="start" data-k="용문">용문</text>
+<text class="r" x="623.9" y="729.3" text-anchor="end" data-k="명지대">명지대</text>
+<text class="r" x="-699.6" y="-283.5" text-anchor="middle" data-k="정발산">정발산</text>
+<text class="r" x="813.9" y="-109.9" text-anchor="start" data-k="도심">도심</text>
+<text class="r" x="617.9" y="240.3" text-anchor="end" data-k="한성백제">한성백제</text>
+<text class="r" x="1090.2" y="67.4" text-anchor="start" data-k="양평">양평</text>
+<text class="r" x="-102.5" y="42.3" text-anchor="start" data-k="숙대입구">숙대입구</text>
+<text class="r" x="-476.2" y="74.0" text-anchor="start" data-k="염창">염창</text>
+<text class="r" x="-444.0" y="106.2" text-anchor="start" data-k="신목동">신목동</text>
+<text class="r" x="507.3" y="152.9" text-anchor="end" data-k="몽촌토성">몽촌토성</text>
+<text class="r" x="341.0" y="-470.5" text-anchor="middle" data-k="마들">마들</text>
+<text class="r" x="-112.1" y="728.5" text-anchor="middle" data-k="화서">화서</text>
+<text class="i" x="389.4" y="-468.6" text-anchor="end" data-k="노원">노원</text>
+<text class="r" x="172.2" y="-183.0" text-anchor="end" data-k="창신">창신</text>
+<text class="r" x="-772.6" y="-244.4" text-anchor="start" data-k="걸포북변">걸포북변</text>
+<text class="r" x="-935.6" y="134.5" text-anchor="middle" data-k="삼산체육관">삼산체육관</text>
+<text class="r" x="668.8" y="504.4" text-anchor="start" data-k="남한산성입구">남한산성입구</text>
+<text class="r" x="-1158.5" y="608.2" text-anchor="start" data-k="동인천">동인천</text>
+<text class="r" x="106.3" y="431.5" text-anchor="middle" data-k="방배">방배</text>
+<text class="r" x="-193.0" y="-784.5" text-anchor="middle" data-k="어룡">어룡</text>
+<text class="r" x="-425.5" y="267.7" text-anchor="start" data-k="도림천">도림천</text>
+<text class="r" x="498.0" y="41.2" text-anchor="end" data-k="어린이대공원">어린이대공원</text>
+<text class="i" x="-495.0" y="-516.1" text-anchor="middle" data-k="일산">일산</text>
+<text class="r" x="1041.5" y="-425.2" text-anchor="start" data-k="청평">청평</text>
+<text class="r" x="47.0" y="-784.5" text-anchor="middle" data-k="의정부중앙">의정부중앙</text>
+<text class="r" x="-167.9" y="642.9" text-anchor="middle" data-k="인덕원">인덕원</text>
+<text class="r" x="-117.7" y="777.9" text-anchor="end" data-k="고색">고색</text>
+<text class="i" x="-50.6" y="-83.6" text-anchor="end" data-k="시청">시청</text>
+<text class="r" x="-33.0" y="-784.5" text-anchor="middle" data-k="새말">새말</text>
+<text class="r" x="-103.0" y="-228.5" text-anchor="middle" data-k="무악재">무악재</text>
+<text class="r" x="238.4" y="178.5" text-anchor="middle" data-k="학동">학동</text>
+<text class="r" x="-1026.5" y="-193.2" text-anchor="start" data-k="검단호수공원">검단호수공원</text>
+<text class="r" x="517.0" y="334.9" text-anchor="middle" data-k="석촌고분">석촌고분</text>
+<text class="r" x="492.9" y="884.9" text-anchor="middle" data-k="지석">지석</text>
+<text class="r" x="-414.5" y="-17.2" text-anchor="end" data-k="월드컵경기장">월드컵경기장</text>
+<text class="r" x="-129.0" y="-728.5" text-anchor="middle" data-k="보산">보산</text>
+<text class="r" x="-601.5" y="-73.3" text-anchor="start" data-k="송정">송정</text>
+<text class="r" x="517.4" y="-252.4" text-anchor="start" data-k="중화">중화</text>
+<text class="r" x="-121.6" y="241.6" text-anchor="start" data-k="노들">노들</text>
+<text class="r" x="-561.0" y="400.9" text-anchor="middle" data-k="광명사거리">광명사거리</text>
+<text class="r" x="-599.6" y="346.6" text-anchor="start" data-k="천왕">천왕</text>
+<text class="r" x="411.4" y="486.5" text-anchor="middle" data-k="대치">대치</text>
+<text class="r" x="484.0" y="310.5" text-anchor="middle" data-k="삼전">삼전</text>
+<text class="r" x="-1026.5" y="234.8" text-anchor="start" data-k="부평시장">부평시장</text>
+<text class="r" x="191.0" y="-728.5" text-anchor="middle" data-k="의정부">의정부</text>
+<text class="r" x="371.4" y="-27.4" text-anchor="end" data-k="마장">마장</text>
+<text class="r" x="436.5" y="839.8" text-anchor="start" data-k="신갈">신갈</text>
+<text class="r" x="791.6" y="24.5" text-anchor="middle" data-k="명일">명일</text>
+<text class="r" x="430.7" y="-438.1" text-anchor="start" data-k="중계">중계</text>
+<text class="i" x="583.0" y="-178.9" text-anchor="middle" data-k="망우">망우</text>
+<text class="r" x="271.5" y="-491.2" text-anchor="start" data-k="장암">장암</text>
+<text class="r" x="-718.5" y="701.7" text-anchor="start" data-k="시흥시청">시흥시청</text>
+<text class="r" x="-324.5" y="332.5" text-anchor="middle" data-k="신풍">신풍</text>
+<text class="r" x="-1202.5" y="36.8" text-anchor="start" data-k="서구청">서구청</text>
+<text class="r" x="274.5" y="-680.2" text-anchor="start" data-k="발곡">발곡</text>
+<text class="r" x="100.9" y="783.5" text-anchor="middle" data-k="오산">오산</text>
+<text class="r" x="-506.0" y="310.5" text-anchor="middle" data-k="구일">구일</text>
+<text class="i" x="407.0" y="561.9" text-anchor="middle" data-k="판교">판교</text>
+<text class="r" x="-425.5" y="753.4" text-anchor="end" data-k="반월">반월</text>
+<text class="r" x="1030.5" y="91.7" text-anchor="end" data-k="하남시청">하남시청</text>
+<text class="r" x="1041.5" y="-505.0" text-anchor="start" data-k="가평">가평</text>
+<text class="r" x="432.5" y="-326.2" text-anchor="end" data-k="광운대">광운대</text>
+<text class="r" x="-376.2" y="-514.5" text-anchor="middle" data-k="운정">운정</text>
+<text class="r" x="117.5" y="-433.6" text-anchor="start" data-k="삼양">삼양</text>
+<text class="r" x="447.5" y="-225.2" text-anchor="start" data-k="신이문">신이문</text>
+<text class="i" x="267.7" y="-127.0" text-anchor="end" data-k="신설동">신설동</text>
+<text class="r" x="-73.0" y="-760.1" text-anchor="middle" data-k="경기도청북부청사">경기도청북부청사</text>
+<text class="r" x="-249.0" y="-728.5" text-anchor="middle" data-k="청산">청산</text>
+<text class="i" x="441.9" y="224.5" text-anchor="end" data-k="잠실">잠실</text>
+<text class="r" x="127.0" y="-760.1" text-anchor="middle" data-k="의정부시청">의정부시청</text>
+<text class="r" x="186.1" y="332.5" text-anchor="middle" data-k="사평">사평</text>
+<text class="r" x="117.5" y="265.5" text-anchor="start" data-k="잠원">잠원</text>
+<text class="r" x="-384.0" y="529.2" text-anchor="start" data-k="관악">관악</text>
+<text class="r" x="-667.6" y="-139.4" text-anchor="start" data-k="고촌">고촌</text>
+<text class="r" x="-280.6" y="289.6" text-anchor="start" data-k="서울지방병무청">서울지방병무청</text>
+<text class="i" x="259.6" y="334.3" text-anchor="start" data-k="신논현">신논현</text>
+<text class="r" x="180.3" y="-30.5" text-anchor="middle" data-k="신금호">신금호</text>
+<text class="r" x="311.0" y="-151.5" text-anchor="middle" data-k="제기동">제기동</text>
+<text class="r" x="-135.5" y="55.8" text-anchor="start" data-k="남영">남영</text>
+<text class="r" x="286.0" y="-470.5" text-anchor="middle" data-k="수락산">수락산</text>
+<text class="r" x="-332.9" y="652.1" text-anchor="end" data-k="산본">산본</text>
+<text class="i" x="61.6" y="433.4" text-anchor="start" data-k="사당">사당</text>
+<text class="r" x="190.7" y="893.5" text-anchor="middle" data-k="쌍용">쌍용</text>
+<text class="i" x="221.9" y="-457.5" text-anchor="end" data-k="도봉산">도봉산</text>
+<text class="r" x="443.5" y="193.8" text-anchor="end" data-k="잠실나루">잠실나루</text>
+<text class="i" x="237.6" y="-726.6" text-anchor="start" data-k="회룡">회룡</text>
+<text class="r" x="-1026.5" y="9.3" text-anchor="start" data-k="임학">임학</text>
+<text class="r" x="-1202.5" y="-273.2" text-anchor="start" data-k="왕길">왕길</text>
+<text class="r" x="-0.1" y="-175.9" text-anchor="start" data-k="안국">안국</text>
+<text class="r" x="722.5" y="487.8" text-anchor="start" data-k="가천대">가천대</text>
+<text class="r" x="-336.6" y="-514.5" text-anchor="middle" data-k="금릉">금릉</text>
+<text class="r" x="570.2" y="-492.5" text-anchor="middle" data-k="오남">오남</text>
+<text class="r" x="-315.5" y="-150.2" text-anchor="end" data-k="응암">응암</text>
+<text class="r" x="-437.4" y="-283.5" text-anchor="middle" data-k="원흥">원흥</text>
+<text class="r" x="-711.5" y="-95.2" text-anchor="end" data-k="개화">개화</text>
+<text class="i" x="-611.6" y="-226.6" text-anchor="end" data-k="능곡">능곡</text>
+<text class="r" x="539.0" y="-338.5" text-anchor="middle" data-k="화랑대">화랑대</text>
+<text class="r" x="-212.5" y="153.8" text-anchor="start" data-k="여의나루">여의나루</text>
+<text class="r" x="715.0" y="-206.5" text-anchor="middle" data-k="도농">도농</text>
+<text class="r" x="342.0" y="662.5" text-anchor="middle" data-k="성복">성복</text>
+<text class="r" x="-287.0" y="827.5" text-anchor="middle" data-k="야목">야목</text>
+<text class="r" x="-1041.5" y="969.8" text-anchor="end" data-k="지식정보단지">지식정보단지</text>
+<text class="r" x="676.8" y="676.4" text-anchor="end" data-k="고진">고진</text>
+<text class="r" x="-471.5" y="221.7" text-anchor="start" data-k="양천구청">양천구청</text>
+<text class="r" x="-1202.5" y="262.3" text-anchor="start" data-k="인천가좌">인천가좌</text>
+<text class="r" x="-550.0" y="-107.5" text-anchor="middle" data-k="신방화">신방화</text>
+<text class="r" x="631.0" y="-311.8" text-anchor="end" data-k="갈매">갈매</text>
+<text class="i" x="215.6" y="433.4" text-anchor="start" data-k="교대">교대</text>
+<text class="r" x="-422.6" y="156.6" text-anchor="end" data-k="선유도">선유도</text>
+<text class="r" x="602.7" y="574.5" text-anchor="middle" data-k="야탑">야탑</text>
+<text class="r" x="-221.5" y="827.5" text-anchor="middle" data-k="어천">어천</text>
+<text class="r" x="-20.2" y="332.5" text-anchor="middle" data-k="남성">남성</text>
+<text class="r" x="1107.5" y="619.8" text-anchor="start" data-k="여주">여주</text>
+<text class="r" x="456.0" y="686.9" text-anchor="middle" data-k="동천">동천</text>
+<text class="r" x="311.4" y="-117.4" text-anchor="start" data-k="용두">용두</text>
+<text class="r" x="546.5" y="-90.7" text-anchor="start" data-k="용마산">용마산</text>
+<text class="r" x="1041.5" y="-544.8" text-anchor="start" data-k="굴봉산">굴봉산</text>
+<text class="r" x="-155.9" y="471.3" text-anchor="start" data-k="서원">서원</text>
+<text class="i" x="-814.0" y="990.9" text-anchor="middle" data-k="신길온천">신길온천</text>
+<text class="r" x="-204.6" y="737.5" text-anchor="end" data-k="의왕">의왕</text>
+<text class="i" x="-570.1" y="136.5" text-anchor="end" data-k="까치산">까치산</text>
+<text class="r" x="-1026.5" y="1117.8" text-anchor="start" data-k="송도달빛축제공원">송도달빛축제공원</text>
+<text class="r" x="667.5" y="251.8" text-anchor="start" data-k="방이">방이</text>
+<text class="r" x="-255.4" y="68.6" text-anchor="end" data-k="대흥">대흥</text>
+<text class="r" x="117.5" y="-344.5" text-anchor="start" data-k="솔샘">솔샘</text>
+<text class="r" x="31.0" y="-728.5" text-anchor="middle" data-k="덕계">덕계</text>
+<text class="r" x="-313.4" y="-251.3" text-anchor="end" data-k="구파발">구파발</text>
+<text class="r" x="523.7" y="620.9" text-anchor="middle" data-k="서현">서현</text>
+<text class="r" x="-353.2" y="560.0" text-anchor="start" data-k="안양">안양</text>
+<text class="r" x="-1312.5" y="388.8" text-anchor="start" data-k="인천공항2터미널">인천공항2터미널</text>
+<text class="i" x="103.4" y="-127.7" text-anchor="end" data-k="동대문">동대문</text>
+<text class="r" x="-1158.5" y="399.8" text-anchor="start" data-k="동암">동암</text>
+<text class="i" x="-259.6" y="180.4" text-anchor="end" data-k="여의도">여의도</text>
+<text class="r" x="-792.0" y="-283.5" text-anchor="middle" data-k="대화">대화</text>
+<text class="r" x="-0.5" y="728.5" text-anchor="middle" data-k="매교">매교</text>
+<text class="i" x="138.6" y="70.4" text-anchor="start" data-k="옥수">옥수</text>
+<text class="r" x="370.3" y="310.5" text-anchor="middle" data-k="삼성중앙">삼성중앙</text>
+<text class="r" x="238.5" y="-587.2" text-anchor="start" data-k="망월사">망월사</text>
+<text class="i" x="429.0" y="888.1" text-anchor="middle" data-k="기흥">기흥</text>
+<text class="r" x="308.4" y="908.8" text-anchor="start" data-k="두정">두정</text>
+<text class="r" x="978.2" y="607.5" text-anchor="middle" data-k="부발">부발</text>
+<text class="r" x="-718.5" y="123.8" text-anchor="start" data-k="원종">원종</text>
+<text class="r" x="519.3" y="860.5" text-anchor="middle" data-k="어정">어정</text>
+<text class="r" x="403.5" y="-260.3" text-anchor="end" data-k="돌곶이">돌곶이</text>
+<text class="r" x="-315.0" y="407.1" text-anchor="end" data-k="구로디지털단지">구로디지털단지</text>
+<text class="i" x="433.4" y="-292.6" text-anchor="end" data-k="석계">석계</text>
+<text class="i" x="-279.4" y="334.4" text-anchor="start" data-k="보라매">보라매</text>
+<text class="r" x="989.0" y="-19.5" text-anchor="middle" data-k="국수">국수</text>
+<text class="r" x="-1026.5" y="91.8" text-anchor="start" data-k="작전">작전</text>
+<text class="r" x="385.1" y="374.1" text-anchor="end" data-k="삼성">삼성</text>
+<text class="r" x="466.4" y="860.5" text-anchor="middle" data-k="강남대">강남대</text>
+<text class="r" x="569.0" y="91.2" text-anchor="end" data-k="강동구청">강동구청</text>
+<text class="r" x="-1202.5" y="73.4" text-anchor="start" data-k="가정">가정</text>
+<text class="r" x="-927.5" y="729.8" text-anchor="start" data-k="운연">운연</text>
+<text class="i" x="-369.6" y="356.3" text-anchor="end" data-k="대림">대림</text>
+<text class="r" x="579.0" y="-311.8" text-anchor="start" data-k="봉화산">봉화산</text>
+<text class="r" x="157.7" y="431.5" text-anchor="middle" data-k="서초">서초</text>
+<text class="r" x="-1026.5" y="821.8" text-anchor="start" data-k="동춘">동춘</text>
+<text class="r" x="-676.6" y="269.6" text-anchor="start" data-k="까치울">까치울</text>
+<text class="r" x="-787.6" y="310.5" text-anchor="middle" data-k="부천">부천</text>
+<text class="r" x="-138.6" y="-514.5" text-anchor="middle" data-k="운천">운천</text>
+<text class="r" x="-158.2" y="728.5" text-anchor="middle" data-k="성균관대">성균관대</text>
+<text class="r" x="-960.5" y="929.3" text-anchor="start" data-k="소래포구">소래포구</text>
+<text class="r" x="835.4" y="24.5" text-anchor="middle" data-k="고덕">고덕</text>
+<text class="r" x="772.0" y="-338.5" text-anchor="middle" data-k="사릉">사릉</text>
+<text class="r" x="-300.5" y="-199.2" text-anchor="start" data-k="구산">구산</text>
+<text class="r" x="641.5" y="562.4" text-anchor="end" data-k="수진">수진</text>
+<text class="i" x="-318.1" y="26.5" text-anchor="end" data-k="홍대입구">홍대입구</text>
+<text class="r" x="-1026.5" y="-18.2" text-anchor="start" data-k="박촌">박촌</text>
+<text class="r" x="314.5" y="-437.5" text-anchor="middle" data-k="방학">방학</text>
+<text class="r" x="130.5" y="728.5" text-anchor="middle" data-k="매탄권선">매탄권선</text>
+<text class="r" x="-718.5" y="625.9" text-anchor="start" data-k="신현">신현</text>
+<text class="r" x="394.1" y="31.3" text-anchor="start" data-k="뚝섬">뚝섬</text>
+<text class="r" x="297.0" y="528.2" text-anchor="start" data-k="양재시민의숲">양재시민의숲</text>
+<text class="r" x="733.5" y="146.8" text-anchor="start" data-k="중앙보훈병원">중앙보훈병원</text>
+<text class="r" x="-1026.5" y="1080.8" text-anchor="start" data-k="국제업무지구">국제업무지구</text>
+<text class="r" x="667.5" y="124.8" text-anchor="start" data-k="둔촌동">둔촌동</text>
+<text class="r" x="337.5" y="46.8" text-anchor="start" data-k="서울숲">서울숲</text>
+<text class="r" x="-179.7" y="332.5" text-anchor="middle" data-k="장승배기">장승배기</text>
+<text class="r" x="-1217.5" y="377.8" text-anchor="end" data-k="주안국가산단">주안국가산단</text>
+<text class="r" x="151.5" y="288.7" text-anchor="end" data-k="반포">반포</text>
+<text class="i" x="-286.0" y="-266.5" text-anchor="middle" data-k="연신내">연신내</text>
+<text class="r" x="1041.5" y="-704.3" text-anchor="start" data-k="남춘천">남춘천</text>
+<text class="i" x="438.1" y="807.5" text-anchor="start" data-k="구성">구성</text>
+<text class="r" x="-455.4" y="-514.5" text-anchor="middle" data-k="탄현">탄현</text>
+<text class="r" x="-755.4" y="190.8" text-anchor="start" data-k="춘의">춘의</text>
+<text class="r" x="-392.5" y="278.8" text-anchor="end" data-k="문래">문래</text>
+<text class="i" x="611.6" y="-259.7" text-anchor="start" data-k="신내">신내</text>
+<text class="r" x="-102.1" y="586.3" text-anchor="end" data-k="과천">과천</text>
+<text class="r" x="678.5" y="-70.2" text-anchor="start" data-k="암사역사공원">암사역사공원</text>
+<text class="r" x="-519.8" y="-283.5" text-anchor="middle" data-k="화정">화정</text>
+<text class="r" x="326.4" y="-403.2" text-anchor="end" data-k="쌍문">쌍문</text>
+<text class="r" x="-254.0" y="618.5" text-anchor="middle" data-k="범계">범계</text>
+<text class="r" x="-498.5" y="12.0" text-anchor="start" data-k="증미">증미</text>
+<text class="r" x="-1122.0" y="134.5" text-anchor="middle" data-k="산곡">산곡</text>
+<text class="r" x="-11.1" y="495.3" text-anchor="end" data-k="선바위">선바위</text>
+<text class="i" x="356.4" y="-435.6" text-anchor="end" data-k="창동">창동</text>
+<text class="r" x="201.8" y="-278.6" text-anchor="end" data-k="길음">길음</text>
+<text class="r" x="508.2" y="486.5" text-anchor="middle" data-k="대청">대청</text>
+<text class="r" x="138.1" y="783.5" text-anchor="middle" data-k="진위">진위</text>
+<text class="i" x="259.6" y="477.4" text-anchor="start" data-k="양재">양재</text>
+<text class="r" x="546.5" y="-56.2" text-anchor="start" data-k="중곡">중곡</text>
+<text class="r" x="-553.5" y="48.4" text-anchor="start" data-k="우장산">우장산</text>
+<text class="r" x="212.7" y="783.5" text-anchor="middle" data-k="서정리">서정리</text>
+<text class="r" x="1041.5" y="-584.7" text-anchor="start" data-k="백양리">백양리</text>
+<text class="r" x="-718.5" y="474.3" text-anchor="start" data-k="시흥대야">시흥대야</text>
+<text class="r" x="-41.4" y="525.6" text-anchor="end" data-k="경마공원">경마공원</text>
+<text class="r" x="-445.6" y="467.6" text-anchor="start" data-k="금천구청">금천구청</text>
+<text class="r" x="-1202.5" y="0.1" text-anchor="start" data-k="아시아드경기장">아시아드경기장</text>
+<text class="r" x="-359.5" y="-91.3" text-anchor="end" data-k="증산">증산</text>
+<text class="r" x="721.5" y="-338.5" text-anchor="middle" data-k="퇴계원">퇴계원</text>
+<text class="r" x="266.0" y="-413.1" text-anchor="middle" data-k="도봉">도봉</text>
+<text class="r" x="117.5" y="-522.6" text-anchor="start" data-k="가오리">가오리</text>
+<text class="r" x="-289.0" y="-728.5" text-anchor="middle" data-k="전곡">전곡</text>
+<text class="r" x="-454.5" y="410.8" text-anchor="start" data-k="독산">독산</text>
+<text class="r" x="-877.6" y="-349.4" text-anchor="start" data-k="마산">마산</text>
+<text class="r" x="286.1" y="434.6" text-anchor="end" data-k="역삼">역삼</text>
+<text class="r" x="-1026.5" y="678.4" text-anchor="start" data-k="선학">선학</text>
+<text class="r" x="-346.4" y="269.6" text-anchor="end" data-k="영등포">영등포</text>
+<text class="r" x="-178.2" y="-514.5" text-anchor="middle" data-k="문산">문산</text>
+<text class="r" x="-119.3" y="507.9" text-anchor="start" data-k="서울대벤처타운">서울대벤처타운</text>
+<text class="r" x="423.5" y="-30.5" text-anchor="middle" data-k="답십리">답십리</text>
+<text class="r" x="322.5" y="465.8" text-anchor="end" data-k="한티">한티</text>
+<text class="i" x="-551.9" y="-402.5" text-anchor="start" data-k="백마">백마</text>
+<text class="r" x="296.3" y="-217.5" text-anchor="middle" data-k="고려대">고려대</text>
+<text class="r" x="66.0" y="-151.5" text-anchor="middle" data-k="종로5가">종로5가</text>
+<text class="r" x="917.3" y="607.5" text-anchor="middle" data-k="이천">이천</text>
+<text class="i" x="26.4" y="356.3" text-anchor="end" data-k="이수">이수</text>
+<text class="r" x="341.4" y="587.9" text-anchor="middle" data-k="청계산입구">청계산입구</text>
+<text class="i" x="-1027.4" y="312.4" text-anchor="start" data-k="부평">부평</text>
+<text class="r" x="-653.4" y="-283.5" text-anchor="middle" data-k="마두">마두</text>
+<text class="i" x="160.6" y="-83.6" text-anchor="start" data-k="신당">신당</text>
+<text class="r" x="368.6" y="170.6" text-anchor="end" data-k="청담">청담</text>
+<text class="r" x="36.0" y="256.2" text-anchor="start" data-k="구반포">구반포</text>
+<text class="i" x="-101.3" y="6.5" text-anchor="start" data-k="서울">서울</text>
+<text class="r" x="-745.8" y="-283.5" text-anchor="middle" data-k="주엽">주엽</text>
+<text class="r" x="-1026.5" y="394.3" text-anchor="start" data-k="부평삼거리">부평삼거리</text>
+<text class="i" x="531.7" y="-205.3" text-anchor="end" data-k="상봉">상봉</text>
+<text class="r" x="-209.0" y="-728.5" text-anchor="middle" data-k="소요산">소요산</text>
+<text class="r" x="-960.5" y="-410.2" text-anchor="end" data-k="양촌">양촌</text>
+<text class="r" x="-355.0" y="-283.5" text-anchor="middle" data-k="지축">지축</text>
+<text class="r" x="26.3" y="783.5" text-anchor="middle" data-k="세마">세마</text>
+<text class="r" x="87.0" y="-784.5" text-anchor="middle" data-k="흥선">흥선</text>
+<text class="r" x="-12.9" y="4.9" text-anchor="middle" data-k="명동">명동</text>
+<text class="r" x="703.9" y="24.5" text-anchor="middle" data-k="길동">길동</text>
+<text class="i" x="598.4" y="37.3" text-anchor="end" data-k="천호">천호</text>
+<text class="r" x="-64.0" y="-228.5" text-anchor="middle" data-k="독립문">독립문</text>
+<text class="r" x="-506.0" y="400.9" text-anchor="middle" data-k="철산">철산</text>
+<text class="r" x="447.5" y="-168.2" text-anchor="start" data-k="외대앞">외대앞</text>
+<text class="r" x="207.0" y="-760.1" text-anchor="middle" data-k="범골">범골</text>
+<text class="i" x="259.6" y="455.3" text-anchor="start" data-k="강남">강남</text>
+<text class="r" x="-164.0" y="824.2" text-anchor="end" data-k="오목천">오목천</text>
+<text class="r" x="-1026.5" y="358.5" text-anchor="start" data-k="동수">동수</text>
+<text class="r" x="364.7" y="1.9" text-anchor="start" data-k="한양대">한양대</text>
+<text class="i" x="642.4" y="576.4" text-anchor="end" data-k="모란">모란</text>
+<text class="r" x="478.5" y="-492.5" text-anchor="middle" data-k="불암산">불암산</text>
+<text class="r" x="698.4" y="188.8" text-anchor="start" data-k="둔촌오륜">둔촌오륜</text>
+<text class="i" x="504.1" y="675.5" text-anchor="start" data-k="미금">미금</text>
+<text class="r" x="660.0" y="24.5" text-anchor="middle" data-k="강동">강동</text>
+<text class="r" x="-142.0" y="-228.5" text-anchor="middle" data-k="홍제">홍제</text>
+<text class="i" x="-213.4" y="-204.7" text-anchor="start" data-k="불광">불광</text>
+<text class="r" x="-912.6" y="-384.4" text-anchor="start" data-k="구래">구래</text>
+<text class="r" x="1059.4" y="36.6" text-anchor="start" data-k="오빈">오빈</text>
+<text class="r" x="-1078.0" y="477.9" text-anchor="middle" data-k="석바위시장">석바위시장</text>
+<text class="r" x="-472.3" y="-153.1" text-anchor="start" data-k="한국항공대">한국항공대</text>
+<text class="r" x="-22.0" y="79.5" text-anchor="middle" data-k="이태원">이태원</text>
+<text class="i" x="510.4" y="-28.6" text-anchor="end" data-k="군자">군자</text>
+<text class="i" x="-378.4" y="114.3" text-anchor="start" data-k="합정">합정</text>
+<text class="r" x="550.0" y="519.5" text-anchor="middle" data-k="대모산입구">대모산입구</text>
+<text class="r" x="460.1" y="-408.7" text-anchor="start" data-k="하계">하계</text>
+<text class="r" x="443.5" y="149.8" text-anchor="end" data-k="강변">강변</text>
+<text class="r" x="-266.2" y="-184.6" text-anchor="end" data-k="역촌">역촌</text>
+<text class="i" x="-202.4" y="191.4" text-anchor="start" data-k="샛강">샛강</text>
+<text class="r" x="-1158.5" y="734.8" text-anchor="start" data-k="숭의">숭의</text>
+<text class="r" x="-718.5" y="929.0" text-anchor="start" data-k="선부">선부</text>
+<text class="r" x="114.4" y="893.5" text-anchor="middle" data-k="탕정">탕정</text>
+<text class="r" x="117.5" y="-478.1" text-anchor="start" data-k="화계">화계</text>
+<text class="i" x="-1027.4" y="455.4" text-anchor="start" data-k="인천시청">인천시청</text>
+<text class="r" x="612.8" y="607.5" text-anchor="middle" data-k="삼동">삼동</text>
+<text class="r" x="-1026.5" y="1043.8" text-anchor="start" data-k="센트럴파크">센트럴파크</text>
+<text class="r" x="481.9" y="596.5" text-anchor="middle" data-k="수내">수내</text>
+<text class="i" x="-506.0" y="-109.1" text-anchor="middle" data-k="마곡나루">마곡나루</text>
+<text class="r" x="-277.3" y="371.9" text-anchor="end" data-k="보라매공원">보라매공원</text>
+<text class="r" x="-415.8" y="-514.5" text-anchor="middle" data-k="야당">야당</text>
+<text class="r" x="-842.6" y="-314.4" text-anchor="start" data-k="장기">장기</text>
+<text class="i" x="336.6" y="334.3" text-anchor="start" data-k="선정릉">선정릉</text>
+<text class="r" x="337.5" y="141.8" text-anchor="start" data-k="압구정로데오">압구정로데오</text>
+<text class="r" x="-71.5" y="431.5" text-anchor="middle" data-k="서울대입구">서울대입구</text>
+<text class="r" x="-1026.5" y="-45.7" text-anchor="start" data-k="귤현">귤현</text>
+<text class="r" x="-232.8" y="356.9" text-anchor="middle" data-k="신대방삼거리">신대방삼거리</text>
+<text class="r" x="140.6" y="-217.4" text-anchor="end" data-k="한성대입구">한성대입구</text>
+<text class="r" x="-201.0" y="-11.8" text-anchor="start" data-k="애오개">애오개</text>
+<text class="i" x="369.6" y="488.4" text-anchor="start" data-k="도곡">도곡</text>
+<text class="r" x="117.5" y="-611.7" text-anchor="start" data-k="솔밭공원">솔밭공원</text>
+<text class="r" x="502.5" y="-283.2" text-anchor="start" data-k="먹골">먹골</text>
+<text class="r" x="755.5" y="663.8" text-anchor="start" data-k="전대·에버랜드">전대·에버랜드</text>
+<text class="i" x="-726.0" y="989.9" text-anchor="middle" data-k="초지">초지</text>
+<text class="r" x="-886.4" y="134.5" text-anchor="middle" data-k="상동">상동</text>
+<text class="r" x="-399.5" y="68.8" text-anchor="start" data-k="망원">망원</text>
+<text class="r" x="-1026.5" y="895.8" text-anchor="start" data-k="캠퍼스타운">캠퍼스타운</text>
+<text class="r" x="-394.0" y="713.2" text-anchor="end" data-k="대야미">대야미</text>
+<text class="r" x="-1202.5" y="204.5" text-anchor="start" data-k="서부여성회관">서부여성회관</text>
+<text class="i" x="550.0" y="295.5" text-anchor="middle" data-k="석촌">석촌</text>
+<text class="r" x="524.4" y="-492.5" text-anchor="middle" data-k="별내별가람">별내별가람</text>
+<text class="r" x="-594.0" y="-107.5" text-anchor="middle" data-k="공항시장">공항시장</text>
+<text class="r" x="-1158.5" y="572.6" text-anchor="start" data-k="도원">도원</text>
+<text class="r" x="-927.5" y="685.8" text-anchor="start" data-k="인천대공원">인천대공원</text>
+<text class="i" x="-902.0" y="990.9" text-anchor="middle" data-k="오이도">오이도</text>
+<text class="r" x="627.0" y="-206.5" text-anchor="middle" data-k="양원">양원</text>
+<text class="r" x="423.6" y="115.6" text-anchor="end" data-k="자양">자양</text>
+<text class="r" x="-790.2" y="156.0" text-anchor="start" data-k="신중동">신중동</text>
+<text class="r" x="-972.4" y="310.5" text-anchor="middle" data-k="부개">부개</text>
+<text class="i" x="-858.0" y="990.9" text-anchor="middle" data-k="정왕">정왕</text>
+<text class="r" x="139.5" y="140.8" text-anchor="start" data-k="압구정">압구정</text>
+<text class="i" x="521.4" y="565.4" text-anchor="end" data-k="성남">성남</text>
+<text class="r" x="876.2" y="-47.6" text-anchor="start" data-k="운길산">운길산</text>
+<text class="r" x="291.5" y="310.5" text-anchor="middle" data-k="언주">언주</text>
+<text class="r" x="-352.5" y="827.5" text-anchor="middle" data-k="사리">사리</text>
+<text class="r" x="546.5" y="-159.7" text-anchor="start" data-k="면목">면목</text>
+<text class="r" x="1041.5" y="-624.6" text-anchor="start" data-k="강촌">강촌</text>
+<text class="r" x="999.4" y="60.6" text-anchor="end" data-k="하남풍산">하남풍산</text>
+<text class="r" x="226.0" y="-85.5" text-anchor="middle" data-k="상왕십리">상왕십리</text>
+<text class="r" x="957.2" y="-363.0" text-anchor="end" data-k="마석">마석</text>
 </g></svg>

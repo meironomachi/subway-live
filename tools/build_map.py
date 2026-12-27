@@ -111,12 +111,9 @@ for i in ordr:
     v+=[p for _,p in it[k:]]; d,vv=path(v,4 if P[i][0]==1 else 13); paths.append(f'<path d="{d}" stroke="{P[i][1]}" stroke-width="{P[i][2]:g}" data-l="{P[i][0]}"/>'); segs+=zip(vv,vv[1:])
 # --- 역 이름 자리: 선·역·다른 이름과 덜 겹치는 곳 ---
 random.seed(3); names=list(pos)
-OP={n:next((s['op'] for s in SIGNS.get(n.split('|')[0],[]) if s['l'] in [LINES[k][0] for k in LS[n]]),'etc') for n in names}
-for n in names:
-    if OP[n]=='etc' and 21 in LS[n]: OP[n]='sm'
 fs=lambda n:12.5 if len(LS[n])>1 else 10.5
 def cand(n):
-    x,y=pos[n]; f=fs(n); w=len(n.split('|')[0])*f*.93; r=R[n]+3.5; k=r*.72
+    x,y=pos[n]; f=fs(n); w=len(n.split('|')[0])*f*.88; r=R[n]+3.5; k=r*.72
     for c,(tx,ty,an) in enumerate([(x+r,y+f*.36,'start'),(x-r,y+f*.36,'end'),(x,y-r-1,'middle'),(x,y+r+f*.8,'middle'),(x+k,y-k,'start'),(x-k,y-k,'end'),(x+k,y+k+f*.7,'start'),(x-k,y+k+f*.7,'end'),(x,y-r-f*1.15,'middle'),(x,y+r+f*1.95,'middle')]):
         x0=tx-(w if an=='end' else w/2 if an=='middle' else 0); yield (x0,ty-f*.82,x0+w,ty+f*.16),(tx,ty,an),c
 def segbox(a,b,q,m):
@@ -160,7 +157,7 @@ for n in sorted(names,key=lambda n:list(R).index(n)):
     o.append('<circle'+(' class="x"' if len(l)>1 else f' stroke="{LINES[l[0]][1]}"')+f' cx="{x:.1f}" cy="{y:.1f}" r="{R[n]:g}" {t} data-l="{" ".join(map(str,l))}"/>')
 o.append('</g><g class="lbl">')
 for n in names:
-    x,y,a=C[n][ch[n]][1]; o.append(f'<text class="{"i" if len(LS[n])>1 else "r"} {OP[n]}" x="{x:.1f}" y="{y:.1f}" text-anchor="{a}" data-k="{n}">{n.split("|")[0]}</text>')
+    x,y,a=C[n][ch[n]][1]; o.append(f'<text class="{"i" if len(LS[n])>1 else "r"}" x="{x:.1f}" y="{y:.1f}" text-anchor="{a}" data-k="{n}">{n.split("|")[0]}</text>')
 o.append('</g></svg>'); open(f'{OUT}/map.svg','w').write('\n'.join(o))
 def op(n,k):
     o=next((s['op'] for s in SIGNS.get(n.split('|')[0],[]) if s['l']==LINES[k][0]),'etc')
