@@ -2,7 +2,7 @@
 
 일기 앱과 분리된 독립 사이트입니다. 노선도에서 역을 누르면 `대화행 3분 50초 3전역` 형식으로 도착 정보를 보여 줍니다.
 
-## 배포 (Cloudflare Workers, `*.workers.dev`)
+## 배포 (Cloudflare Workers, https://seoul.metro-live.workers.dev)
 
 1. 서울 열린데이터광장에서 **실시간 지하철 인증키**를 발급받습니다(일반 인증키와 다릅니다).
 2. 이 폴더에서 실행합니다.
