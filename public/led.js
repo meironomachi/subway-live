@@ -1,18 +1,19 @@
 // 코레일 승강장 전광판. 글자마다 16x16 점을 찍어 그린다
 import { nextTrains } from './tt.js';
-export const W = 224, H = 54; // 가로 14자, 세로 3줄(줄마다 18점)
+export const W = 208, H = 54; // 가로 13자, 세로 3줄(줄마다 18점)
 const O = '#ff9c2e', G = '#23e25b', R = '#ff2f3f', width = s => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2000 ? 16 : 8), 0);
 const cell = (s, x, w, c, spread = 0) => ({ s, x, w, c, spread });
-const ahead = n => n === null || n === undefined ? '운행' : n === 0 ? '도착' : n === 1 ? '전역' : n === 2 ? '전전역' : `${n}전역`; // 몇 역 앞인지
+const ahead = n => ['당역', '전역', '전전역'][n] ?? `${n}전역`; // 몇 역 앞인지
 // 실물에는 '당역 진입'이 없다. 역에 들어오는 중이면 아직 '전역 출발'이고, 서면 '당역 도착'이다
 const real = t => t.stops === 0 && t.state === '진입' ? { ...t, stops: 1, at: '전역', state: '전역 출발' } : t;
-// 열차 하나 -> 행선지, 지금 있는 역, 상태
+// 열차 하나 -> 몇 역 앞인지(초록), 그 역에서의 상태(빨강). 실물 '9전역 도착'처럼 멀리 있는 열차는 마지막으로 알려진 역에 도착한 것으로 적는다
 export function status(t) {
-  t = real(t);
-  if (t.plan) return [new Date(t.eta + 9 * 3600e3).toISOString().slice(11, 16), t.stops ? ahead(t.stops) : ''];
-  if (t.stops === 0) return ['당역', t.state || '도착'];
-  return [!t.at ? '' : t.at === '서울' ? '서울역' : t.at, t.stops === 1 && /^전역 /.test(t.state) ? t.state.slice(3) : ahead(t.stops)];
+  t = real(t); const act = t.state.replace(/^전역 /, '').replace('진입', '접근') || '도착';
+  if (t.plan) return [new Date(t.eta + 9 * 3600e3).toISOString().slice(11, 16), '예정'];
+  return t.stops === null || t.stops === undefined ? ['', '운행'] : [ahead(t.stops), t.stops <= 1 ? act : '도착'];
 }
+// 판 위의 방면 이름
+export const toward = list => [...new Set(list.map(t => t.next ?? (t.way ?? '').replace(/방면$/, '')).filter(Boolean))].join('·');
 // 전광판 한 장(같은 방향 열차 셋까지)의 글자 배치. 열차가 바로 앞 역까지 오면 안내 글과 번갈아 보인다
 export function sheet(list, now, notice = Math.floor(now / 4e3) % 2 === 1) {
   list = list.map(real);
@@ -20,11 +21,11 @@ export function sheet(list, now, notice = Math.floor(now / 4e3) % 2 === 1) {
   if (notice && word) {
     const kind = t.kind || '행', at = t.stops ? '전역' : '당역', line = (y, parts) => { let x = Math.max(0, Math.floor((W - parts.reduce((a, [s]) => a + width(s), 0)) / 2)); return { y, cells: parts.map(([s, c]) => { const r = cell(s, x, width(s), c); x += r.w; return r; }) }; };
     return [line(0, [['이번열차 : ', G], [t.dest + ' ', O], [kind, t.kind ? R : O]]), line(18, [[t.dest + ' ', O], [kind + ' ', t.kind ? R : O], ['열차가', R]]),
-      line(36, word === '출발' ? [[at + '을 ', R], ['출발하였습니다', G]] : word === '진입' ? [[at + '에 ', R], ['진입하고있습니다', G]] : [[at + '에 ', R], ['도착하였습니다', G]])];
+      line(36, word === '출발' ? [[at + '을 ', R], ['출발하였습니다', G]] : word === '진입' ? [[at + '에 ', R], ['접근하고있습니다', G]] : [[at + '에 ', R], ['도착하였습니다', G]])];
   }
   return list.slice(0, 3).map((t, i) => {
     const [place, state] = status(t), k = t.kind || '행', kw = width(k);
-    return { y: i * 18, cells: [cell(t.dest, 0, 88 - kw, O, 48), cell(k, 96 - kw, kw, t.kind ? R : O), cell(place, 104, 64, G, /^[당전]역$/.test(place) ? 0 : 48), cell(state, 176, 48, R)] };
+    return { y: i * 18, cells: [cell(t.dest, 0, 88 - kw, O, 48), cell(k, 96 - kw, kw, t.kind ? R : O), cell(place, Math.max(100, 164 - width(place)), Math.min(64, width(place)), G), cell(state, 176, 32, R)] };
   });
 }
 // 켜진 점의 자리. 칸보다 긴 글은 왼쪽으로 흐른다
