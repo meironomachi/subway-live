@@ -6,6 +6,7 @@ import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
 import { nextTrains, directionOf, loopName, estimate, dayType, midnight, clock } from './public/tt.js';
 import { board, boards } from './public/board.js';
 import { sheet } from './public/led.js';
+import { road, spot, wide, pair } from './public/lcd.js';
 import { distance, dots9, stops3 } from './public/led9.js';
 import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
@@ -187,4 +188,15 @@ test('9호선 전광판: 세 역, 급행이 일반을 추월하면 그림이 겹
   const icon = l => [...dots9(f, big, tt, 1, '고속터미널', l, now)].filter(([k]) => +k.split(',')[1] >= 92), a = t('', 0, { stops: 0, state: '도착' }), b = t('급행', 0, { stops: 0, state: '도착' });
   assert.ok(new Set(icon([a]).map(x => x[1])).size === 1); assert.ok(icon([a, b]).some(x => x[1] === '#ff3040') && icon([a, b]).length <= icon([a]).length); // 겹치면 급행이 위
   for (const n of tt.n) for (const ch of n) assert.ok(big.L[ch], ch);
+});
+test('서울교통공사 화면: 앞의 세 역, 순환선과 응암, 열차 자리', () => {
+  const now = at('2026-12-28T12:00'), r = (l, s, d, t, n) => road(TT.get(l), l, s, d, t, n);
+  const jg = ['0', '1'].map(d => r(0, '종각', d, null)).find(x => x.next === '시청'); assert.deepEqual(jg.path, ['종각', '종로3가', '종로5가', '동대문']);
+  assert.deepEqual(r(1, '건대입구', '1', null).path.length, 4); for (const d of ['0', '1']) for (const s of ['성수', '건대입구', '뚝섬']) assert.ok(r(1, s, d, null).path.every(Boolean), s + d);
+  assert.equal(boards(TT.get(1), 1, '건대입구', [{ line: 1, dir: '내선', dest: '성수', way: '구의방면', kind: '', state: '', msg: '', at: '뚝섬', stops: 2, eta: now + 170e3 }], now).find(x => !x[0].plan).length, 1); // 같은 열차가 두 번 나오지 않는다
+  assert.equal(spot(jg.path, { at: '종로3가', stops: 1, state: '전역 출발' }), .7); assert.equal(spot(jg.path, { at: '회기', stops: 9, state: '' }), null);
+  for (const [k, v] of Object.entries(DATA.stations)) for (const [l, op] of v) if (l < 8 && op === 'sm') {
+    const tt = TT.get(l), b = boards(tt, l, k, [], now, now, true); for (const s of b) s.dir = s[0].dir; assert.ok(b.length, k);
+    const html = l < 4 ? b.map(s => wide(tt, l, k, s, now, '#000', {})).join('') : pair(tt, l, k, b, now, '#000'); assert.ok(!/undefined|NaN|null/.test(html), k);
+  }
 });

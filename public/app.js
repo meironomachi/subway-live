@@ -1,7 +1,8 @@
 import { NOAPI, when, where, rows, length } from './format.js';
-import { timetable, clock, bound, LOOP, directionOf } from './tt.js';
+import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
 import { board, boards } from './board.js';
 import { paint, say } from './led.js';
+import { wide, pair } from './lcd.js';
 import { paint9, say9, stops3 } from './led9.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
@@ -58,7 +59,7 @@ function shownTrains(l, now) {
 }
 // 코레일 역과 9호선에서 고를 수 있는 전광판 보기
 let led = localStorage.getItem('led') === '1', font = null, sheets = [], ledTimer = 0, shownHead = '', shownMain = '';
-const getFont = () => { if (font === null) { font = 0; Promise.all(['led.json', 'led9.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
+const getFont = () => { if (font === null) { font = 0; Promise.all(['led.json', 'led9.json', 'en.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
 function light() { clearTimeout(ledTimer); let runs = false; for (const [i, cv] of [...document.querySelectorAll('canvas.led')].entries()) if (sheets[i]) { const s = sheets[i], n = Date.now() + skew; if (s.w === undefined) runs = paint(cv, font[0], s, n) || runs; else paint9(cv, font[0], font[1], TT.get(8), s.w, cur, s, n); } if (runs && !document.hidden) ledTimer = setTimeout(light, 70); }
 $('rows').onclick = e => { if (!e.target.closest('.ledb')) return; led = !led; try { localStorage.setItem('led', led ? '1' : '0'); } catch {} render(); };
 function render() {
@@ -69,10 +70,11 @@ function render() {
   ls.forEach(a => need(a[0])); // 노선을 바꿀 때 기다리지 않게 미리 받는다
   const g = shownTrains(l, now), plan = g.length && g.every(t => t.plan);
   const wait = live && !trains && !note || l !== 16 && TT.get(l) === null && !g.length;
-  const has = op === 'kr' || l === 8, lit = led && has && g.length && TT.get(l) && !DEMO && getFont();
-  sheets = lit ? boards(TT.get(l), l, cur, trains ?? [], now, asked + skew, l === 8) : [];
+  const metro = op === 'sm' && l < 8, has = op === 'kr' || l === 8 || metro, lit = led && has && g.length && TT.get(l) && !DEMO && getFont();
+  sheets = lit ? boards(TT.get(l), l, cur, trains ?? [], now, asked + skew, l === 8 || metro) : [];
   if (l === 8) for (const s of sheets) s.w = s[0].plan ? s[0].dir : directionOf(TT.get(8), 8, cur, s[0]) ?? '1';
-  const body = lit && !sheets.length ? '<p>지금 다가오는 열차가 없습니다. 전광판을 끄면 다음 열차 시각을 볼 수 있습니다.</p>' : lit && l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(TT.get(8), s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : lit ? sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('') : g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
+  if (metro) for (const s of sheets) { s.dir = s[0].plan ? s[0].dir : directionOf(TT.get(l), l, cur, s[0]) ?? ''; s.down = s.some(t => t.dir === '하행') || s[0].plan && !sheets.some(x => x.some(t => t.dir === '하행')) && s === sheets.at(-1); if (l === 1) s.forEach((t, i) => { if (t.dest === '성수') s[i] = { ...t, dest: loopName(TT.get(1), cur, t, now) }; }); }
+  const body = lit && metro && sheets.length ? l < 4 ? sheets.map(s => wide(TT.get(l), l, cur, s, now, DATA.lines[l][1], font[2])).join('') : pair(TT.get(l), l, cur, sheets, now, DATA.lines[l][1]) : lit && !sheets.length ? '<p>지금 다가오는 열차가 없습니다. 전광판을 끄면 다음 열차 시각을 볼 수 있습니다.</p>' : lit && l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(TT.get(8), s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : lit ? sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('') : g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
   // 제목 줄은 바뀔 때만 다시 그린다. 매초 다시 그리면 누르는 사이에 단추가 사라진다
   const head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span>${has ? '<button class="ledb">전광판</button>' : ''}</h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;

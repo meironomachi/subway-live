@@ -1,0 +1,49 @@
+// 서울교통공사 승강장 화면. 1~4호선은 방향마다 한 장, 5~8호선은 두 방향을 한 장에 담는다
+import { LOOP, bound } from './tt.js';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), name = k => k.split('|')[0];
+// 이 역으로 오는 길. path[0]이 이 역, path[1]이 바로 앞 역. next는 다음 역
+export function road(tt, line, station, dir, t, far = 3) {
+  const me = tt.n.indexOf(station), at = tt.n.indexOf(t?.at), dest = tt.n.indexOf(t?.dest); let best = null;
+  for (const p of tt.t) {
+    if (p.k === '급행') continue;
+    const ring = line === 1 && p.s.length > 9 && p.s[0] === p.s.at(-1), s = ring ? p.s.slice(0, -1) : p.s, n = s.length;
+    s.forEach((x, i) => {
+      if (x !== me || !ring && i === n - 1) return;
+      const next = tt.n[s[(i + 1) % n]]; if ((line === 5 && station === LOOP[5] ? next : String(p.w)) !== dir) return;
+      const path = Array.from({ length: far + 1 }, (_, d) => ring ? tt.n[s[(i - d + n) % n]] : i - d < 0 ? '' : tt.n[s[i - d]]);
+      const score = (at >= 0 && path.includes(t.at) ? 1e4 : 0) + (dest >= 0 && s.indexOf(dest, i + 1) > 0 ? 1e3 : 0) + (ring ? 500 : 0) + path.filter(Boolean).length * 10 + p.wk.length / 100;
+      if (!best || score > best.score) best = { score, path, next };
+    });
+  }
+  return best ?? { path: [station, ...Array(far).fill('')], next: '' };
+}
+const mins = (t, now) => Math.max(1, Math.round((t.eta - now) / 60e3));
+const wait = (t, now) => t.eta === null ? `${t.stops}역 전` : mins(t, now) < 60 ? `${mins(t, now)}분 후` : `${Math.floor(mins(t, now) / 60)}시간 ${mins(t, now) % 60}분 후`;
+// 길 위의 자리(역 수). 막 떠난 열차는 조금 앞으로 옮긴다. 길 밖이면 null
+export function spot(path, t) {
+  if (t.plan && !t.stops) return null;
+  const d = t.stops === 0 ? 0 : path.indexOf(t.at); return d < 0 ? null : d > 0 && /출발$/.test(t.state) ? d - .3 : d;
+}
+const tag = (t, d) => `<b>${esc(bound(t.dest))}</b><i>${esc(t.no || (t.kind || '일반'))}</i>`;
+// 1~4호선. EN은 역 이름 -> 로마자
+export function wide(tt, line, station, list, now, color, EN) {
+  const [a, b] = list, { path, next } = road(tt, line, station, list.dir, a), kind = t => line === 0 || line === 3 ? `<em${t.kind ? ' class="x"' : ''}>${esc(t.kind || '일반')}</em>` : '', to = t => `<b>${esc(bound(t.dest))}</b>`;
+  const first = a.stops === 0 && !a.plan && !a.parked ? [' 열차가', a.state === '진입' ? '들어오고 있습니다.' : '도착하였습니다.'] : a.stops === 1 && a.state === '전역 출발' ? [' 열차가', '전역을 출발 하였습니다.'] : ['', `${wait(a, now)} 도착 예정`];
+  const x = d => 91 - d * 27.3, run = list.map(t => ({ t, d: spot(path, t) })).filter(r => r.d !== null).reverse();
+  return `<div class="lcd w" style="--l:${color}"><div class="hd"><span>서울교통공사<small>Seoul Metro</small></span><strong>${esc(name(station))}<small>${esc(EN[name(station)] ?? '')}</small></strong><span>${next ? `${esc(name(next))}역 방면<small>to ${esc(EN[name(next)] ?? '')}</small>` : ''}</span></div>
+<p class="a">${kind(a)}${to(a)}${first[0]}<br>${first[1]}</p><p class="b">${b ? `${kind(b)}${to(b)} ${wait(b, now)} 도착 예정` : ''}</p>
+<div class="rail">${path.map((n, d) => n ? `<span class="${d ? '' : 'me'}" style="left:${x(d)}%">${esc(name(n))}</span>` : '').join('')}${[2.5, 1.5, .5].map(d => `<u style="left:${x(d)}%">»»</u>`).join('')}${run.map(r => `<div class="car" style="left:${x(r.d)}%">${tag(r.t)}</div>`).join('')}</div></div>`;
+}
+// 5~8호선. 왼쪽 칸은 왼쪽에서 오는 열차, 오른쪽 칸은 오른쪽에서 오는 열차
+export function pair(tt, line, station, lists, now, color) {
+  const down = lists.find(l => l.down) ?? null, up = lists.find(l => l !== down) ?? null, R = l => l ? road(tt, line, station, l.dir, l[0], 1) : null, rd = R(down), ru = R(up);
+  const k = new Date(now + 9 * 3600e3), date = `${k.getUTCMonth() + 1}.${k.getUTCDate()}.(${'일월화수목금토'[k.getUTCDay()]})`;
+  const half = l => {
+    if (!l) return '<div class="h"></div>'; const t = l[0], here = t.stops === 0 && !t.plan && !t.parked, place = here ? station : t.at;
+    const state = here ? (t.state === '진입' ? '진입' : '도착') : t.plan && !t.stops ? '' : /(출발|진입)$/.test(t.state) ? t.state.replace(/^전역 /, '') : '도착', m = t.eta === null ? null : mins(t, now);
+    return `<div class="h"><h3>${esc(t.dest.replace(/^(.)(.)$/, '$1 $2'))}<small>${/순환$/.test(t.dest) ? '' : '행'}</small></h3><p class="p${here ? ' here' : ''}">${place && state ? `<b>${esc(name(place))}</b> <i>${state}</i>` : ''}</p>${here || m === null ? '' : `<p class="m"><b>${m}</b><span>분후<br>도착예정</span></p>`}</div>`;
+  };
+  const cars = [[down, rd, -1], [up, ru, 1]].flatMap(([l, r, side]) => l ? l.map(t => [t, spot(r.path, t)]).filter(a => a[1] !== null && a[1] <= 1).slice(0, 1).map(([t, d]) => `<div class="car" style="left:${50 + side * (12 + 27 * d)}%">${tag(t)}</div>`) : []).join('');
+  const left = rd?.path[1] || ru?.next || '', right = ru?.path[1] || rd?.next || '';
+  return `<div class="lcd p2" style="--l:${color}">${half(down)}<div class="mid"><span>서울교통공사<small>Seoul Metro</small></span><time>${k.toISOString().slice(11, 16)}<small>${date}</small></time></div>${half(up)}<div class="rail"><span style="left:3%">${esc(name(left))}</span><span class="r" style="right:3%">${esc(name(right))}</span><strong>${esc(name(station))}</strong>${cars}</div></div>`;
+}

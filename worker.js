@@ -40,7 +40,7 @@ export function toTrain(r, now) {
     at: plain(r.arvlMsg3 || msg.match(/\((.+)\)$/)?.[1]), // 지금 열차가 있는 역
     // 받은 뒤 흐른 시간을 빼지 않고 도착 예정 시각으로 넘긴다. 초를 주지 않는 노선은 null
     eta: sec > 0 && at !== null ? at + sec * 1000 : null,
-    stops, state, msg, kind, last: r.lstcarAt === '1',
+    stops, state, msg, kind, last: r.lstcarAt === '1', no: String(r.btrainNo ?? ''),
   };
 }
 
