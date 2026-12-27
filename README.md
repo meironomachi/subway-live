@@ -40,4 +40,4 @@
 
 ## 전광판 보기
 모양과 문구는 승강장 사진과, 현지 사진을 보고 만든 [전광판 시뮬레이터](https://r113.sakura.ne.jp/p/hasshahyo/korea-korail-metropolitan/index.html)에 적힌 실물 문구를 참고했다(코드는 가져오지 않음).
-코레일이 운영하는 역에서는 도착 정보를 승강장 전광판 모양으로 볼 수 있다(`public/led.js`). 점 글꼴 `public/led.json`은 Neo둥근모(OFL 1.1, npm `@kfonts/neodgm`)를 `tools/build_led.py`로 찍은 것이다.
+코레일이 운영하는 역에서는 도착 정보를 승강장 전광판 모양으로 볼 수 있다(`public/led.js`). 점 글꼴 `public/led.json`은 Neo둥근모(OFL 1.1, npm `@kfonts/neodgm`)를 `tools/build_led.py`로 찍은 것이다. 9호선은 대합실 전광판 모양이고(`public/led9.js`), 큰 글자 `public/led9.json`은 Pretendard를 `tools/build_led9.py`로 찍은 것이다.

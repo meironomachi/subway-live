@@ -56,15 +56,15 @@ export function dots(font, rows, now) {
 }
 export const say = list => list.map(t => `${t.dest}${tail(t) === '행' ? '행' : ' ' + tail(t)} ${status(t).join(' ').replace('전 역', '전역')}`).join(', ');
 const M = 5; // 테두리 여백(점)
-export function paint(cv, font, list, now) {
+export function plot(cv, W, H, out) {
   const k = cv.clientWidth * Math.min(devicePixelRatio || 1, 3) / (W + 2 * M), cw = Math.round((W + 2 * M) * k), ch = Math.round((H + 2 * M) * k), g = cv.getContext('2d');
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   g.fillStyle = '#0b0c0d'; g.fillRect(0, 0, cw, ch);
-  const { out, runs } = dots(font, sheet(list, now), now), r = k * .46, fill = (c, ps) => { g.fillStyle = c; g.beginPath(); for (const [x, y] of ps) { const X = (x + M + .5) * k, Y = (y + M + .5) * k; g.moveTo(X + r, Y); g.arc(X, Y, r, 0, 7); } g.fill(); };
+  const r = k * .46, fill = (c, ps) => { g.fillStyle = c; g.beginPath(); for (const [x, y] of ps) { const X = (x + M + .5) * k, Y = (y + M + .5) * k; g.moveTo(X + r, Y); g.arc(X, Y, r, 0, 7); } g.fill(); };
   if (k >= 3) { const off = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) off.push([x, y]); fill('#17191b', off); } // 꺼진 점
   for (const [c, ps] of out) fill(c, ps);
-  return runs;
 }
+export function paint(cv, font, list, now) { const { out, runs } = dots(font, sheet(list, now), now); plot(cv, W, H, out); return runs; }
 // 시각표만 있는 때에는 그 뒤 열차도 채운다
 export function fillPlan(tt, line, station, list, now) {
   while (list.length && list.length < 3 && list.every(t => t.plan)) { const last = list.at(-1), n = nextTrains(tt, line, station, last.eta + 1e3, now).find(p => p.dir === last.dir); if (!n) break; list = [...list, n]; }

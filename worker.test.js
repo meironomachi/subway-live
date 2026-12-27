@@ -6,6 +6,7 @@ import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
 import { nextTrains, directionOf, loopName, estimate, dayType, midnight, clock } from './public/tt.js';
 import { board, boards } from './public/board.js';
 import { sheet } from './public/led.js';
+import { distance, dots9, stops3 } from './public/led9.js';
 import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
 
@@ -176,4 +177,14 @@ test('전광판: 셋까지 가까운 순서, 바로 앞 역이면 안내 글, �
   for (const k of Object.keys(DATA.stations)) for (const ch of k) assert.ok(font[ch], ch);
   const p = b.find(x => x[0].plan); assert.ok(p.length >= 2);
   const far = p.map(x => x.stops ?? 99); assert.deepEqual(far, [...far].sort((x, y) => x - y)); assert.ok(far[2] > far[0]);
+});
+test('9호선 전광판: 세 역, 급행이 일반을 추월하면 그림이 겹쳤다가 앞선다', () => {
+  const now = at('2026-12-28T12:00'), tt = TT.get(8), f = JSON.parse(fs.readFileSync(new URL('public/led.json', import.meta.url))), big = JSON.parse(fs.readFileSync(new URL('public/led9.json', import.meta.url)));
+  assert.deepEqual(stops3(tt, 1, '고속터미널'), ['구반포', '신반포', '고속터미널']); assert.deepEqual(stops3(tt, 1, '개화'), ['', '', '개화']);
+  const t = (kind, s, x = {}) => ({ line: 8, dir: '상행', dest: '중앙보훈병원', way: '', kind, state: '', msg: '', stops: 2, eta: now + s * 1e3, ...x }), d = (kind, s) => distance(tt, 1, '고속터미널', t(kind, s), now);
+  assert.equal(d('', 0), 0); assert.ok(d('', 60) < d('', 120)); assert.ok(d('급행', 100) > d('', 100)); // 같은 시간이 남았으면 급행이 더 멀리 있다
+  assert.equal(distance(tt, 1, '고속터미널', t('', 500, { at: '신반포' }), now), 1); assert.equal(distance(tt, 1, '고속터미널', t('', 90, { stops: 0, state: '도착' }), now), 0);
+  const icon = l => [...dots9(f, big, tt, 1, '고속터미널', l, now)].filter(([k]) => +k.split(',')[1] >= 92), a = t('', 0, { stops: 0, state: '도착' }), b = t('급행', 0, { stops: 0, state: '도착' });
+  assert.ok(new Set(icon([a]).map(x => x[1])).size === 1); assert.ok(icon([a, b]).some(x => x[1] === '#ff3040') && icon([a, b]).length <= icon([a]).length); // 겹치면 급행이 위
+  for (const n of tt.n) for (const ch of n) assert.ok(big.L[ch], ch);
 });

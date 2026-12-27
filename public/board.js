@@ -28,12 +28,12 @@ function pick(tt, line, station, pool, now) {
 }
 export const board = (tt, line, station, trains, now, asked = now) => pick(tt, line, station, usable(tt, line, station, trains, asked), now);
 // 방향마다 가장 먼저 오는 열차부터 셋까지(전광판)
-export function boards(tt, line, station, trains, now, asked = now) {
+export function boards(tt, line, station, trains, now, asked = now, waiting = false) { // waiting: 아직 떠나지 않은 열차도 넣는다
   const pool = usable(tt, line, station, trains, asked), dir = t => directionOf(tt, line, station, t), rank = t => t.eta ?? now + (t.stops ?? 99) * 2 * MIN;
   // 전광판에는 시각을 적지 않으므로, 시각표로 채운 열차는 이미 떠나 어느 역에 있는지 셀 수 있는 것만 띄운다
   return pick(tt, line, station, pool, now).map(a => {
     const d = a.plan ? a.dir : dir(a), next = d === null ? [] : pool.filter(t => t !== a && t.state !== '출발' && rank(t) >= rank(a) && dir(t) === d).sort((x, y) => rank(x) - rank(y));
     const first = a.kind ? { ...a, halt: a.next ?? nextHalt(tt, station, a, now) } : a;
-    return fillPlan(tt, line, station, [first, ...next].slice(0, 3), now).filter(t => !t.plan || t.stops);
+    return fillPlan(tt, line, station, [first, ...next].slice(0, 3), now).filter(t => waiting || !t.plan || t.stops);
   }).filter(s => s.length);
 }
