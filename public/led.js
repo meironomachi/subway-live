@@ -1,21 +1,19 @@
 // 코레일 승강장 전광판. 글자마다 16x16 점을 찍어 그린다
 import { nextTrains } from './tt.js';
-export const W = 232, H = 54; // 가로 14자 반, 세로 3줄(줄마다 18점)
+export const W = 240, H = 54; // 가로 15자, 세로 3줄(줄마다 18점)
 const O = '#ff9c2e', G = '#23e25b', R = '#ff2f3f', width = s => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2000 ? 16 : 8), 0);
 const cell = (s, x, w, c, spread = 0) => ({ s, x, w, c, spread });
-const ahead = n => n === 1 ? '전역' : n === 2 ? '전전역' : `${n}전역`; // 몇 역 앞인지
+const ahead = n => n === 1 ? '전 역' : n === 2 ? '전전 역' : `${n}전 역`; // 몇 역 앞인지. 오른쪽에 맞추면 '전'과 '역'이 줄마다 위아래로 맞는다
 const NAME = { 서울: '서울역', 가산디지털단지: '가산Digi' }; // 전광판에서 쓰는 역 이름
 // 상태는 실물처럼 '당역 도착'과 '전역 출발' 둘만 쓴다. 역에 들어오는 중이면 아직 '전역 출발'이다
 const act = t => t.plan || t.parked && t.stops !== 0 ? '' : t.stops === 0 ? (t.state === '진입' ? '출발' : '도착') : t.stops === 1 && t.state === '전역 출발' ? '출발' : '';
 // 열차 하나 -> 지금 있는 역(초록), 상태나 몇 역 앞인지(빨강)
 export function status(t) {
-  if (t.plan) return [new Date(t.eta + 9 * 3600e3).toISOString().slice(11, 16), t.stops ? ahead(t.stops) : '예정'];
   if (act(t)) return act(t) === '도착' ? ['당역', '도착'] : ['전역', '출발'];
   return [NAME[t.at] ?? (t.at ?? '').slice(0, 5), // 긴 이름은 다섯 글자에서 자른다
     t.stops === null || t.stops === undefined ? '운행' : ahead(t.stops)];
 }
-// 오른쪽 칸은 '전   역'과 '4전역'의 '역'이 한 줄로 서게 오른쪽에 맞춘다
-const right = s => { const w = s === '전역' ? 48 : width(s); return cell(s, W - w, w, R, w); };
+const right = s => cell(s, W - width(s), width(s), R);
 // 행선지 뒤에 붙는 말. 1호선에서 영등포가 종점인 것은 광명에서 오는 네 칸짜리 셔틀뿐이고, 실물도 '영등포 4량'으로 적는다
 const tail = t => t.kind || (t.line === 0 && t.dest === '영등포' ? '4량' : '행');
 // 전광판 한 장(같은 방향 열차 셋까지)의 글자 배치. 열차가 바로 앞 역까지 오면 안내 글과 번갈아 보인다
@@ -37,7 +35,7 @@ export function sheet(list, now, page = Math.floor(now / 4e3)) {
   const show = pages[page % pages.length]; if (show) return show;
   return list.slice(0, 3).map((t, i) => {
     const [place, state] = status(t), k = tail(t), kw = width(k);
-    return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind ? R : O), cell(place, 96, 80, G, place.includes(':') ? 0 : 64), right(state)] };
+    return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind ? R : O), cell(place, 96, 80, G, 64), right(state)] };
   });
 }
 // 켜진 점의 자리. 칸보다 긴 글은 왼쪽으로 흐른다
@@ -56,7 +54,7 @@ export function dots(font, rows, now) {
   }
   return { out, runs };
 }
-export const say = list => list.map(t => `${t.dest}${tail(t) === '행' ? '행' : ' ' + tail(t)} ${status(t).join(' ')}`).join(', ');
+export const say = list => list.map(t => `${t.dest}${tail(t) === '행' ? '행' : ' ' + tail(t)} ${status(t).join(' ').replace('전 역', '전역')}`).join(', ');
 const M = 5; // 테두리 여백(점)
 export function paint(cv, font, list, now) {
   const k = cv.clientWidth * Math.min(devicePixelRatio || 1, 3) / (W + 2 * M), cw = Math.round((W + 2 * M) * k), ch = Math.round((H + 2 * M) * k), g = cv.getContext('2d');

@@ -25,7 +25,7 @@ export function nextTrains(tt, line, station, now, at0 = now) { // at0: 열차 �
           const prof = p.p[f], eta = mid + (t0 + prof[i]) * 1e3;
           if (eta < now || eta >= (best.get(dir)?.eta ?? Infinity)) continue;
           const gone = prof.findLastIndex(x => mid + (t0 + x) * 1e3 <= at0);
-          best.set(dir, { line, dir, dest: p.d ?? tt.n[p.s.at(-1)], next, kind: p.k, eta, stops: gone < 0 ? null : i - gone, state: '', msg: '', last: false, plan: true });
+          best.set(dir, { line, dir, dest: p.d ?? tt.n[p.s.at(-1)], next, kind: p.k, eta, stops: gone < 0 ? null : i - gone, at: gone < 0 ? '' : tt.n[p.s[gone]], state: '', msg: '', last: false, plan: true });
         }
       }
     });
