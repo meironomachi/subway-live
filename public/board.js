@@ -1,7 +1,7 @@
 // 역 하나, 노선 하나에 보여 줄 열차를 고른다. 실시간 열차를 먼저 쓰고, 실시간 열차가 없는 방향은 시각표로 채운다
 import { fillPlan } from './led.js';
 import { rows } from './format.js';
-import { LOOP, nextTrains, directionOf, estimate, loopName, loopStops } from './tt.js';
+import { LOOP, nextTrains, directionOf, estimate, loopName, loopStops, nextHalt } from './tt.js';
 const MIN = 60e3;
 function usable(tt, line, station, trains, asked) {
   // 응암은 한 바퀴 도는 시작이자 끝이라 방향이 실시간 자료와 다르다. 상행은 역촌으로 돌고, 하행은 돌고 나와 새절로 간다
@@ -32,6 +32,7 @@ export function boards(tt, line, station, trains, now, asked = now) {
   const pool = usable(tt, line, station, trains, asked), dir = t => directionOf(tt, line, station, t), rank = t => t.eta ?? now + (t.stops ?? 99) * 2 * MIN;
   return pick(tt, line, station, pool, now).map(a => {
     const d = a.plan ? a.dir : dir(a), next = d === null ? [] : pool.filter(t => t !== a && t.state !== '출발' && rank(t) >= rank(a) && dir(t) === d).sort((x, y) => rank(x) - rank(y));
-    return fillPlan(tt, line, station, [a, ...next].slice(0, 3), now);
+    const first = a.kind ? { ...a, halt: a.next ?? nextHalt(tt, station, a, now) } : a;
+    return fillPlan(tt, line, station, [first, ...next].slice(0, 3), now);
   });
 }

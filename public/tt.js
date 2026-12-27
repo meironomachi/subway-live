@@ -77,6 +77,15 @@ export function loopName(tt, station, t, now) {
   return best.end && best.d < 180e3 ? '성수' : /^[내외]선/.test(t.dir) ? t.dir.slice(0, 2) + '순환' : '순환';
 }
 export const bound = dest => /순환$/.test(dest) ? dest : dest + '행';
+// 급행이 이 역 다음에 서는 역. 행선지가 같은 급행 가운데 지금과 가장 가까운 열차에서 찾는다
+export function nextHalt(tt, station, t, now) {
+  const at = tt.n.indexOf(station); let best = null;
+  for (const p of tt.t) {
+    const i = p.s.indexOf(at); if (p.k !== t.kind || i < 0 || i === p.s.length - 1 || (p.d ?? tt.n[p.s.at(-1)]) !== t.dest) continue;
+    for (const mid of [midnight(now) - DAY, midnight(now)]) for (const [t0, f] of p[dayType(mid)]) { const gap = Math.abs(mid + (t0 + p.p[f][i]) * 1e3 - (t.eta ?? now)); if (!best || gap < best.gap) best = { gap, name: tt.n[p.s[i + 1]] }; }
+  }
+  return best && best.gap < 90 * 60e3 ? best.name : ''; // 같은 시간대에 그런 급행이 없으면 넘겨짚지 않는다
+}
 // 2호선 순환 열차가 몇 역 앞에 있는지. 서울시 자료는 성수를 넘으면 41처럼 거꾸로 센 수가 온다
 export function loopStops(tt, station, t) {
   const ring = tt.t.filter(p => p.w === 0).reduce((a, p) => p.s.length > a.length ? p.s : a, []).slice(0, -1), a = ring.indexOf(tt.n.indexOf(t.at)), b = ring.indexOf(tt.n.indexOf(station));
