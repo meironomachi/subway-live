@@ -23,9 +23,13 @@ export function sheet(list, now, page = Math.floor(now / 4e3)) {
     let x = Math.max(0, Math.floor((W - parts.reduce((a, [s, , w]) => a + (w ?? width(s)), 0)) / 2));
     return { y, cells: parts.map(([s, c, w = width(s)]) => { const r = cell(s, x, w, c, w); x += w; return r; }) };
   };
+  // 안내 문구는 실물을 따른다: 전역 출발 -> 들어오고 있습니다 -> 도착하고 있습니다, 승차 안내, 막차 안내
   if (t && act(t)) {
-    const kind = tail(t), c = t.kind ? R : O, dest = [t.dest + ' ', O];
-    pages.push([line(0, [['이번열차 : ', G], dest, [kind, c]]), line(18, [dest, [kind + ' ', c], ['열차가', R]]), line(36, act(t) === '출발' ? [['전역을 ', R], ['출발하였습니다', G]] : [['당역에 ', R], ['도착하였습니다', G]])]);
+    const k = tail(t), c = t.kind ? R : O, dest = [t.dest + ' ', O], top = line(0, [['이번열차 : ', G], dest, [k, c]]), comes = t.stops === 0;
+    pages.push(comes ? [top, line(27, [['열차가 ', G], [t.state === '진입' ? '들어오고 ' : '도착하고 ', R], ['있습니다', G]])]
+      : [top, line(18, [dest, [k + ' ', c], ['열차가', R]]), line(36, [['전역을 ', R], ['출발하였습니다', G]])]);
+    if (comes) pages.push([top, line(18, [['질서있게 ', O], ['승차하여', R]]), line(36, [['주시기 바랍니다', G]])]);
+    if (t.last) pages.push([top, line(18, [['이번열차는 오늘의', G]]), line(36, [['마지막 ', O], ['열차입니다', R]])]);
   }
   if (t?.kind && t.halt) pages.push([line(0, [['이번열차 : ', G], [t.dest + ' ', O], [t.kind, G]]), line(18, [['다음에 ', O], ['정차하는 ', R], ['역은', G]]), line(36, [[t.halt, O, Math.max(48, width(t.halt))], [' 역입니다', G]])]);
   const show = pages[page % pages.length]; if (show) return show;
