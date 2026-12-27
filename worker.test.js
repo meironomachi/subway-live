@@ -21,16 +21,16 @@ test('초를 주지 않는 노선', () => {
   const u = toTrain({ ...row, barvlDt: '0', arvlMsg2: '[4]번째 전역 (옥수)' }, now);
   assert.deepEqual([when(u, now), where(u, now)], ['운행 중', '4전역']);
 });
-test('1분 30초 안이면 곧 도착', () => {
+test('1분 이하면 곧 도착', () => {
   const t = s => when({ eta: now + s * 1e3, stops: 2, state: '' }, now);
-  assert.deepEqual([t(90), t(91), t(-5)], ['곧 도착', '1분 31초', '곧 도착']);
+  assert.deepEqual([t(60), t(61), t(90), t(-5)], ['곧 도착', '1분 1초', '1분 30초', '곧 도착']);
 });
 test('앞 역에서 첫차 시각을 기다리는 열차는 곧 도착이 아니다', () => {
   const t = (s, stops, state) => { const x = { eta: now + s * 1e3, stops, state }; return [when(x, now), where(x, now)]; };
   assert.deepEqual(t(3461, 1, '전역 도착'), ['08:57', '57분 후']); // 04:35 천왕, 온수에 서 있는 장암행
   assert.deepEqual(t(3270, 0, '도착'), ['08:54', '54분 후']);
   assert.deepEqual(t(750, 1, '전역 도착'), ['12분 30초', '1전역']);
-  assert.deepEqual(t(170, 1, '전역 도착'), ['곧 도착', '1전역']);
+  assert.deepEqual(t(170, 1, '전역 도착'), ['2분 50초', '1전역']);
   assert.deepEqual(t(20, 0, '도착'), ['도착', '이번 역']);
 });
 test('묵은 정보와 모르는 노선은 버린다', () => {
@@ -109,7 +109,7 @@ test('남은 시간이 없는 1호선은 지금 있는 역과 시각표로 셈�
   assert.deepEqual(go('04:48', { at: '구로', dest: '동두천', stops: 8 }, '서울'), ['05:20', '32분 후']);
   assert.deepEqual(go('12:01', { at: '용산', dest: '인천', stops: 4 }, '신도림')[1], '4전역');
   assert.match(go('12:01', { at: '용산', dest: '인천', stops: 4 }, '신도림')[0], /^약 1\d분$/);
-  assert.deepEqual(go('12:01', { at: '영등포', dest: '인천', stops: 1, state: '전역 도착' }, '신도림'), ['곧 도착', '1전역']);
+  assert.deepEqual(go('12:01', { at: '영등포', dest: '인천', stops: 1, state: '전역 도착' }, '신도림'), ['약 3분', '1전역']);
   assert.deepEqual(go('12:01', { at: '모르는역', dest: '인천', stops: 5 }, '신도림'), ['운행 중', '5전역']);
 });
 test('6호선 응암순환과 끊긴 응답', async () => {

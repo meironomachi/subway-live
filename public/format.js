@@ -4,16 +4,15 @@ export const NOAPI = [17, 18, 19, 20, 23]; // 서울시 API가 다루지 않는 
 const FAR = 30 * 60e3;
 const span = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? `${h}시간 ` : '') + (m || !h ? `${m}분` : ''); };
 const far = (t, now) => t.eta !== null && t.eta - now > FAR; // 한참 뒤에 오는 열차는 시각으로 보인다
-// 한 역 앞이거나 1분 30초 안이면 '곧 도착'. 다만 앞 역에 서서 첫차 시각을 기다리는 열차가 있어, 5분 넘게 남았으면 남은 시간을 보인다
+// 1분 이하로 남으면 '곧 도착'. 남은 시간을 모르는 열차만 한 역 앞일 때 '곧 도착'으로 본다. 역에 서서 첫차 시각을 기다리는 열차는 남은 시간을 보인다
 export function when(t, now) {
   if (far(t, now)) return clock(t.eta);
   const near = !t.parked && (t.eta === null || t.eta - now <= 5 * 60e3);
-  if (near && t.stops === 0 && t.state === '도착') return '도착';
-  if (near && t.stops !== null && t.stops <= 1) return '곧 도착';
-  if (t.eta === null) return t.state || (t.stops ? '운행 중' : t.msg);
+  if (near && t.stops === 0 && (t.state === '도착' || t.state === '진입')) return t.state === '도착' ? '도착' : '곧 도착';
+  if (t.eta === null) return near && t.stops !== null && t.stops <= 1 ? '곧 도착' : t.state || (t.stops ? '운행 중' : t.msg);
   const s = Math.round((t.eta - now) / 1000);
-  if (t.est && (s > 90 || t.parked)) return `약 ${Math.max(Math.round(s / 60), 1)}분`; // 시각표로 셈한 값은 초까지 적지 않는다
-  return s <= 90 ? '곧 도착' : `${Math.floor(s / 60)}분 ${s % 60}초`;
+  if (t.est && (s > 60 || t.parked)) return `약 ${Math.max(Math.round(s / 60), 1)}분`; // 시각표로 셈한 값은 초까지 적지 않는다
+  return s <= 60 ? '곧 도착' : `${Math.floor(s / 60)}분 ${s % 60}초`;
 }
 export function where(t, now) {
   if (far(t, now)) return `${span((t.eta - now) / 1000).trim()} 후`;
