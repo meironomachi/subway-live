@@ -20,13 +20,13 @@ export function sheet(list, now, notice = Math.floor(now / 4e3) % 2 === 1) {
   list = list.map(real);
   const t = list[0], word = t && !t.plan && !t.parked && (t.stops === 0 || t.stops === 1) ? (t.stops === 0 ? t.state || '도착' : /^전역 /.test(t.state) ? t.state.slice(3) : '') : '';
   if (notice && word) {
-    const kind = t.kind || '행', at = t.stops ? '전 역' : '당 역', line = (y, parts) => { let x = Math.max(0, Math.floor((W - parts.reduce((a, [s]) => a + width(s), 0)) / 2)); return { y, cells: parts.map(([s, c]) => { const r = cell(s, x, width(s), c); x += r.w; return r; }) }; };
+    const kind = t.kind || '행', at = t.stops ? '전역' : '당역', line = (y, parts) => { let x = Math.max(0, Math.floor((W - parts.reduce((a, [s]) => a + width(s), 0)) / 2)); return { y, cells: parts.map(([s, c]) => { const r = cell(s, x, width(s), c); x += r.w; return r; }) }; };
     return [line(0, [['이번열차 : ', G], [t.dest + ' ', O], [kind, t.kind ? R : O]]), line(18, [[t.dest + ' ', O], [kind + ' ', t.kind ? R : O], ['열차가', R]]),
       line(36, word === '출발' ? [[at + '을 ', R], ['출발하였습니다', G]] : word === '진입' ? [[at + '에 ', R], ['진입하고있습니다', G]] : [[at + '에 ', R], ['도착하였습니다', G]])];
   }
   return list.slice(0, 3).map((t, i) => {
     const [place, state] = status(t, now), k = t.kind || '행', kw = width(k);
-    return { y: i * 18, cells: [cell(t.dest, 0, 88 - kw, O, 48), cell(k, 96 - kw, kw, t.kind ? R : O), cell(place, 104, 64, G, 48), cell(state, 176, 32, R, state.length === 2 ? 32 : 0)] };
+    return { y: i * 18, cells: [cell(t.dest, 0, 88 - kw, O, 48), cell(k, 96 - kw, kw, t.kind ? R : O), cell(place, 104, 64, G, /^[당전]역$/.test(place) ? 0 : 48), cell(state, 176, 32, R, state.length === 2 ? 32 : 0)] };
   });
 }
 // 켜진 점의 자리. 칸보다 긴 글은 왼쪽으로 흐른다
