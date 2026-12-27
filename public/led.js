@@ -14,6 +14,8 @@ export function status(t) {
   return [NAME[t.at] ?? (t.at ?? '').slice(0, 5), // 긴 이름은 다섯 글자에서 자른다
     t.stops === null || t.stops === undefined ? '운행' : ahead(t.stops)];
 }
+// 행선지 뒤에 붙는 말. 1호선에서 영등포가 종점인 것은 광명에서 오는 네 칸짜리 셔틀뿐이고, 실물도 '영등포 4량'으로 적는다
+const tail = t => t.kind || (t.line === 0 && t.dest === '영등포' ? '4량' : '행');
 // 전광판 한 장(같은 방향 열차 셋까지)의 글자 배치. 열차가 바로 앞 역까지 오면 안내 글과 번갈아 보인다
 // 급행이면 다음에 서는 역도 알린다
 export function sheet(list, now, page = Math.floor(now / 4e3)) {
@@ -22,13 +24,13 @@ export function sheet(list, now, page = Math.floor(now / 4e3)) {
     return { y, cells: parts.map(([s, c, w = width(s)]) => { const r = cell(s, x, w, c, w); x += w; return r; }) };
   };
   if (t && act(t)) {
-    const kind = t.kind || '행', c = t.kind ? R : O, dest = [t.dest + ' ', O];
+    const kind = tail(t), c = t.kind ? R : O, dest = [t.dest + ' ', O];
     pages.push([line(0, [['이번열차 : ', G], dest, [kind, c]]), line(18, [dest, [kind + ' ', c], ['열차가', R]]), line(36, act(t) === '출발' ? [['전역을 ', R], ['출발하였습니다', G]] : [['당역에 ', R], ['도착하였습니다', G]])]);
   }
   if (t?.kind && t.halt) pages.push([line(0, [['이번열차 : ', G], [t.dest + ' ', O], [t.kind, G]]), line(18, [['다음에 ', O], ['정차하는 ', R], ['역은', G]]), line(36, [[t.halt, O, Math.max(48, width(t.halt))], [' 역입니다', G]])]);
   const show = pages[page % pages.length]; if (show) return show;
   return list.slice(0, 3).map((t, i) => {
-    const [place, state] = status(t), k = t.kind || '행', kw = width(k);
+    const [place, state] = status(t), k = tail(t), kw = width(k);
     return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind ? R : O), cell(place, 96, 80, G, /^[당전]역$|:/.test(place) ? 0 : 64), cell(state, 184, 48, R)] };
   });
 }
@@ -48,7 +50,7 @@ export function dots(font, rows, now) {
   }
   return { out, runs };
 }
-export const say = list => list.map(t => `${t.dest}${t.kind ? ' ' + t.kind : '행'} ${status(t).join(' ')}`).join(', ');
+export const say = list => list.map(t => `${t.dest}${tail(t) === '행' ? '행' : ' ' + tail(t)} ${status(t).join(' ')}`).join(', ');
 const M = 5; // 테두리 여백(점)
 export function paint(cv, font, list, now) {
   const k = cv.clientWidth * Math.min(devicePixelRatio || 1, 3) / (W + 2 * M), cw = Math.round((W + 2 * M) * k), ch = Math.round((H + 2 * M) * k), g = cv.getContext('2d');
