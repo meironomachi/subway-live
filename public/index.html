@@ -14,8 +14,8 @@
 @font-face{font-family:MapPretendard;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:MapPretendard;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{color-scheme:light;--ink:#17191c;--mute:#62686f;--line:#dfe2e5;--ui:-apple-system,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif}
-/* 노선도 역명은 Pretendard 하나로, 도착 정보 칸은 운영사 글꼴로. sm 서울교통공사·9호선·우이신설, slm 신림선, ic 인천교통공사 / kr 코레일, shr 서해철도 / sbd 신분당선(맨 위 "신분당선 ○○역"만 지하철체, 나머지는 Pretendard) / 나머지는 기기 고딕 */
-.sm,.slm,.ic{font-family:Namsan,var(--ui)}.kr,.shr{font-family:Korail,var(--ui)}.sbd{font-family:MapPretendard,Pretendard,var(--ui)}.sbd h2{font-family:Jihacheol,var(--ui)}.etc,.gtx{font-family:var(--ui)}
+/* 노선도 역명은 Pretendard 하나로, 도착 정보 칸은 운영사 글꼴로. sm 서울교통공사·9호선·우이신설, slm 신림선, ic 인천교통공사 / kr 코레일, shr 서해철도 / sbd 신분당선(맨 위 "신분당선 ○○역"만 지하철체, 나머지는 Pretendard) / 의정부·용인·김포·GTX는 Pretendard */
+.sm,.slm,.ic{font-family:Namsan,var(--ui)}.kr,.shr{font-family:Korail,var(--ui)}.sbd{font-family:MapPretendard,Pretendard,var(--ui)}.sbd h2{font-family:Jihacheol,var(--ui)}.etc,.gtx{font-family:MapPretendard,var(--ui)}
 html{font-synthesis:none}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -64,7 +64,7 @@ button,input{font:inherit;color:inherit}
 .l td{padding:4px 0;font-size:18px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .l td:nth-child(2){text-align:right;padding-inline:12px}.l td:last-child{text-align:right;width:4.6em}
 .l tr.g td{padding-top:12px}
-.l td small{font-size:13px;margin-left:5px}.l .last{color:#b3261e}
+:is(.sm,.slm,.ic) td:first-child{font-weight:800}.l td small{font-weight:500;font-size:13px;margin-left:5px}.l .last{color:#b3261e}
 .l p{margin:0;color:var(--mute);font-family:var(--ui)}
 @media(min-width:760px){#info,#way{left:12px;right:auto;bottom:12px;width:400px;max-height:calc(100dvh - 90px);border:1px solid var(--line);border-radius:10px}}
 </style>
