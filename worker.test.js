@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
 import { nextTrains, directionOf, loopName, estimate, dayType, midnight, clock } from './public/tt.js';
-import { board } from './public/board.js';
+import { board, boards } from './public/board.js';
+import { sheet } from './public/led.js';
 import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
 
@@ -142,4 +143,15 @@ test('8호선 상태, 2호선 전역 수, 서지 않는 열차', () => {
   assert.equal(l('내선', '왕십리', '성수'), 3); assert.equal(l('외선', '강변', '왕십리'), 6);
   const k = (line, s, dest, at0) => board(TT.get(line), line, s, [{ line, dir: '하행', dest, way: '', at: at0, kind: '', state: '', msg: '', stops: 5, eta: null }], now);
   assert.ok(k(0, '인천', '동인천', '구로').every(t => t.plan)); assert.ok(k(9, '서울', '용문', '한국항공대').every(t => t.plan));
+});
+test('전광판: 셋까지 가까운 순서, 바로 앞 역이면 안내 글, 글자가 모두 있다', () => {
+  const now = at('2026-12-28T12:00'), font = JSON.parse(fs.readFileSync(new URL('public/led.json', import.meta.url)));
+  const t = (dest, a, stops, x = {}) => ({ line: 0, dir: '하행', dest, way: '', at: a, kind: '', state: '', msg: '', stops, eta: null, ...x });
+  const b = boards(TT.get(0), 0, '신도림', [t('인천', '종로3가', 9), t('서동탄', '영등포', 1, { state: '전역 출발' }), t('인천', '용산', 4)], now), s = b.find(x => !x[0].plan);
+  assert.deepEqual(s.map(x => x.at), ['영등포', '용산', '종로3가']);
+  assert.deepEqual(sheet(s, now, false)[0].cells.map(c => c.s), ['서동탄', '행', '영등포', '출발']);
+  assert.equal(sheet(s, now, true)[2].cells.map(c => c.s).join(''), '전 역을 출발하였습니다');
+  for (const n of [true, false]) for (const r of sheet(s, now, n)) for (const c of r.cells) { assert.ok(c.x + c.w <= 208); for (const ch of c.s) assert.ok(font[ch], ch); }
+  for (const k of Object.keys(DATA.stations)) for (const ch of k) assert.ok(font[ch], ch);
+  assert.equal(b.find(x => x[0].plan).length, 3); // 시각표뿐인 방향도 세 줄
 });

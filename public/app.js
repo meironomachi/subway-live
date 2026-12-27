@@ -1,6 +1,7 @@
 import { NOAPI, when, where, rows, length } from './format.js';
 import { timetable, clock, bound, LOOP } from './tt.js';
-import { board } from './board.js';
+import { board, boards } from './board.js';
+import { paint, say } from './led.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -54,6 +55,11 @@ function shownTrains(l, now) {
   if (!trains && !note && !NOAPI.includes(l)) return [];
   return board(tt, l, cur, trains ?? [], now, asked + skew);
 }
+// 코레일 역에서만 고를 수 있는 전광판 보기
+let led = localStorage.getItem('led') === '1', font = null, sheets = [], ledTimer = 0, shownHead = '', shownMain = '';
+const getFont = () => { if (font === null) { font = 0; fetch('led.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
+function light() { clearTimeout(ledTimer); let runs = false; for (const [i, cv] of [...document.querySelectorAll('canvas.led')].entries()) if (sheets[i]) runs = paint(cv, font, sheets[i], Date.now() + skew) || runs; if (runs && !document.hidden) ledTimer = setTimeout(light, 70); }
+$('rows').onclick = e => { if (!e.target.closest('.ledb')) return; led = !led; try { localStorage.setItem('led', led ? '1' : '0'); } catch {} render(); };
 function render() {
   if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
   const tabs = ls.length < 2 ? '' : ls.map(([k]) => `<button data-l="${k}" aria-pressed="${k === l}" aria-label="${esc(DATA.lines[k][0])}">${badge(k)}</button>`).join('');
@@ -62,9 +68,16 @@ function render() {
   ls.forEach(a => need(a[0])); // 노선을 바꿀 때 기다리지 않게 미리 받는다
   const g = shownTrains(l, now), plan = g.length && g.every(t => t.plan);
   const wait = live && !trains && !note || l !== 16 && TT.get(l) === null && !g.length;
-  const body = g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
+  const lit = led && op === 'kr' && g.length && TT.get(l) && !DEMO && getFont();
+  sheets = lit ? boards(TT.get(l), l, cur, trains ?? [], now, asked + skew) : [];
+  const body = lit ? sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s, now))}"></canvas>`).join('') : g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
-  $('rows').innerHTML = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span></h2>${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}</div>`;
+  // 제목 줄은 바뀔 때만 다시 그린다. 매초 다시 그리면 누르는 사이에 단추가 사라진다
+  const head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span>${op === 'kr' ? '<button class="ledb">전광판</button>' : ''}</h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
+  if (shownHead !== head) { shownHead = head; $('rows').innerHTML = head; shownMain = ''; }
+  $('rows').querySelector('.ledb')?.setAttribute('aria-pressed', led);
+  if (shownMain !== main) { shownMain = main; $('body').innerHTML = main; }
+  if (lit) light();
   $('when').className = DEMO ? 'demo' : '';
   $('when').textContent = DEMO ? '예시입니다. 실제 운행 정보가 아닙니다.' : plan ? '시간표 기준' : g.length && isFinite(asked) ? new Date(asked).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' 기준' : '';
 }
