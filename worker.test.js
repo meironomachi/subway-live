@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
-import { nextTrains, directionOf, loopName, dayType, midnight, clock } from './public/tt.js';
+import { nextTrains, directionOf, loopName, waiting, dayType, midnight, clock } from './public/tt.js';
 import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
 
@@ -96,4 +96,14 @@ test('2호선은 평소에 내선·외선순환, 성수에서 끝날 때만 성�
   const live = { dest: '성수', dir: '내선', way: '성수방면' };
   assert.equal(loopName(two, '뚝섬', { ...live, eta: last[0].eta }, last[0].eta), '성수');
   assert.equal(loopName(two, '강남', { ...live, way: '교대방면', eta: now }, now), '내선순환');
+});
+test('남은 시간이 없는 1호선: 서 있는 첫차와 달리는 열차를 가른다', () => {
+  const t = { dest: '천안', way: '가산디지털단지방면', eta: null, stops: 0 }, w = (s, x = {}) => waiting(TT.get(0), 0, '구로', { ...t, ...x }, at('2026-12-28T' + s));
+  assert.deepEqual([w('04:36'), w('08:00'), w('12:00'), w('08:00', { dest: '모르는역' })], [true, false, false, false]);
+  assert.equal(waiting(TT.get(0), 0, '구로', t, at('2026-12-29T00:20')), false); // 늦은 막차는 그대로 보인다
+});
+test('급행은 지나가는 역에 서지 않는다', () => {
+  const stops = (l, k) => TT.get(l).t.filter(p => p.k === '급행' && p.s.includes(TT.get(l).n.indexOf(k))).length;
+  for (const [l, k] of [[0, '독산'], [0, '세마'], [11, '영통'], [3, '반월'], [8, '신방화']]) assert.equal(stops(l, k), 0, k);
+  for (const [l, k] of [[0, '안양'], [0, '부평'], [9, '대곡'], [11, '기흥'], [3, '산본'], [8, '가양']]) assert.ok(stops(l, k), k);
 });

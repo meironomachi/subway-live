@@ -78,6 +78,7 @@ for r in sheet(SRC / 'kric.xlsx'):
         add(l, day(r[6]), KIND[r[5]], [(key(l, n), ar.get(c) if ar.get(c) is not None else dp.get(c)) for c, n in name], name[-1][1])
 for (n, _, d), rs in ko.items():
     if {'동대구', '대구', '경산'} & {r[7] for r in rs}: continue  # 대경선
+    rs = [r for i, r in enumerate(rs) if i in (0, len(rs) - 1) or r[8] != r[9]]  # 도착과 출발 시각이 같으면 서지 않고 지나가는 역이다(급행)
     l = LN[KO[n]]; add(l, day(d), KIND[rs[0][5]], [(key(l, r[7]), sec(r[8]) if r[8] else sec(r[9])) for r in rs], rs[-1][7])
 for p in range(3, 11):
     l = LN['인천 1호선' if p < 7 else '인천 2호선']; raw = (SRC / f'inc{p:02}.csv').read_bytes()

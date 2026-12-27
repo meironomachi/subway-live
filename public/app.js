@@ -1,5 +1,5 @@
 import { NOAPI, when, where, rows, length } from './format.js';
-import { timetable, nextTrains, directionOf, clock, loopName, bound } from './tt.js';
+import { timetable, nextTrains, directionOf, clock, loopName, bound, waiting } from './tt.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -47,7 +47,7 @@ let line = 0; const TT = new Map();
 const need = l => { if (l === 16 || TT.has(l)) return; TT.set(l, null); timetable(l).then(t => { TT.set(l, t); render(); }).catch(() => { TT.delete(l); }); };
 // 실시간 열차를 먼저 쓰고, 실시간 정보가 없는 방향은 시각표로 채운다
 function board(l, now) {
-  const tt = TT.get(l), live = (trains ? rows(trains, l, now) : []).map(t => l === 1 && t.dest === '성수' && tt ? { ...t, dest: loopName(tt, cur, t, now) } : t);
+  const tt = TT.get(l), live = (trains ? rows(tt && !DEMO ? trains.filter(t => t.line !== l || !waiting(tt, l, cur, t, now)) : trains, l, now) : []).map(t => l === 1 && t.dest === '성수' && tt ? { ...t, dest: loopName(tt, cur, t, now) } : t);
   if (DEMO || !tt || (!trains && !note && !NOAPI.includes(l))) return live;
   const have = live.map(t => directionOf(tt, l, cur, t)); // 방향을 모르는 실시간 열차가 있으면 섞지 않는다
   return have.includes(null) ? live : [...live, ...nextTrains(tt, l, cur, now).filter(t => !have.includes(t.dir))];
@@ -60,7 +60,7 @@ function render() {
   ls.forEach(a => need(a[0])); // 노선을 바꿀 때 기다리지 않게 미리 받는다
   const g = board(l, now), plan = g.length && g.every(t => t.plan);
   const wait = live && !trains && !note || l !== 16 && TT.get(l) === null && !g.length;
-  const body = g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${l === 1 && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small>${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
+  const body = g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${l === 1 && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small>${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? '<i class="soon"></i>' : ''}${esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
   $('rows').innerHTML = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span></h2>${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}</div>`;
   $('when').className = DEMO ? 'demo' : '';

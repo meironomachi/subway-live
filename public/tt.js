@@ -42,6 +42,13 @@ export function directionOf(tt, line, station, t) {
   }
   return null;
 }
+// 남은 시간이 오지 않는 열차(1호선 등)가 첫차 시각을 기다리며 서 있는지. 40분 전부터 곧 닿을 무렵까지 시각표에 같은 방향 열차가 하나도 없으면 그렇게 본다
+export function waiting(tt, line, station, t, now) {
+  const dir = directionOf(tt, line, station, t); if (t.eta !== null || dir === null) return false;
+  const at = tt.n.indexOf(station), a = now - 40 * 60e3, b = now + ((t.stops ?? 0) * 4 + 10) * 60e3;
+  return !tt.t.some(p => p.s.some((s, i) => s === at && i < p.s.length - 1 && (line === 5 && LOOP[5] === station ? tt.n[p.s[i + 1]] : String(p.w)) === dir
+    && [midnight(now) - DAY, midnight(now)].some(mid => p[dayType(mid)].some(([t0, f]) => { const e = mid + (t0 + p.p[f][i]) * 1e3; return e >= a && e <= b; }))));
+}
 // 2호선은 도는 열차도 실시간 정보에 성수행으로 온다. 시각표에서 가장 가까운 열차가 성수에서 끝날 때만 성수행으로 둔다
 export function loopName(tt, station, t, now) {
   const at = tt.n.indexOf(station), dir = directionOf(tt, 1, station, t); let best = { d: Infinity };
