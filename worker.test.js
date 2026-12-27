@@ -128,4 +128,5 @@ test('응암의 두 방향, 먼 열차보다 먼저 오는 시각표 열차', ()
   assert.deepEqual(board(TT.get(5), 5, '응암', [e('상행', '응암'), e('하행', '봉화산')], now).map(t => [t.dest, t.way, !!t.plan]), [['응암순환', '역촌방면', false], ['봉화산', '새절방면', false]]);
   const early = at('2026-12-28T04:48'), y = board(TT.get(9), 9, '용산', [{ line: 9, dir: '상행', dest: '문산', way: '', kind: '', state: '', msg: '', at: '용문', stops: 27, eta: null }], early);
   assert.ok(y.every(t => t.plan && t.eta - early < 75 * 60e3));
+  const z = board(TT.get(9), 9, '서울', [{ line: 9, dir: '상행', dest: '문산', way: '', kind: '', state: '', msg: '', at: '용문', stops: 32, eta: null }], early); assert.deepEqual(z.map(t => [t.dest, !!t.plan]), [['문산', true]]);
 });

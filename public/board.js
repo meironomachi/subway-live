@@ -13,7 +13,7 @@ export function board(tt, line, station, trains, now, asked = now) {
     return plans.get(from).some(p => p.dir === dir && p.eta <= t.eta + 30 * MIN);
   };
   const live = rows(trains.filter(t => t.line === line && (t.dest !== name || LOOP[line] === station)) // 이 역에서 끝나는 열차는 뺀다. 이어 도는 성수·응암은 그대로
-    .map(t => estimate(tt, station, t, asked)).filter(service), line, now)
+    .map(t => estimate(tt, station, t, asked)).filter(t => t && service(t)), line, now)
     .map(t => line === 1 && t.dest === '성수' ? { ...t, dest: loopName(tt, station, t, now) } : t);
   const have = live.map(t => directionOf(tt, line, station, t)); if (have.includes(null)) return live; // 방향을 모르는 열차가 있으면 시각표를 섞지 않는다
   const plan = nextTrains(tt, line, station, now);

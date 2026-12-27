@@ -58,6 +58,8 @@ export function estimate(tt, station, t, now) {
     }
     return best;
   }, b = pick(true) ?? pick(false);
+  // 지금 있는 역에서 이 역으로 가는 열차가 시각표에 아예 없으면 이 역에 서지 않는 열차다(용문발 문산행이 서울역 정보에 섞여 온다)
+  if (!b && from >= 0 && from !== to && !tt.t.some(p => { const i = p.s.indexOf(from); return i >= 0 && p.s.indexOf(to, i) > 0; })) return null;
   return b ? { ...t, eta: now + Math.max(b.gap > 3 * 60e3 ? b.gap : 0, 0) + b.run, est: true, parked: b.gap > 3 * 60e3 } : t;
 }
 // 2호선은 도는 열차도 실시간 정보에 성수행으로 온다. 시각표에서 가장 가까운 열차가 성수에서 끝날 때만 성수행으로 둔다
