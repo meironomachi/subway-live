@@ -1,10 +1,11 @@
 // 역 하나, 노선 하나에 보여 줄 열차를 고른다. 실시간 열차를 먼저 쓰고, 실시간 열차가 없는 방향은 시각표로 채운다
 import { rows } from './format.js';
-import { LOOP, nextTrains, directionOf, estimate, loopName } from './tt.js';
+import { LOOP, nextTrains, directionOf, estimate, loopName, loopStops } from './tt.js';
 const MIN = 60e3;
 export function board(tt, line, station, trains, now, asked = now) {
   // 응암은 한 바퀴 도는 시작이자 끝이라 방향이 실시간 자료와 다르다. 상행은 역촌으로 돌고, 하행은 돌고 나와 새절로 간다
   if (line === 5 && station === LOOP[5]) trains = trains.map(t => ({ ...t, way: t.dir === '상행' ? '역촌방면' : '새절방면', dest: t.dest === '응암' ? '응암순환' : t.dest }));
+  if (line === 1) trains = trains.map(t => t.line === 1 ? loopStops(tt, station, t) : t);
   const name = station.split('|')[0], plans = new Map();
   // 시각표에 앞뒤로 열차가 전혀 없는 때에 잡히는 것은 손님을 태우지 않는 열차로 보고 뺀다(첫차 전의 회송 등)
   const service = t => {

@@ -53,14 +53,18 @@ export function estimate(tt, station, t, now) {
       const i = p.s.indexOf(from), j = p.s.indexOf(to, Math.max(i, 0)); if (i < 0 || j < 0 || !strict && p.s.indexOf(tt.n.indexOf(t.dest), j) < 0) continue;
       for (const mid of [midnight(now) - DAY, midnight(now)]) for (const [t0, f] of p[dayType(mid)]) {
         const a = mid + (t0 + p.p[f][i]) * 1e3, gap = a - now; if (gap < -40 * 60e3 || gap > 120 * 60e3 || best && Math.abs(gap) >= Math.abs(best.gap)) continue;
-        best = { gap, run: (p.p[f][j] - p.p[f][i]) * 1e3 };
+        best = { gap, first: i === 0, run: (p.p[f][j] - p.p[f][i]) * 1e3 };
       }
     }
     return best;
   }, b = pick(true) ?? pick(false);
-  // 지금 있는 역에서 이 역으로 가는 열차가 시각표에 아예 없으면 이 역에 서지 않는 열차다(용문발 문산행이 서울역 정보에 섞여 온다)
+  // 지금 있는 역에서 이 역을 거쳐 가는 열차가 시각표에 아예 없으면 이 역에 서지 않는 열차다(용문발 문산행이 서울역에, 동인천행이 인천역에 섞여 온다)
+  const goal = tt.n.indexOf(t.dest), runs = (...v) => tt.t.some(p => { let i = -1; return v.every(x => (i = p.s.indexOf(x, i + 1)) >= 0); });
+  if (!b && from >= 0 && goal >= 0 && from !== to && runs(from, goal) && !runs(from, to, goal)) return null;
   if (!b && from >= 0 && from !== to && !tt.t.some(p => { const i = p.s.indexOf(from); return i >= 0 && p.s.indexOf(to, i) > 0; })) return null;
-  return b ? { ...t, eta: now + Math.max(b.gap > 3 * 60e3 ? b.gap : 0, 0) + b.run, est: true, parked: b.gap > 3 * 60e3 } : t;
+  if (!b) return t;
+  const parked = b.first && b.gap > 3 * 60e3; // 첫 역에서 떠날 시각을 기다리는 열차. 가운데 역에 있으면 달리는 중이다
+  return { ...t, eta: now + (parked ? b.gap : 0) + b.run, est: true, parked };
 }
 // 2호선은 도는 열차도 실시간 정보에 성수행으로 온다. 시각표에서 가장 가까운 열차가 성수에서 끝날 때만 성수행으로 둔다
 export function loopName(tt, station, t, now) {
@@ -73,3 +77,9 @@ export function loopName(tt, station, t, now) {
   return best.end && best.d < 180e3 ? '성수' : /^[내외]선/.test(t.dir) ? t.dir.slice(0, 2) + '순환' : '순환';
 }
 export const bound = dest => /순환$/.test(dest) ? dest : dest + '행';
+// 2호선 순환 열차가 몇 역 앞에 있는지. 서울시 자료는 성수를 넘으면 41처럼 거꾸로 센 수가 온다
+export function loopStops(tt, station, t) {
+  const ring = tt.t.filter(p => p.w === 0).reduce((a, p) => p.s.length > a.length ? p.s : a, []).slice(0, -1), a = ring.indexOf(tt.n.indexOf(t.at)), b = ring.indexOf(tt.n.indexOf(station));
+  if (a < 0 || b < 0 || !t.at || t.stops === null || t.stops <= 1 || !/^[내외]선$/.test(t.dir)) return t;
+  const n = ring.length; return { ...t, stops: ((t.dir === '내선' ? b - a : a - b) + n) % n || t.stops };
+}

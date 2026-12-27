@@ -135,3 +135,11 @@ test('화면에 쓰는 글자가 글꼴에 모두 들어 있다', () => {
   const text = Object.keys(DATA.stations).join('') + DATA.lines.map(l => l[0]).join('') + '급행직통막차시간표방면곧도착이번전역약분초후내외선순환행역응암성수';
   for (const [f, c] of Object.entries(has)) { const miss = [...new Set(text)].filter(x => /[가-힣]/.test(x) && !c.includes(x)); if (!/^Jihacheol/.test(f)) assert.deepEqual(miss, [], f); }
 });
+test('8호선 상태, 2호선 전역 수, 서지 않는 열차', () => {
+  const now = at('2026-12-28T08:00'), e = (arvlMsg2, x = {}) => toTrain({ ...row, subwayId: '1008', barvlDt: '0', arvlCd: '1', arvlMsg2, ...x }, now);
+  assert.deepEqual(['[7]번째 전역 (구리)', '전역 출발', '전역 진입', '별내 도착'].map(m => [e(m).stops, e(m).state]), [[7, ''], [1, '전역 출발'], [1, '전역 진입'], [0, '도착']]);
+  const l = (dir, at0, s) => board(TT.get(1), 1, s, [{ line: 1, dir, dest: '성수', way: dir === '내선' ? '건대입구방면' : '상왕십리방면', at: at0, kind: '', state: '', msg: '', stops: 41, eta: now + 207e3 }], now)[0].stops;
+  assert.equal(l('내선', '왕십리', '성수'), 3); assert.equal(l('외선', '강변', '왕십리'), 6);
+  const k = (line, s, dest, at0) => board(TT.get(line), line, s, [{ line, dir: '하행', dest, way: '', at: at0, kind: '', state: '', msg: '', stops: 5, eta: null }], now);
+  assert.ok(k(0, '인천', '동인천', '구로').every(t => t.plan)); assert.ok(k(9, '서울', '용문', '한국항공대').every(t => t.plan));
+});
