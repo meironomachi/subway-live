@@ -130,3 +130,8 @@ test('응암의 두 방향, 먼 열차보다 먼저 오는 시각표 열차', ()
   assert.ok(y.every(t => t.plan && t.eta - early < 75 * 60e3));
   const z = board(TT.get(9), 9, '서울', [{ line: 9, dir: '상행', dest: '문산', way: '', kind: '', state: '', msg: '', at: '용문', stops: 32, eta: null }], early); assert.deepEqual(z.map(t => [t.dest, !!t.plan]), [['문산', true]]);
 });
+test('화면에 쓰는 글자가 글꼴에 모두 들어 있다', () => {
+  const has = JSON.parse(fs.readFileSync(new URL('tools/chars.json', import.meta.url)));
+  const text = Object.keys(DATA.stations).join('') + DATA.lines.map(l => l[0]).join('') + '급행직통막차시간표방면곧도착이번전역약분초후내외선순환행역응암성수';
+  for (const [f, c] of Object.entries(has)) { const miss = [...new Set(text)].filter(x => /[가-힣]/.test(x) && !c.includes(x)); if (!/^Jihacheol/.test(f)) assert.deepEqual(miss, [], f); }
+});
