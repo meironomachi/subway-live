@@ -8,7 +8,8 @@ import { board, boards } from './public/board.js';
 import { sheet } from './public/led.js';
 import { trainLink } from './public/train.js';
 import { fold, road, spot, wide, pair } from './public/lcd.js';
-import { distance, dots9, stops3 } from './public/led9.js';
+import { glide, leaving } from './public/glide.js';
+import { distance, dots9, icons, passing, sides, stops3 } from './public/led9.js';
 import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
 
@@ -215,4 +216,20 @@ test('1~4호선 화면 문구: ○○행 열차 / 전역 출발, 당역 도착',
 test('기차 버튼은 기차가 서는 역에만', () => {
   for (const k of ['서울', '수원', '의정부', '양평', '수서', '판교']) assert.match(trainLink(k), /^https:\/\/train-live/, k);
   for (const k of ['양평|5', '상동', '마산', '양원', '강남', '금정']) assert.equal(trainLink(k), '', k);
+});
+test('9호선 급행이 서지 않는 역에도 지나가는 급행이 뜬다', () => {
+  const tt = TT.get(8), now = at('2026-12-28T12:00'), t = (x = {}) => ({ line: 8, dir: '상행', w: '1', dest: '중앙보훈병원', kind: '급행', state: '', at: '동작', stops: 4, eta: now + 300e3, no: '9658', ...x }), pass = (side, x) => passing(tt, '사평', side, [t(x)], now);
+  assert.deepEqual(sides(tt, '사평'), ['고속터미널', '신논현']); assert.deepEqual(sides(tt, '고속터미널'), []); assert.deepEqual(sides(tt, '개화'), []); assert.deepEqual(sides(tt, '흑석'), ['노량진', '동작']);
+  const [a] = pass('신논현'), [b] = pass('고속터미널'); assert.ok(a.eta < now + 300e3 && b.eta > now + 300e3); assert.equal(a.stops, 4);
+  assert.equal(pass('신논현', { at: '신논현' }).length, 0); assert.equal(pass('신논현', { kind: '' }).length, 0); assert.equal(pass('고속터미널', { dest: '고속터미널' }).length, 0); // 이미 지나간 것, 일반, 앞에서 끝나는 것
+  const d = s => distance(tt, 1, '사평', t({ at: '', eta: now + s * 1e3 }), now); assert.equal(d(0), 0); assert.ok(d(30) > 0 && d(30) < d(80) && d(80) < d(200));
+});
+test('열차 그림은 천천히 움직이고, 떠난 열차는 앞으로 빠져나간다', () => {
+  assert.equal(glide('x|1', 2, 0, .1), 2); assert.equal(glide('x|1', 1, 1000, .1), 1.9); assert.equal(glide('x|1', 2, 2000, .1), 1.9); assert.equal(glide('x|1', 1.85, 3000, .1), 1.85); assert.equal(glide('x|1', 5, 4000, .1), 5);
+  glide('x|2', 0, 4000, .1, { fast: true }); const g = leaving('x|', new Set(['x|1']), 5000, .1, -.7); assert.deepEqual(g, [{ d: -.1, fast: true }]); assert.equal(leaving('x|', new Set(['x|1']), 15000, .1, -.7).length, 0);
+});
+test('9호선 추월: 급행 그림이 일반 뒤에서 나와 겹치는 동안 효과가 붙고 앞으로 나간다', () => {
+  const tt = TT.get(8), now = at('2026-12-28T12:00'), tr = (kind, no, eta) => ({ line: 8, dest: '중앙보훈병원', kind, no, state: '', stops: 2, at: '', eta: now + eta * 1e3 });
+  const f = [140, 60, 40, 0].map(s => { const [a, b] = [icons(tt, 1, '고속터미널', [tr('', '1', 70), tr('급행', '2', s)], now)].map(l => [l.find(x => !x.fast), l.find(x => x.fast)])[0]; return [b ? b.d - a.d : 9, !!b?.over]; });
+  assert.ok(f[0][0] > 0 && f[3][0] < 0, JSON.stringify(f)); assert.ok(f.some(x => x[1]) && !f[3][1], JSON.stringify(f));
 });

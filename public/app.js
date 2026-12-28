@@ -1,10 +1,10 @@
 import { NOAPI, when, where, rows, length } from './format.js';
 import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
-import { board, boards } from './board.js';
+import { board, boards, usable } from './board.js';
 import { paint, say } from './led.js';
-import { wide, pair } from './lcd.js';
+import { drive, wide, pair } from './lcd.js';
 import { trainLink } from './train.js';
-import { paint9, say9, stops3 } from './led9.js';
+import { paint9, passing, say9, sides, stops3 } from './led9.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -61,7 +61,7 @@ function shownTrains(l, now) {
 // 코레일 역과 9호선에서 고를 수 있는 전광판 보기
 let led = localStorage.getItem('led') === '1', font = null, sheets = [], ledTimer = 0, shownHead = '', shownMain = '';
 const getFont = () => { if (font === null) { font = 0; Promise.all(['led.json', 'led9.json', 'en.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
-function light() { clearTimeout(ledTimer); let runs = false; for (const [i, cv] of [...document.querySelectorAll('canvas.led')].entries()) if (sheets[i]) { const s = sheets[i], n = Date.now() + skew; if (s.w === undefined) runs = paint(cv, font[0], s, n) || runs; else paint9(cv, font[0], font[1], TT.get(8), s.w, cur, s, n); } if (runs && !document.hidden) ledTimer = setTimeout(light, 70); }
+function light() { clearTimeout(ledTimer); let runs = false; for (const [i, cv] of [...document.querySelectorAll('canvas.led')].entries()) if (sheets[i]) { const s = sheets[i], n = Date.now() + skew; if (s.w === undefined) runs = paint(cv, font[0], s, n) || runs; else runs = paint9(cv, font[0], font[1], TT.get(8), s.w, cur, s, n) || runs; } runs = drive($('rows'), Date.now()) || runs; if (runs && !document.hidden) ledTimer = setTimeout(light, 70); }
 $('rows').onclick = e => { if (!e.target.closest('.ledb')) return; led = !led; try { localStorage.setItem('led', led ? '1' : '0'); } catch {} render(); };
 function render() {
   if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
@@ -74,6 +74,7 @@ function render() {
   const metro = op === 'sm' && l < 8, has = op === 'kr' || l === 8 || metro, lit = led && has && g.length && TT.get(l) && !DEMO && getFont();
   sheets = lit ? boards(TT.get(l), l, cur, trains ?? [], now, asked + skew, l === 8 || metro) : [];
   if (l === 8) for (const s of sheets) s.w = s[0].plan ? s[0].dir : directionOf(TT.get(8), 8, cur, s[0]) ?? '1';
+  if (lit && l === 8) sheets = sheets.map(s => { const more = express(now).filter(t => t.w === String(s.w)); return more.length ? Object.assign([...s, ...more].sort((a, b) => (a.eta ?? now) - (b.eta ?? now)).slice(0, 4), { w: s.w }) : s; });
   if (metro) for (const s of sheets) { s.dir = s[0].plan ? s[0].dir : directionOf(TT.get(l), l, cur, s[0]) ?? ''; s.down = s.some(t => t.dir === '하행') || s[0].plan && !sheets.some(x => x.some(t => t.dir === '하행')) && s === sheets.at(-1); if (l === 1) s.forEach((t, i) => { if (t.dest === '성수') s[i] = { ...t, dest: loopName(TT.get(1), cur, t, now) }; }); }
   const body = lit && metro && sheets.length ? l < 4 ? sheets.map(s => wide(TT.get(l), l, cur, s, now, DATA.lines[l][1], font[2])).join('') : pair(TT.get(l), l, cur, sheets, now, DATA.lines[l][1]) : lit && !sheets.length ? '<p>지금 다가오는 열차가 없습니다. 전광판을 끄면 다음 열차 시각을 볼 수 있습니다.</p>' : lit && l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(TT.get(8), s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : lit ? sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('') : g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
@@ -90,6 +91,18 @@ $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { line =
 // 화면 확인용 예시(?demo). 실제 운행과 관계없다
 const ENDS = [['연천', '인천'], ['성수', '성수'], ['대화', '오금'], ['진접', '오이도'], ['방화', '마천'], ['응암', '신내'], ['장암', '석남'], ['별내', '모란'], ['개화', '중앙보훈병원'], ['문산', '용문'], ['춘천', '상봉'], ['왕십리', '인천'], ['신사', '광교'], ['서울', '인천공항2터미널'], ['일산', '원시'], ['판교', '여주'], ['운정중앙', '서울'], , , , , ['북한산우이', '신설동'], ['샛강', '관악산']];
 function demo(k) { return DATA.stations[k].flatMap(([l]) => (ENDS[l] ?? []).flatMap((dest, d) => dest === k ? [] : [230 + d * 65 + l * 11, 560 + d * 40 + l * 17].map(s => ({ line: l, dir: String(d), dest, eta: Date.now() + s * 1e3, stops: Math.max(1, Math.floor(s / 75)), state: '', msg: '', kind: '', last: false })))); }
+// 9호선 급행이 서지 않는 역의 전광판: 양옆 급행역에서 지나갈 급행을 가져온다
+let near = { k: '', at: 0, got: [] };
+function express(now) {
+  const tt = TT.get(8), k = cur, ss = sides(tt, k); if (!ss.length || DEMO) return [];
+  if (near.k !== k) near = { k, at: 0, got: [] };
+  if (Date.now() - near.at >= EVERY && Date.now() - touched < IDLE && asked !== Infinity) {
+    const mine = near; near.at = Date.now();
+    Promise.all(ss.map(async side => { try { const r = await fetch('/api/arrivals?station=' + encodeURIComponent(side)); return r.ok ? { side, at: Date.now(), trains: (await r.json()).trains } : null; } catch { return null; } })).then(g => { if (near !== mine) return; mine.got = g.filter(Boolean); if (cur === k) render(); });
+  }
+  const seen = new Set(); // 같은 열차가 두 역에 다 나오면 하나만
+  return near.got.flatMap(({ side, at, trains }) => passing(tt, k, side, usable(tt, 8, side, trains, at + skew).map(t => ({ ...t, w: directionOf(tt, 8, side, t) })), now)).filter(t => !seen.has(t.no + t.w) && seen.add(t.no + t.w));
+}
 async function load() {
   if (!cur) return; const k = cur, my = ++seq; asked = Date.now();
   if (DEMO) { trains = demo(k); render(); return; }

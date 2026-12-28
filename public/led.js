@@ -56,12 +56,15 @@ export function dots(font, rows, now) {
 }
 export const say = list => list.map(t => `${t.dest}${tail(t) === '행' ? '행' : ' ' + tail(t)} ${status(t).join(' ').replace('전 역', '전역')}`).join(', ');
 const M = 5; // 테두리 여백(점)
+const OFF = new Map();
 export function plot(cv, W, H, out) {
   const k = cv.clientWidth * Math.min(devicePixelRatio || 1, 3) / (W + 2 * M), cw = Math.round((W + 2 * M) * k), ch = Math.round((H + 2 * M) * k), g = cv.getContext('2d');
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-  g.fillStyle = '#0b0c0d'; g.fillRect(0, 0, cw, ch);
-  const r = k * .46, fill = (c, ps) => { g.fillStyle = c; g.beginPath(); for (const [x, y] of ps) { const X = (x + M + .5) * k, Y = (y + M + .5) * k; g.moveTo(X + r, Y); g.arc(X, Y, r, 0, 7); } g.fill(); };
-  if (k >= 3) { const off = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) off.push([x, y]); fill('#17191b', off); } // 꺼진 점
+  const r = k * .46, paintOn = g => { g.fillStyle = '#0b0c0d'; g.fillRect(0, 0, cw, ch); }, fill = (c, ps, q = g) => { q.fillStyle = c; q.beginPath(); for (const [x, y] of ps) { const X = (x + M + .5) * k, Y = (y + M + .5) * k; q.moveTo(X + r, Y); q.arc(X, Y, r, 0, 7); } q.fill(); };
+  // 꺼진 점은 늘 같으므로 한 번만 그려 두고 쓴다
+  const id = `${cw}x${ch}x${W}`; let bg = OFF.get(id);
+  if (!bg) { bg = document.createElement('canvas'); bg.width = cw; bg.height = ch; const b = bg.getContext('2d'); paintOn(b); if (k >= 3) { const off = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) off.push([x, y]); fill('#17191b', off, b); } if (OFF.size > 5) OFF.clear(); OFF.set(id, bg); }
+  g.drawImage(bg, 0, 0);
   for (const [c, ps] of out) fill(c, ps);
 }
 export function paint(cv, font, list, now) { const { out, runs } = dots(font, sheet(list, now), now); plot(cv, W, H, out); return runs; }
