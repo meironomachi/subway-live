@@ -3,6 +3,7 @@ import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
 import { board, boards } from './board.js';
 import { paint, say } from './led.js';
 import { wide, pair } from './lcd.js';
+import { trainLink } from './train.js';
 import { paint9, say9, stops3 } from './led9.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
@@ -66,7 +67,7 @@ function render() {
   if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
   const tabs = ls.length < 2 ? '' : ls.map(([k]) => `<button data-l="${k}" aria-pressed="${k === l}" aria-label="${esc(DATA.lines[k][0])}">${badge(k)}</button>`).join('');
   if ($('tabs').dataset.v !== cur) { $('tabs').dataset.v = cur; $('tabs').innerHTML = tabs; }
-  for (const b of $('tabs').children) b.setAttribute('aria-pressed', +b.dataset.l === l);
+  for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.l === l);
   ls.forEach(a => need(a[0])); // 노선을 바꿀 때 기다리지 않게 미리 받는다
   const g = shownTrains(l, now), plan = g.length && g.every(t => t.plan);
   const wait = live && !trains && !note || l !== 16 && TT.get(l) === null && !g.length;
@@ -77,7 +78,7 @@ function render() {
   const body = lit && metro && sheets.length ? l < 4 ? sheets.map(s => wide(TT.get(l), l, cur, s, now, DATA.lines[l][1], font[2])).join('') : pair(TT.get(l), l, cur, sheets, now, DATA.lines[l][1]) : lit && !sheets.length ? '<p>지금 다가오는 열차가 없습니다. 전광판을 끄면 다음 열차 시각을 볼 수 있습니다.</p>' : lit && l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(TT.get(8), s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : lit ? sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('') : g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
   // 제목 줄은 바뀔 때만 다시 그린다. 매초 다시 그리면 누르는 사이에 단추가 사라진다
-  const head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span>${has ? '<button class="ledb">전광판</button>' : ''}</h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
+  const rail = trainLink(cur), head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span><div class="go">${rail ? `<a href="${rail}">기차</a>` : ''}${has ? '<button class="ledb">전광판</button>' : ''}</div></h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
   if (shownHead !== head) { shownHead = head; $('rows').innerHTML = head; shownMain = ''; }
   $('rows').querySelector('.ledb')?.setAttribute('aria-pressed', led);
   if (shownMain !== main) { shownMain = main; $('body').innerHTML = main; }

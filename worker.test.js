@@ -6,6 +6,7 @@ import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
 import { nextTrains, directionOf, loopName, estimate, dayType, midnight, clock } from './public/tt.js';
 import { board, boards } from './public/board.js';
 import { sheet } from './public/led.js';
+import { trainLink } from './public/train.js';
 import { fold, road, spot, wide, pair } from './public/lcd.js';
 import { distance, dots9, stops3 } from './public/led9.js';
 import { findRoutes } from './public/route.js';
@@ -210,4 +211,8 @@ test('긴 역명은 줄을 바꾼다', () => {
 test('1~4호선 화면 문구: ○○행 열차 / 전역 출발, 당역 도착', () => {
   const now = at('2026-12-28T12:00'), say = (stops, state, eta = now + 60e3) => { const l = [{ line: 3, dir: '상행', dest: '불암산', way: '', kind: '', state, msg: '', at: stops ? '남태령' : '사당', stops, eta }]; l.dir = '0'; return wide(TT.get(3), 3, '사당', l, now, '#000', {}).match(/<p class="a">(.*?)<\/p>/)[1].replace(/<em.*?<\/em>/, '').replace('<br>', '/').replace(/<.*?>/g, ''); };
   assert.equal(say(1, '전역 출발'), '불암산행 열차/전역 출발'); assert.equal(say(0, '진입'), '불암산행 열차/전역 출발'); assert.equal(say(0, '도착'), '불암산행 열차/당역 도착'); assert.equal(say(2, '', now + 300e3), '불암산행/5분 후 도착 예정');
+});
+test('기차 버튼은 기차가 서는 역에만', () => {
+  for (const k of ['서울', '수원', '의정부', '양평', '수서', '판교']) assert.match(trainLink(k), /^https:\/\/train-live/, k);
+  for (const k of ['양평|5', '상동', '마산', '양원', '강남', '금정']) assert.equal(trainLink(k), '', k);
 });
