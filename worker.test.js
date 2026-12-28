@@ -163,6 +163,7 @@ test('전광판: 셋까지 가까운 순서, 바로 앞 역이면 안내 글, �
   assert.deepEqual(boards(TT.get(0), 0, '광명', [], at('2026-12-28T04:48')), []); // 아직 떠나지 않은 열차는 띄우지 않는다
   for (const k of ['이매', '수원', '정자']) for (const r of boards(TT.get(11), 11, k, [], now).flatMap(x => sheet(x, now, 0))) { assert.ok(r.cells[2].s.length && !/[:]/.test(r.cells.map(c => c.s).join(''))); assert.match(r.cells[3].s, /전 역$/); }
   assert.deepEqual(sheet([t('영등포', '금천구청', 4)], now, 0)[0].cells.slice(0, 2).map(c => c.s), ['영등포', '4량']);
+  for (const d of ['춘천', '용산']) assert.deepEqual(sheet([t(d, '마석', 4, { line: 10, kind: 'ITX' })], now, 0)[0].cells.slice(0, 2).map(c => [c.s, c.c]), [[d, '#ff9c2e'], ['8량', '#ff9c2e']]);
   assert.equal(sheet([t('영등포', '독산', 1, { state: '전역 출발' })], now, 1)[1].cells.map(c => c.s).join(''), '영등포 4량 열차가');
   assert.ok(boards(TT.get(0), 0, '인천', [t('동인천', '동인천', 1, { kind: '급행', state: '전역 도착' })], now).flat().every(x => x.plan)); // 종점에 닿은 열차
   { const [x, y] = sheet([t('인천', '신도림', 0, { state: '도착' }), t('인천', '주안', 1)], now, 0).map(r => r.cells[3]); assert.deepEqual([x.s, x.x, x.spread, y.s, y.x, y.w], ['도착', 200, 40, '전 역', 200, 40]); }
