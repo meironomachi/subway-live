@@ -31,7 +31,8 @@ const tag = (t, d) => `<b>${esc(bound(t.dest))}</b><i>${esc(t.no || (t.kind || '
 // 1~4호선. EN은 역 이름 -> 로마자
 export function wide(tt, line, station, list, now, color, EN) {
   const [a, b] = list, { path, next } = road(tt, line, station, list.dir, a), kind = t => line === 0 || line === 3 ? `<em${t.kind ? ' class="x"' : ''}>${esc(t.kind || '일반')}</em>` : '', to = t => `<b>${esc(bound(t.dest))}</b>`;
-  const first = a.stops === 0 && !a.plan && !a.parked ? [' 열차가', a.state === '진입' ? '들어오고 있습니다.' : '도착하였습니다.'] : a.stops === 1 && a.state === '전역 출발' ? [' 열차가', '전역을 출발 하였습니다.'] : ['', `${wait(a, now)} 도착 예정`];
+  // 문구는 '○○행 열차 / 전역 출발'과 '당역 도착' 둘. 들어오는 중이면 아직 '전역 출발'이다(코레일 전광판과 같다)
+  const here = a.stops === 0 && !a.plan && !a.parked, first = here && a.state !== '진입' ? [' 열차', '당역 도착'] : here || a.stops === 1 && a.state === '전역 출발' ? [' 열차', '전역 출발'] : ['', `${wait(a, now)} 도착 예정`];
   const x = d => 91 - d * 27.3, run = list.map(t => ({ t, d: spot(path, t) })).filter(r => r.d !== null).reverse();
   return `<div class="lcd w" style="--l:${color}"><div class="hd"><span>서울교통공사<small>Seoul Metro</small></span><strong${name(station).length > 6 ? ' class="long"' : ''}>${fold(station, 7)}<small>${esc(EN[name(station)] ?? '')}</small></strong><span>${next ? `${fold(next, 7)}역 방면<small>to ${esc(EN[name(next)] ?? '')}</small>` : ''}</span></div>
 <p class="a">${kind(a)}${to(a)}${first[0]}<br>${first[1]}</p><p class="b">${b ? `${kind(b)}${to(b)} ${wait(b, now)} 도착 예정` : ''}</p>
