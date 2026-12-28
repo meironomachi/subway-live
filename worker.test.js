@@ -6,7 +6,7 @@ import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
 import { nextTrains, directionOf, loopName, estimate, dayType, midnight, clock } from './public/tt.js';
 import { board, boards } from './public/board.js';
 import { sheet } from './public/led.js';
-import { road, spot, wide, pair } from './public/lcd.js';
+import { fold, road, spot, wide, pair } from './public/lcd.js';
 import { distance, dots9, stops3 } from './public/led9.js';
 import { findRoutes } from './public/route.js';
 import { when, where, rows, NOAPI } from './public/format.js';
@@ -199,4 +199,10 @@ test('서울교통공사 화면: 앞의 세 역, 순환선과 응암, 열차 자
     const tt = TT.get(l), b = boards(tt, l, k, [], now, now, true); for (const s of b) s.dir = s[0].dir; assert.ok(b.length, k);
     const html = l < 4 ? b.map(s => wide(tt, l, k, s, now, '#000', {})).join('') : pair(tt, l, k, b, now, '#000'); assert.ok(!/undefined|NaN|null/.test(html), k);
   }
+});
+test('긴 역명은 줄을 바꾼다', () => {
+  assert.equal(fold('디지털미디어시티'), '디지털<br>미디어시티'); assert.equal(fold('광명사거리'), '광명사거리'); assert.equal(fold('구로디지털단지', 7), '구로<br>디지털단지');
+  for (const [k, v] of Object.entries(DATA.stations)) if (k.length > 5 && !k.includes('|') && v.some(([l, op]) => l < 8 && op === 'sm')) assert.match(fold(k), /<br>/, k);
+  const now = at('2026-12-28T12:00'), a = [{ line: 6, dir: '하행', dest: '석남', way: '', kind: '', state: '전역 출발', msg: '', at: '광명사거리', stops: 1, eta: now + 90e3 }]; a.dir = '1'; a.down = true;
+  assert.match(pair(TT.get(6), 6, '천왕', [a], now, '#000'), /class="p long"><b>광명사거리<\/b> <i>출발/);
 });
