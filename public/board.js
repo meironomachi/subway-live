@@ -3,7 +3,7 @@ import { fillPlan } from './led.js';
 import { rows } from './format.js';
 import { LOOP, nextTrains, directionOf, estimate, loopName, loopStops, nextHalt } from './tt.js';
 const MIN = 60e3;
-export function usable(tt, line, station, trains, asked) {
+function usable(tt, line, station, trains, asked) {
   // 응암은 한 바퀴 도는 시작이자 끝이라 방향이 실시간 자료와 다르다. 상행은 역촌으로 돌고, 하행은 돌고 나와 새절로 간다
   if (line === 5 && station === LOOP[5]) trains = trains.map(t => ({ ...t, way: t.dir === '상행' ? '역촌방면' : '새절방면', dest: t.dest === '응암' ? '응암순환' : t.dest }));
   if (line === 1) trains = trains.map(t => t.line === 1 ? loopStops(tt, station, t) : t);

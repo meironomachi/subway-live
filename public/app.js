@@ -1,6 +1,6 @@
 import { NOAPI, when, where, rows, length } from './format.js';
 import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
-import { board, boards, usable } from './board.js';
+import { board, boards } from './board.js';
 import { paint, say } from './led.js';
 import { drive, wide, pair } from './lcd.js';
 import { trainLink } from './train.js';
@@ -100,8 +100,9 @@ function express(now) {
     const mine = near; near.at = Date.now();
     Promise.all(ss.map(async side => { try { const r = await fetch('/api/arrivals?station=' + encodeURIComponent(side)); return r.ok ? { side, at: Date.now(), trains: (await r.json()).trains } : null; } catch { return null; } })).then(g => { if (near !== mine) return; mine.got = g.filter(Boolean); if (cur === k) render(); });
   }
-  const seen = new Set(); // 같은 열차가 두 역에 다 나오면 하나만
-  return near.got.flatMap(({ side, at, trains }) => passing(tt, k, side, usable(tt, 8, side, trains, at + skew).map(t => ({ ...t, w: directionOf(tt, 8, side, t) })), now)).filter(t => !seen.has(t.no + t.w) && seen.add(t.no + t.w));
+  // 실시간 자료가 끊긴 때는 boards가 시각표로 채운 급행을 쓴다
+  const all = near.got.flatMap(({ side, at, trains }) => passing(tt, k, side, boards(tt, 8, side, trains, now, at + skew, true).flat().map(t => ({ ...t, w: t.plan ? t.dir : directionOf(tt, 8, side, t) })), now));
+  return all.filter((t, i) => !all.slice(0, i).some(a => a.w === t.w && (a.no && t.no ? a.no === t.no : Math.abs(a.eta - t.eta) < 150e3))); // 같은 열차가 두 역에 다 나오면 하나만
 }
 async function load() {
   if (!cur) return; const k = cur, my = ++seq; asked = Date.now();

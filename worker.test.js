@@ -233,3 +233,8 @@ test('9호선 추월: 급행 그림이 일반 뒤에서 나와 겹치는 동안 
   const f = [140, 60, 40, 0].map(s => { const [a, b] = [icons(tt, 1, '고속터미널', [tr('', '1', 70), tr('급행', '2', s)], now)].map(l => [l.find(x => !x.fast), l.find(x => x.fast)])[0]; return [b ? b.d - a.d : 9, !!b?.over]; });
   assert.ok(f[0][0] > 0 && f[3][0] < 0, JSON.stringify(f)); assert.ok(f.some(x => x[1]) && !f[3][1], JSON.stringify(f));
 });
+test('9호선 실시간 자료가 끊기면 시각표의 급행이 지나간다', () => {
+  const tt = TT.get(8); let n = 0;
+  for (let m = 0; m < 60; m += 5) { const now = at('2026-12-28T17:30') + m * 60e3; for (const side of sides(tt, '사평')) n += passing(tt, '사평', side, boards(tt, 8, side, [], now, now, true).flat().map(t => ({ ...t, w: t.dir })), now).filter(t => t.eta >= now && t.stops > 0).length; }
+  assert.ok(n > 20, String(n));
+});
