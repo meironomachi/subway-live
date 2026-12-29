@@ -8,7 +8,7 @@ import { board, boards } from './public/board.js';
 import { sheet, say } from './public/led.js';
 import { trainLink } from './public/train.js';
 import { fold, road, spot, wide, pair } from './public/lcd.js';
-import { LRT, lrt } from './public/lrt.js';
+import { LRT, lrt, gtx } from './public/lrt.js';
 import { glide, leaving } from './public/glide.js';
 import { distance, dots9, icons, passing, sides, stops3 } from './public/led9.js';
 import { findRoutes } from './public/route.js';
@@ -241,12 +241,18 @@ test('9호선 실시간 자료가 끊기면 시각표의 급행이 지나간다'
 });
 test('경전철·인천 2호선 승강장 화면: 방향마다 채워지고 빈 값이 새지 않는다', () => {
   const now = at('2026-12-29T14:05');
-  for (const l of LRT) for (const [k, ls] of Object.entries(DATA.stations)) if (ls.some(a => a[0] === l)) {
+  for (const l of LRT) if (l !== 16) for (const [k, ls] of Object.entries(DATA.stations)) if (ls.some(a => a[0] === l)) {
     const tt = TT.get(l), sheets = boards(tt, l, k, [], now, now, true); sheets.forEach(s => { s.dir = s[0].dir; });
-    const h = lrt(l, tt, k, sheets, now); assert.ok(sheets.length >= 1, k); assert.doesNotMatch(h, /undefined|NaN|null/, k); assert.equal((h.match(/class="rail"/g) ?? []).length, sheets.length, k);
+    const h = lrt(l, tt, k, sheets, now); assert.ok(sheets.length >= 1, k); assert.doesNotMatch(h, /undefined|NaN|null/, k); assert.equal((h.match(/class="rail"/g) ?? []).length, l === 13 ? 1 : sheets.length, k);
   }
   const t = { line: 21, dir: '0', dest: '북한산우이', at: '가오리', stops: 2, state: '', eta: now + 2e5, no: '1003', kind: '' }, h = lrt(21, TT.get(21), '솔밭공원', [Object.assign([t], { dir: '0' })], now);
   assert.match(h, /도선사입구/); assert.match(h, /data-d="2"[^>]*><i>1003</);
+});
+test('GTX-A 화면: 실시간 위치만으로 두 구간을 채우고, 떠난 열차는 뺀다', () => {
+  const T = (dir, dest, at, state, no) => ({ line: 16, dir, dest, at, state, no, stops: 0, eta: null, kind: '' });
+  const [out, end] = gtx('수서', [T('상행', '수서', '수서', '도착', '0082'), T('상행', '수서', '수서', '진입', '0084'), T('상행', '수서', '동탄', '', '0086'), T('하행', '동탄', '수서', '도착', '0085'), T('하행', '동탄', '수서', '출발', '0083')]);
+  assert.deepEqual(out.map(t => t.no), ['0085']); assert.deepEqual(end.map(t => [t.no, t.dest, t.stops]), [['0084', '당역종착', 0], ['0086', '당역종착', 3]]); assert.deepEqual(end.path, ['수서', '성남', '구성', '동탄']);
+  assert.deepEqual(gtx('대곡', [T('하행', '동탄', '수서', '도착', '1')]), []); assert.match(lrt(16, null, '수서', [end], 0), /당&emsp;역/);
 });
 test('전광판의 당역종착: 이 역에서 끝나는 열차도 제 방향에 끼어 나온다', () => {
   const now = at('2026-12-29T14:05'), base = { line: 0, way: '', state: '', msg: '', last: false, kind: '' };

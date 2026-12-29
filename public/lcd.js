@@ -9,7 +9,7 @@ export const fold = (k, from = 6) => { const n = name(k), m = n.length >= from &
 export function road(tt, line, station, dir, t, far = 3) {
   const me = tt.n.indexOf(station), at = tt.n.indexOf(t?.at), dest = tt.n.indexOf(t?.dest); let best = null;
   for (const p of tt.t) {
-    if (p.k === '급행') continue;
+    if (p.k) continue;
     const ring = line === 1 && p.s.length > 9 && p.s[0] === p.s.at(-1), s = ring ? p.s.slice(0, -1) : p.s, n = s.length;
     s.forEach((x, i) => {
       if (x !== me || !ring && i === n - 1) return;
