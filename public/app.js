@@ -76,10 +76,11 @@ function shownTrains(l, now) {
   if (!trains && !note && !NOAPI.includes(l)) return [];
   return board(tt, l, cur, trains ?? [], now, asked + skew);
 }
-// 전광판. 넓은 화면에서는 오른쪽에 이 역의 모든 노선을, 좁은 화면에서는 도착 목록 아래에 고른 노선만 띄운다
-const boardsBox = $('boards'), WIDE = matchMedia('(min-width:1000px)'), blocks = new Map(); let font = null, ledTimer = 0, shownHead = '', shownMain = '', opened = 0, pending = false;
+// 전광판. 넓은 화면에서는 오른쪽에 이 역의 모든 노선을, 좁은 화면에서는 전광판 단추를 켰을 때 도착 목록 대신 고른 노선만 띄운다
+const boardsBox = $('boards'), WIDE = matchMedia('(min-width:1000px)'), blocks = new Map(); let led = localStorage.getItem('led') === '1', font = null, ledTimer = 0, shownHead = '', shownMain = '', opened = 0, pending = false;
 const dock = () => (WIDE.matches ? document.body : info).append(boardsBox); dock(); WIDE.onchange = () => { dock(); if (cur) render(); };
 const getFont = () => { if (font === null) { font = 0; Promise.all(['led.json', 'led9.json', 'en.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
+$('rows').onclick = e => { if (!e.target.closest('.ledb')) return; led = !led; try { localStorage.setItem('led', led ? '1' : '0'); } catch {} render(); };
 function light() {
   clearTimeout(ledTimer); if (boardsBox.hidden) return; if (ptr.size && moved > 6) { ledTimer = setTimeout(light, 120); return; } let runs = false; const n = Date.now() + skew;
   for (const b of blocks.values()) for (const [i, cv] of [...b.el.querySelectorAll('canvas.led')].entries()) { const s = b.sheets[i]; if (s) runs = (s.w === undefined ? paint(cv, font[0], s, n) : paint9(cv, font[0], font[1], TT.get(8), s.w, b.k, s, n)) || runs; }
@@ -102,7 +103,7 @@ function oneBoard([l, op], now) {
   return { sheets, html };
 }
 function renderBoards(now, l) {
-  const ls = DATA.stations[cur], mine = DEMO ? [] : ls.filter(a => hasBoard(a) && (WIDE.matches || a[0] === l)).sort((a, b) => (b[0] === l) - (a[0] === l)); // 고른 노선을 맨 위에
+  const ls = DATA.stations[cur], mine = DEMO || !WIDE.matches && !led ? [] : ls.filter(a => hasBoard(a) && (WIDE.matches || a[0] === l)).sort((a, b) => (b[0] === l) - (a[0] === l)); // 고른 노선을 맨 위에
   const f = mine.length ? getFont() : 1; pending = Date.now() - opened < 4e3 && mine.some(([k]) => !f || !NOAPI.includes(k) && !trains && !note || k !== 16 && !TT.get(k));
   boardsBox.classList.toggle('old', pending); if (pending) return; // 새 역의 자료를 받는 동안은 앞 역의 전광판을 흐리게 남겨 둔다
   const got = f ? mine.filter(([k]) => NOAPI.includes(k) || trains || note).map(a => [a, oneBoard(a, now)]).filter(a => a[1]) : [];
@@ -113,7 +114,7 @@ function renderBoards(now, l) {
     const all = `${WIDE.matches && ls.length > 1 ? `<h3><i></i>${esc(DATA.lines[k][0])}</h3>` : ''}${html}`; if (b.html !== all) { b.html = all; b.el.innerHTML = all; }
     if (boardsBox.children[i] !== b.el) boardsBox.insertBefore(b.el, boardsBox.children[i] ?? null);
   });
-  boardsBox.hidden = !got.length; if (got.length) light();
+  boardsBox.hidden = !got.length; info.classList.toggle('lit', !!got.length && !WIDE.matches); if (got.length) light();
 }
 function render() {
   if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
@@ -126,8 +127,9 @@ function render() {
   const body = g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p${wait ? ' class="wait"' : ''}>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
   // 제목 줄은 바뀔 때만 다시 그린다. 매초 다시 그리면 누르는 사이에 단추가 사라진다
-  const rail = trainLink(cur), head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span><div class="go">${rail ? `<a href="${rail}">기차</a>` : ''}</div></h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
+  const rail = trainLink(cur), head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span><div class="go">${rail ? `<a href="${rail}">기차</a>` : ''}${hasBoard([l, op]) ? '<button class="ledb">전광판</button>' : ''}</div></h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
   if (shownHead !== head) { shownHead = head; $('rows').innerHTML = head; shownMain = ''; }
+  $('rows').querySelector('.ledb')?.setAttribute('aria-pressed', led);
   if (shownMain !== main) { shownMain = main; $('body').innerHTML = main; }
   renderBoards(now, l); ease();
   $('when').className = DEMO ? 'demo' : '';
