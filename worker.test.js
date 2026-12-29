@@ -252,7 +252,7 @@ test('GTX-A 화면: 실시간 위치만으로 두 구간을 채우고, 떠난 �
   const T = (dir, dest, at, state, no) => ({ line: 16, dir, dest, at, state, no, stops: 0, eta: null, kind: '' });
   const [out, end] = gtx('수서', [T('상행', '수서', '수서', '도착', '0082'), T('상행', '수서', '수서', '진입', '0084'), T('상행', '수서', '동탄', '', '0086'), T('하행', '동탄', '수서', '도착', '0085'), T('하행', '동탄', '수서', '출발', '0083')]);
   assert.deepEqual(out.map(t => t.no), ['0085']); assert.deepEqual(end.map(t => [t.no, t.dest, t.stops]), [['0084', '당역종착', 0], ['0086', '당역종착', 3]]); assert.deepEqual(end.path, ['수서', '성남', '구성', '동탄']);
-  assert.deepEqual(gtx('대곡', [T('하행', '동탄', '수서', '도착', '1')]), []); assert.match(lrt(16, null, '수서', [end], 0), /당&emsp;역/);
+  assert.deepEqual(gtx('대곡', [T('하행', '동탄', '수서', '도착', '1')]), []); const h = lrt(16, null, '수서', [end], 0); assert.match(h, /성&emsp;남<\/span><i>출발/); assert.doesNotMatch(h, /진입/);
 });
 test('전광판의 당역종착: 이 역에서 끝나는 열차도 제 방향에 끼어 나온다', () => {
   const now = at('2026-12-29T14:05'), base = { line: 0, way: '', state: '', msg: '', last: false, kind: '' };

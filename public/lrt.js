@@ -38,18 +38,20 @@ const dx = (tt, station, s, now) => {
 };
 // 공항철도. 두 방향이 한 장이고, 서울역 쪽 열차는 왼쪽에서, 인천공항 쪽 열차는 오른쪽에서 온다
 const AREX = { 서울: ['A01', 'Seoul'], 공덕: ['A02', 'Gongdeok'], 홍대입구: ['A03', 'Hongik Univ.'], 디지털미디어시티: ['A04', 'Digital Media City'], 마곡나루: ['A042', 'Magongnaru'], 김포공항: ['A05', "Gimpo Int'l Airport"], 계양: ['A06', 'Gyeyang'], 검암: ['A07', 'Geomam'], 청라국제도시: ['A071', "Cheongna Int'l City"], 영종: ['A072', 'Yeongjong'], 운서: ['A08', 'Unseo'], 공항화물청사: ['A09', 'Airport Cargo Terminal'], 인천공항1터미널: ['A10', 'Airport Terminal 1'], 인천공항2터미널: ['A11', 'Airport Terminal 2'] };
+// 어느 역에 닿았는지, 떠났는지. '진입'은 실물 문구에 없으므로 아직 그 앞 역 출발로 본다
+const seat = (path, at, state, none = '') => { const i = path.indexOf(at), s = state.match(/(도착|출발|진입)$/)?.[0]; return s !== '진입' ? [at, s ?? none] : i >= 0 && path[i + 1] ? [path[i + 1], '출발'] : [at, '도착']; };
 const T12 = s => s.replace(/^인천공항(\d)터미널$/, '인천공항T$1'), arn = s => s === '서울' ? '서울역' : T12(s);
 const T2L = s => ({ 디지털미디어시티: '디지털<br>미디어시티', 공항화물청사: '공항화물<br>청사', 인천공항1터미널: '인천공항<br>T1', 인천공항2터미널: '인천공항<br>T2' })[s] ?? esc(arn(s)); // 긴 이름은 줄을 바꾼다
 const ax = (tt, station, sheets, now) => {
   const sides = ['0', '1'].map((dir, i) => ({ dir, m: i ? 19.5 : -19.5, list: Object.assign([...sheets.find(s => s.dir === dir) ?? []], { dir }) }));
-  const half = ({ list: [t] }) => {
-    if (!t) return '<section></section>'; const here = t.stops === 0 && !t.plan && !t.parked, place = here ? station : t.at, st = here ? (t.state === '진입' ? '진입' : '도착') : /(출발|진입)$/.test(t.state) ? t.state.slice(-2) : '도착', n = arn(name(place || ''));
+  const half = ({ dir, list: [t] }) => {
+    if (!t) return '<section></section>'; const here = t.stops === 0 && !t.plan && !t.parked, { path } = road(tt, 13, station, dir, t, 12), [place, st] = seat(path, here ? station : t.at, t.state, '도착'), n = arn(name(place || ''));
     return `<section><b${n.length > 6 ? ' class="xl"' : n.length > 5 ? ' class="lg"' : ''}>${place && (here || t.stops) ? airy(n) : ''}</b><i>${place && (here || t.stops) ? st : ''}</i>${here || t.eta === null ? '' : `<p><strong>${Math.max(1, Math.round((t.eta - now) / 60e3))}</strong><span>분후<br>도착예정</span></p>`}</section>`;
   };
   const line = sides.map(({ dir, m, list }) => {
     const { path } = road(tt, 13, station, dir, list[0], 2);
     return path.slice(1).map((n, j) => { const s = name(n); return n ? `<span style="left:${50 + m * (j + 1)}%"><u>${AREX[s]?.[0] ?? ''}</u>${m > 0 ? '◀'.repeat(j + 1) + ' ' : ''}${T2L(s)}${m < 0 ? ' ' + '▶'.repeat(j + 1) : ''}<small>${esc(AREX[s]?.[1] ?? '')}</small></span>` : ''; }).join('')
-      + list.map(t => [t, spot(path, t)]).filter((a, i, all) => a[1] !== null && a[1] <= 2 && all.findIndex(b => b[1] !== null && Math.abs(b[1] - a[1]) < .25) === i).reverse().map(([t, d]) => slot(`13|${station}|${dir}`, t, d, 50, m, `<b>${t.end ? '당역종착' : esc(arn(t.dest)) + '행'}</b><i></i>`)).join('');
+      + list.map(t => [t, spot(path, t)]).filter((a, i, all) => a[1] !== null && a[1] <= 2 && all.findIndex(b => b[1] !== null && Math.abs(b[1] - a[1]) < .75) === i).reverse().map(([t, d]) => slot(`13|${station}|${dir}`, t, d, 50, m, `<b>${t.end ? '당역종착' : esc(arn(t.dest)) + '행'}</b><i></i>`)).join('');
   }).join('');
   const me = name(station);
   return `<div class="lcd lrt ax"><div class="in2"><h4>서울역 <small>방면</small><span>To Seoul</span></h4><div class="mid"><em>A'REX</em><time>${hm(now)}<small>${day(now)}</small></time></div><h4>인천공항 <small>방면</small><span>To Incheon Int'l Airport</span></h4>${half(sides[0])}${half(sides[1])}</div><div class="rail">${line}<strong${arn(me).length > 3 ? ' class="lg"' : ''}>${me === '청라국제도시' ? '청라<br>국제도시' : T2L(me)}<small>${esc(AREX[me]?.[1] ?? '')}</small></strong></div></div>`;
@@ -69,6 +71,6 @@ export function gtx(station, trains) {
 }
 const gx = (station, s) => {
   const x = d => 89 - d * 26;
-  return `<div class="lcd lrt gx"><em>GTX</em>${[0, 1].map(i => { const t = s[i]; if (!t) return '<p></p>'; const st = t.state.match(/(도착|출발|진입)$/)?.[0] ?? ''; return `<p><b>${esc(bound(t.dest))}</b><span>${t.stops ? airy(name(t.at)) : airy('당역')}</span><i>${st}</i></p>`; }).join('')}<div class="rail">${s.path.map((n, d) => n ? `<span style="left:${x(d)}%">${esc(n)}</span>` : '').join('')}${s.map(t => [t, spot(s.path, { ...t, at: name(t.at) })]).filter(a => a[1] !== null).reverse().map(([t, d]) => slot(`16|${station}|${s.dir}`, t, d, 89, -26, `<b>${esc(t.no || '')}</b><i>${esc(t.end ? name(station) : t.dest)}행</i>`)).join('')}</div></div>`;
+  return `<div class="lcd lrt gx"><em>GTX</em>${[0, 1].map(i => { const t = s[i]; if (!t) return '<p></p>'; const [at, st] = seat(s.path, name(t.at), t.state); return `<p><b>${esc(bound(t.dest))}</b><span>${airy(at === s.path[0] ? '당역' : at)}</span><i>${st}</i></p>`; }).join('')}<div class="rail">${s.path.map((n, d) => n ? `<span style="left:${x(d)}%">${esc(n)}</span>` : '').join('')}${s.map(t => [t, spot(s.path, { ...t, at: name(t.at) })]).filter(a => a[1] !== null).reverse().map(([t, d]) => slot(`16|${station}|${s.dir}`, t, d, 89, -26, `<b>${esc(t.no || '')}</b><i>${esc(t.end ? name(station) : t.dest)}행</i>`)).join('')}</div></div>`;
 };
 export const lrt = (l, tt, station, sheets, now) => l === 18 ? ic(tt, station, sheets, now) : l === 13 ? ax(tt, station, sheets, now) : l === 16 ? sheets.map(s => gx(station, s)).join('') : sheets.map(s => ({ 12: dx, 17: i1, 21: ui, 22: sl, 23: gp })[l](tt, station, s, now)).join('');
