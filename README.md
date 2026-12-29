@@ -40,7 +40,7 @@
 
 ## 전광판 보기
 모양과 문구는 승강장 사진과, 현지 사진을 보고 만든 [전광판 시뮬레이터](https://r113.sakura.ne.jp/p/hasshahyo/korea-korail-metropolitan/index.html)에 적힌 실물 문구를 참고했다(코드는 가져오지 않음).
-코레일이 운영하는 역에서는 도착 정보를 승강장 전광판 모양으로 볼 수 있다(`public/led.js`). 점 글꼴 `public/led.json`은 Neo둥근모(OFL 1.1, npm `@kfonts/neodgm`)를 `tools/build_led.py`로 찍은 것이다. 9호선은 대합실 전광판 모양이고(`public/led9.js`), 큰 글자 `public/led9.json`은 Pretendard를 `tools/build_led9.py`로 찍은 것이다.
+전광판은 따로 누르지 않아도 나온다. 너비 1000px부터는 오른쪽에 그 역의 모든 노선을, 그보다 좁으면 도착 목록 아래에 고른 노선만 띄운다. 코레일이 운영하는 역은 승강장 전광판 모양이다(`public/led.js`). 점 글꼴 `public/led.json`은 Neo둥근모(OFL 1.1, npm `@kfonts/neodgm`)를 `tools/build_led.py`로 찍은 것이다. 9호선은 대합실 전광판 모양이고(`public/led9.js`), 큰 글자 `public/led9.json`은 Pretendard를 `tools/build_led9.py`로 찍은 것이다.
 서울교통공사 역은 승강장 화면 모양이다(`public/lcd.js`). 1~4호선은 방향마다 한 장, 5~8호선은 두 방향이 한 장이고, 로마자 역명 `public/en.json`은 `tools/build_en.mjs`로 만든다.
 우이신설선·신림선·김포골드라인·인천 2호선은 노선마다 다른 승강장 화면이다(`public/lrt.js`). 배치와 색은 [2427junction](https://2427junction.com/koreaseoultop.html)의 현장 사진을 보고 새로 그렸다(사진은 쓰지 않음). 신림선 오른쪽 칸은 실물에서 홍보 영상이 나오는 자리라 도착 안내로 바꿨고, 사진에 없는 부분(번호 없는 열차 그림, 'N분 후')은 어림이다. 인천 1호선(시간표 기준)은 [인천교통공사 보도자료](https://www.ictr.or.kr/main/bbs/bbsMsgDetail.do?bcd=report&msg_seq=2838)의 사진을 보고 그렸고, '방금 출발' 말고 다른 문장은 어림이다. 신분당선·공항철도·GTX-A도 현장 사진을 보고 새로 그렸다(사진은 쓰지 않음). 신분당선은 한글과 영문을 6초마다 번갈아 띄운다. GTX-A는 시간표가 없어 실시간 위치만 쓰고, 종점에서도 '당역종착'을 띄운다(실물과 같다). 의정부·용인과 서해선 남쪽 구간은 실물 자료를 찾지 못해 만들지 않았다.
 
