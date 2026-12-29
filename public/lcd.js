@@ -29,7 +29,8 @@ export function spot(path, t) {
   const d = t.stops === 0 ? 0 : path.indexOf(t.at); return d < 0 ? null : d > 0 && /출발$/.test(t.state) ? d - .3 : d;
 }
 // 열차 그림. 가로 자리는 b + m × 남은 역 수(%)
-const car = (key, t, d, b, m) => `<div class="car" data-k="${esc(`${key}|${id(t)}`)}" data-d="${d}" data-b="${b}" data-m="${m}" style="left:${b + m * d}%">${tag(t)}</div>`;
+export const slot = (key, t, d, b, m, html) => `<div class="car" data-k="${esc(`${key}|${id(t)}`)}" data-d="${d}" data-b="${b}" data-m="${m}" style="left:${b + m * d}%">${html}</div>`;
+const car = (key, t, d, b, m) => slot(key, t, d, b, m, tag(t));
 // 그림을 제자리로 천천히 옮긴다. 아직 움직이는 것이 있으면 true
 export function drive(root, now) { let run = false; for (const c of root.querySelectorAll('.car')) { const to = +c.dataset.d, d = glide(c.dataset.k, to, now, to === 0 ? .12 : .06); c.style.left = `${+c.dataset.b + c.dataset.m * d}%`; if (Math.abs(d - to) > .001) run = true; } return run; }
 const tag = t => `<b>${esc(bound(t.dest))}</b><i>${esc(t.no || (t.kind || '일반'))}</i>`;

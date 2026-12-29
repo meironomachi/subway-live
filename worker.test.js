@@ -8,6 +8,7 @@ import { board, boards } from './public/board.js';
 import { sheet } from './public/led.js';
 import { trainLink } from './public/train.js';
 import { fold, road, spot, wide, pair } from './public/lcd.js';
+import { LRT, lrt } from './public/lrt.js';
 import { glide, leaving } from './public/glide.js';
 import { distance, dots9, icons, passing, sides, stops3 } from './public/led9.js';
 import { findRoutes } from './public/route.js';
@@ -237,4 +238,13 @@ test('9호선 실시간 자료가 끊기면 시각표의 급행이 지나간다'
   const tt = TT.get(8); let n = 0;
   for (let m = 0; m < 60; m += 5) { const now = at('2026-12-28T17:30') + m * 60e3; for (const side of sides(tt, '사평')) n += passing(tt, '사평', side, boards(tt, 8, side, [], now, now, true).flat().map(t => ({ ...t, w: t.dir })), now).filter(t => t.eta >= now && t.stops > 0).length; }
   assert.ok(n > 20, String(n));
+});
+test('경전철·인천 2호선 승강장 화면: 방향마다 채워지고 빈 값이 새지 않는다', () => {
+  const now = at('2026-12-29T14:05');
+  for (const l of LRT) for (const [k, ls] of Object.entries(DATA.stations)) if (ls.some(a => a[0] === l)) {
+    const tt = TT.get(l), sheets = boards(tt, l, k, [], now, now, true); sheets.forEach(s => { s.dir = s[0].dir; });
+    const h = lrt(l, tt, k, sheets, now); assert.ok(sheets.length >= 1, k); assert.doesNotMatch(h, /undefined|NaN|null/, k); assert.equal((h.match(/class="rail"/g) ?? []).length, sheets.length, k);
+  }
+  const t = { line: 21, dir: '0', dest: '북한산우이', at: '가오리', stops: 2, state: '', eta: now + 2e5, no: '1003', kind: '' }, h = lrt(21, TT.get(21), '솔밭공원', [Object.assign([t], { dir: '0' })], now);
+  assert.match(h, /도선사입구/); assert.match(h, /data-d="2"[^>]*><i>1003</);
 });
