@@ -136,11 +136,20 @@ for n in names:
 ov=lambda a,b:max(0,min(a[2],b[2])+4-max(a[0],b[0]))*max(0,min(a[3],b[3])+.5-max(a[1],b[1]))
 nb={n:[m for m in names if m!=n and math.dist(pos[n],pos[m])<190] for n in names}
 best=None
+# 자리가 그대로인 역은 지금 map.svg 의 이름 자리를 지킨다(역을 옮길 때 다른 이름까지 바뀌지 않게)
+old=open(f'{OUT}/map.svg').read(); fix={}
+opos={m[3]:(float(m[1]),float(m[2])) for m in re.finditer(r'<circle[^>]* cx="([^"]*)" cy="([^"]*)"[^>]*data-k="([^"]*)"',old)}
+for m in re.finditer(r'<text[^>]* x="([^"]*)" y="([^"]*)" text-anchor="(\w+)" data-k="([^"]*)"',old):
+    n=m[4]
+    if n in pos and n in opos and math.dist(pos[n],opos[n])<.2:
+        k=next((k for k in range(10) if C[n][k][1][2]==m[3] and math.dist(C[n][k][1][:2],(float(m[1]),float(m[2])))<.2),None)
+        if k is not None: fix[n]=k
 for tr in range(12):
-    ch={n:min(range(10),key=lambda k:C[n][k][2]+random.random()*tr) for n in names}
+    ch={n:fix[n] if n in fix else min(range(10),key=lambda k:C[n][k][2]+random.random()*tr) for n in names}
     for _ in range(14):
         chg=0; random.shuffle(names)
         for n in names:
+            if n in fix: continue
             k=min(range(10),key=lambda k:C[n][k][2]+sum((8+o) for o in (ov(C[n][k][0],C[m][ch[m]][0]) for m in nb[n]) if o))
             chg+=k!=ch[n]; ch[n]=k
         if not chg: break
