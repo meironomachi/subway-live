@@ -10,5 +10,5 @@ def make(chars,w):
         d.text(((24*k-a)/2,21*k),c,255,font=F,anchor='ls');im=im.resize((w,24),Image.BOX);px=im.load()
         out[c]=''.join(f"{sum((1 if px[x,y]>118 else 0)<<(w-1-x) for x in range(w)):0{w//4}x}" for y in range(24))
     return out
-names=''.join(json.load(open(P+'tt/8.json'))['n'])
+names=''.join(json.load(open(P+'tt/8.json'))['n'])+'당역종착'
 json.dump({'L':make(names,24),'M':make('일반급행열차',20)},open(P+'led9.json','w'),ensure_ascii=False,separators=(',',':'))

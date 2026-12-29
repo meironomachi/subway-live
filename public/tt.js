@@ -12,12 +12,12 @@ export function timetable(l) {
   return files.get(l);
 }
 // 이 역에 다음으로 오는 열차를 방향마다 하나씩. 여기서 끝나는 열차와 표가 따로인 직통열차는 뺀다
-export function nextTrains(tt, line, station, now, at0 = now) { // at0: 열차 위치를 셀 시각
+export function nextTrains(tt, line, station, now, at0 = now, end = null) { // at0: 열차 위치를 셀 시각. end: 거꾸로 여기서 끝나는 열차를 찾을 때, 넣을 운행을 고르는 함수
   const at = tt.n.indexOf(station), best = new Map();
   tt.t.forEach(p => {
     if (p.e || p.k === '직통') return;
     p.s.forEach((s, i) => {
-      if (s !== at || i === p.s.length - 1) return;
+      if (s !== at || (i === p.s.length - 1) !== !!end || end && !end(p, i)) return;
       const next = tt.n[p.s[i + 1]], dir = LOOP[line] === station && line === 5 ? next : String(p.w);
       for (const off of [-1, 0, 1]) {
         const mid = midnight(now) + off * DAY;
@@ -76,7 +76,7 @@ export function loopName(tt, station, t, now) {
   }
   return best.end && best.d < 180e3 ? '성수' : /^[내외]선/.test(t.dir) ? t.dir.slice(0, 2) + '순환' : '순환';
 }
-export const bound = dest => /순환$/.test(dest) ? dest : dest + '행';
+export const bound = dest => /순환$|^당역종착$/.test(dest) ? dest : dest + '행';
 // 급행이 이 역 다음에 서는 역. 행선지가 같은 급행 가운데 지금과 가장 가까운 열차에서 찾는다
 export function nextHalt(tt, station, t, now) {
   const at = tt.n.indexOf(station); let best = null;

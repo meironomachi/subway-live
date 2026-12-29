@@ -5,7 +5,7 @@ import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
 import { nextTrains, directionOf, loopName, estimate, dayType, midnight, clock } from './public/tt.js';
 import { board, boards } from './public/board.js';
-import { sheet } from './public/led.js';
+import { sheet, say } from './public/led.js';
 import { trainLink } from './public/train.js';
 import { fold, road, spot, wide, pair } from './public/lcd.js';
 import { LRT, lrt } from './public/lrt.js';
@@ -247,4 +247,16 @@ test('경전철·인천 2호선 승강장 화면: 방향마다 채워지고 빈 
   }
   const t = { line: 21, dir: '0', dest: '북한산우이', at: '가오리', stops: 2, state: '', eta: now + 2e5, no: '1003', kind: '' }, h = lrt(21, TT.get(21), '솔밭공원', [Object.assign([t], { dir: '0' })], now);
   assert.match(h, /도선사입구/); assert.match(h, /data-d="2"[^>]*><i>1003</);
+});
+test('전광판의 당역종착: 이 역에서 끝나는 열차도 제 방향에 끼어 나온다', () => {
+  const now = at('2026-12-29T14:05'), base = { line: 0, way: '', state: '', msg: '', last: false, kind: '' };
+  const live = [{ ...base, dir: '하행', dest: '인천', at: '용산', stops: 4, eta: now + 6e5, no: '1' }, { ...base, dir: '하행', dest: '구로', at: '영등포', stops: 2, eta: now + 2e5, no: '2' }];
+  const [s] = boards(TT.get(0), 0, '구로', live, now, now, true).filter(b => b.some(t => !t.plan));
+  assert.deepEqual(s.slice(0, 2).map(t => t.dest), ['당역종착', '인천']); assert.match(say(s), /^당역종착 영등포/);
+  // 구일(인천 쪽)에서 오는 열차는 서울 쪽 전광판에만
+  for (const b of boards(TT.get(0), 0, '구로', [{ ...live[1], dir: '상행', at: '구일' }, ...live.slice(0, 1)], now, now, true)) if (b.some(t => t.dest === '인천')) assert.ok(b.every(t => !t.end));
+  // 시각표: 구래역에는 구래행이 당역종착으로 나온다. 순환역과 갈래 없는 역에는 없다
+  assert.ok(boards(TT.get(23), 23, '구래', [], now, now, true).some(b => b.some(t => t.end) && b.some(t => t.dest === '양촌')));
+  for (const [l, k] of [[1, '성수'], [5, '응암'], [23, '사우']]) assert.ok(boards(TT.get(l), l, k, [], now, now, true).every(b => b.every(t => !t.end)), k);
+  assert.ok(nextTrains(TT.get(23), 23, '구래', now).every(t => t.dest !== '구래'));
 });

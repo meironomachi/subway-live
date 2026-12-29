@@ -15,7 +15,7 @@ export function status(t) {
 }
 const right = s => { const w = Math.max(40, width(s)); return cell(s, W - w, w, R, w); }; // '도착'·'출발'도 '전 역'과 줄을 맞춘다
 // 행선지 뒤에 붙는 말. 1호선에서 영등포가 종점인 것은 광명에서 오는 네 칸짜리 셔틀뿐이고, 실물도 '영등포 4량'으로 적는다. ITX는 '춘천 8량'이다
-const itx = t => /^ITX/.test(t.kind), tail = t => itx(t) ? '8량' : t.kind || (t.line === 0 && t.dest === '영등포' ? '4량' : '행');
+const itx = t => /^ITX/.test(t.kind), tail = t => itx(t) ? '8량' : t.end ? '' : t.kind || (t.line === 0 && t.dest === '영등포' ? '4량' : '행');
 // 전광판 한 장(같은 방향 열차 셋까지)의 글자 배치. 열차가 바로 앞 역까지 오면 안내 글과 번갈아 보인다
 // 급행이면 다음에 서는 역도 알린다
 export function sheet(list, now, page = Math.floor(now / 4e3)) {
@@ -28,7 +28,7 @@ export function sheet(list, now, page = Math.floor(now / 4e3)) {
     const k = tail(t), c = t.kind && !itx(t) ? R : O, dest = [t.dest + ' ', O], top = line(0, [['이번열차 : ', G], dest, [k, c]]), comes = t.stops === 0;
     pages.push(comes ? [top, line(27, [['열차가 ', G], [t.state === '진입' ? '들어오고 ' : '도착하고 ', R], ['있습니다', G]])]
       : [top, line(18, [dest, [k + ' ', c], ['열차가', R]]), line(36, [['전역을 ', R], ['출발하였습니다', G]])]);
-    if (comes) pages.push([top, line(18, [['질서있게 ', O], ['승차하여', R]]), line(36, [['주시기 바랍니다', G]])]);
+    if (comes && !t.end) pages.push([top, line(18, [['질서있게 ', O], ['승차하여', R]]), line(36, [['주시기 바랍니다', G]])]);
     if (t.last) pages.push([top, line(18, [['이번열차는 오늘의', G]]), line(36, [['마지막 ', O], ['열차입니다', R]])]);
   }
   if (t?.kind && !itx(t) && t.halt) pages.push([line(0, [['이번열차 : ', G], [t.dest + ' ', O], [t.kind, G]]), line(18, [['다음에 ', O], ['정차하는 ', R], ['역은', G]]), line(36, [[t.halt, O, Math.max(48, width(t.halt))], [' 역입니다', G]])]);
@@ -54,7 +54,7 @@ export function dots(font, rows, now) {
   }
   return { out, runs };
 }
-export const say = list => list.map(t => `${t.dest}${tail(t) === '행' ? '행' : ' ' + tail(t)} ${status(t).join(' ').replace('전 역', '전역')}`).join(', ');
+export const say = list => list.map(t => `${t.dest}${tail(t) === '행' ? '행' : (' ' + tail(t)).trimEnd()} ${status(t).join(' ').replace('전 역', '전역')}`).join(', ');
 const M = 5; // 테두리 여백(점)
 const OFF = new Map();
 export function plot(cv, W, H, out) {
