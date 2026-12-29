@@ -22,15 +22,17 @@ html,body{height:100%;margin:0}
 body{overflow:hidden;background:#fff;color:var(--ink);font:15px/1.4 var(--ui)}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid #0052a4;outline-offset:2px}
-#stage{position:fixed;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#stage svg{display:block;width:100%;height:100%}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage svg{--p:50%;position:absolute;left:calc(-1*var(--p));top:calc(-1*var(--p));width:calc(100% + 2*var(--p));height:calc(100% + 2*var(--p));transform-origin:0 0;will-change:transform}@media(min-width:760px){#stage svg{--p:25%}}
+#clock{position:fixed;z-index:2;top:calc(4px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:0 7px;border-radius:7px;background:#ffffffd9;font:500 12px/17px MapPretendard,var(--ui);font-variant-numeric:tabular-nums;pointer-events:none}
+.l .wait{opacity:0;animation:late .2s .5s forwards}@keyframes late{to{opacity:1}}
 .rv{fill:none;stroke:#d5e5f0;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}
 .ln path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .st circle{fill:#fff;stroke-width:3.4}.st .x{stroke:var(--ink)}
 .lbl text{font-family:MapPretendard,Pretendard,var(--ui);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;fill:var(--ink);pointer-events:none}
 .lbl .r{font-size:10.5px;font-weight:500}.lbl .i{font-size:12.5px;font-weight:700}
 #pick{fill:none;stroke:var(--ink);stroke-width:3;pointer-events:none}
-#find{display:flex;flex-wrap:wrap;gap:0 8px;position:fixed;z-index:2;top:calc(12px + env(safe-area-inset-top));left:12px;width:min(340px,calc(100% - 24px))}
+#find{display:flex;flex-wrap:wrap;gap:0 8px;position:fixed;z-index:2;top:calc(25px + env(safe-area-inset-top));left:12px;width:min(340px,calc(100% - 24px))}
 #route{height:46px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;white-space:nowrap}
 #q{flex:1;min-width:0;height:46px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
 #hits{width:100%;list-style:none;margin:4px 0 0;padding:4px;background:#fff;border:1px solid var(--line);border-radius:10px;max-height:44vh;overflow:auto}
@@ -91,11 +93,12 @@ button,input{font:inherit;color:inherit}
 @keyframes lamp{50%{opacity:.1}}@media(prefers-reduced-motion:reduce){.soon i{animation:none}}
 .l td small{font-weight:500;font-size:13px;margin-left:5px}.l .last{color:#b3261e}
 .l p{margin:0;color:var(--mute);font-family:var(--ui)}
-@media(min-width:760px){#info,#way{left:12px;right:auto;bottom:12px;width:400px;max-height:calc(100dvh - 90px);border:1px solid var(--line);border-radius:10px}}
+@media(min-width:760px){#find{top:12px}#info,#way{left:12px;right:auto;bottom:12px;width:400px;max-height:calc(100dvh - 90px);border:1px solid var(--line);border-radius:10px}}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="수도권 전철 노선도. 역을 누르면 도착 정보가 나옵니다."></main>
+<time id="clock" aria-label="현재 시각"></time>
 <div id="find"><input id="q" type="search" placeholder="역 이름" aria-label="역 이름으로 찾기" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits"><button id="route">길찾기</button><ul id="hits" role="listbox" hidden></ul></div>
 <section id="info" aria-label="도착 정보" hidden><div id="bar"><span id="when" role="status"></span><button id="from">출발</button><button id="to">도착</button><button id="again">새로고침</button><button id="shut">닫기</button></div><div id="tabs" role="group" aria-label="노선 고르기"></div><div id="rows"></div></section>
 <section id="way" aria-label="길찾기" hidden><form id="wgo"><div><label>출발<input id="wf" list="names" autocomplete="off" enterkeyhint="search" placeholder="역 이름"></label><label>도착<input id="wt" list="names" autocomplete="off" enterkeyhint="search" placeholder="역 이름"></label><label>시각<input id="wd" type="datetime-local"></label></div><p><button type="button" id="wx">바꾸기</button><button type="button" id="wc">닫기</button><button>찾기</button></p></form><p id="wm" role="status"></p><div id="wr"></div><datalist id="names"></datalist></section>

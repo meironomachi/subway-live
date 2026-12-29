@@ -16,7 +16,24 @@ for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => {
 let svg, vb, all, DATA, pts = [], cur = null, trains = null, note = '', skew = 0, asked = 0, seq = 0;
 
 // ---- 지도 ----
-const draw = () => svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+// 움직이는 동안에는 화면보다 크게 그려 둔 그림을 옮기기만 하고(글자 수백 개를 매번 다시 그리면 끊긴다), 멈추면 한 번 또렷하게 다시 그린다
+const PAD = innerWidth < 760 ? .5 : .25; let drawn = null, frame = 0, rest = 0, flight = 0;
+function commit() { drawn = { ...vb }; svg.setAttribute('viewBox', `${vb.x - PAD * vb.w} ${vb.y - PAD * vb.h} ${vb.w * (1 + 2 * PAD)} ${vb.h * (1 + 2 * PAD)}`); svg.style.transform = ''; }
+function show() {
+  frame = 0; const o = drawn, k = o && o.w / vb.w, in1 = (a, b, o1, o2) => a >= o1 - PAD * o2 && a + b <= o1 + o2 * (1 + PAD);
+  if (!o || k > 4 || Math.abs(o.h / o.w - vb.h / vb.w) > 1e-4 || !in1(vb.x, vb.w, o.x, o.w) || !in1(vb.y, vb.h, o.y, o.h)) { commit(); return; }
+  const z = stage.clientWidth / vb.w; svg.style.transform = `translate(${PAD * stage.clientWidth + (o.x - PAD * o.w - vb.x) * z}px,${PAD * stage.clientHeight + (o.y - PAD * o.h - vb.y) * z}px) scale(${k})`;
+}
+const settle = () => { clearTimeout(rest); rest = setTimeout(() => { if (ptr.size || flight) settle(); else if (svg.style.transform) commit(); }, 220); };
+const draw = () => { frame ||= requestAnimationFrame(show); settle(); };
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const land = () => { cancelAnimationFrame(flight); flight = 0; };
+// 그 자리로 부드럽게 옮긴다. 아주 멀면 바로 간다
+function fly(x, y, w) {
+  land(); const a = { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2, w: vb.w }, t0 = performance.now(); if (calm.matches || !drawn || Math.hypot(x - a.x, y - a.y) > vb.w * 1.5) { look(x, y, w); return; }
+  const step = t => { const p = Math.min(1, Math.max(0, (t - t0) / 260)), q = 1 - (1 - p) ** 3; look(a.x + (x - a.x) * q, a.y + (y - a.y) * q, a.w + (w - a.w) * q); flight = p < 1 ? requestAnimationFrame(step) : 0; };
+  flight = requestAnimationFrame(step);
+}
 function clamp() { vb.x = Math.min(Math.max(vb.x, all[0] - vb.w / 2), all[0] + all[2] - vb.w / 2); vb.y = Math.min(Math.max(vb.y, all[1] - vb.h / 2), all[1] + all[3] - vb.h / 2); }
 function look(x, y, w) { const h = w * stage.clientHeight / stage.clientWidth; vb = { x: x - w / 2, y: y - h / 2, w, h }; clamp(); draw(); }
 function zoom(f, px, py) {
@@ -24,7 +41,7 @@ function zoom(f, px, py) {
   vb.x += vb.w * (1 - k) * px / stage.clientWidth; vb.y += vb.h * (1 - k) * py / stage.clientHeight; vb.w = w; vb.h *= k; clamp(); draw();
 }
 const ptr = new Map(); let moved = 0, pinch = null;
-stage.addEventListener('pointerdown', e => { if (!ptr.size) moved = 0; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinch = null; stage.setPointerCapture(e.pointerId); $('q').blur(); });
+stage.addEventListener('pointerdown', e => { land(); if (!ptr.size) moved = 0; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinch = null; stage.setPointerCapture(e.pointerId); $('q').blur(); });
 stage.addEventListener('pointermove', e => {
   const p = ptr.get(e.pointerId); if (!p || !svg) return;
   const s = vb.w / stage.clientWidth, dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.hypot(dx, dy);
@@ -42,7 +59,7 @@ stage.addEventListener('pointerup', e => {
   pinch = null;
 });
 stage.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); pinch = null; });
-stage.addEventListener('wheel', e => { e.preventDefault(); if (svg) zoom(Math.exp(e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
+stage.addEventListener('wheel', e => { e.preventDefault(); land(); if (svg) zoom(Math.exp(e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
 addEventListener('resize', () => svg && look(vb.x + vb.w / 2, vb.y + vb.h / 2, vb.w));
 
 // ---- 도착 정보 ----
@@ -62,7 +79,7 @@ function shownTrains(l, now) {
 // 코레일 역과 9호선에서 고를 수 있는 전광판 보기
 let led = localStorage.getItem('led') === '1', font = null, sheets = [], ledTimer = 0, shownHead = '', shownMain = '';
 const getFont = () => { if (font === null) { font = 0; Promise.all(['led.json', 'led9.json', 'en.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
-function light() { clearTimeout(ledTimer); let runs = false; for (const [i, cv] of [...document.querySelectorAll('canvas.led')].entries()) if (sheets[i]) { const s = sheets[i], n = Date.now() + skew; if (s.w === undefined) runs = paint(cv, font[0], s, n) || runs; else runs = paint9(cv, font[0], font[1], TT.get(8), s.w, cur, s, n) || runs; } runs = drive($('rows'), Date.now()) || runs; if (runs && !document.hidden) ledTimer = setTimeout(light, 70); }
+function light() { clearTimeout(ledTimer); if (ptr.size && moved > 6) { ledTimer = setTimeout(light, 120); return; } let runs = false; for (const [i, cv] of [...document.querySelectorAll('canvas.led')].entries()) if (sheets[i]) { const s = sheets[i], n = Date.now() + skew; if (s.w === undefined) runs = paint(cv, font[0], s, n) || runs; else runs = paint9(cv, font[0], font[1], TT.get(8), s.w, cur, s, n) || runs; } runs = drive($('rows'), Date.now()) || runs; if (runs && !document.hidden) ledTimer = setTimeout(light, 70); }
 $('rows').onclick = e => { if (!e.target.closest('.ledb')) return; led = !led; try { localStorage.setItem('led', led ? '1' : '0'); } catch {} render(); };
 function render() {
   if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
@@ -79,13 +96,14 @@ function render() {
   if (lit && l === 8) sheets = sheets.map(s => { const more = express(now).filter(t => t.w === String(s.w)); return more.length ? Object.assign([...s, ...more].sort((a, b) => (a.eta ?? now) - (b.eta ?? now)).slice(0, 4), { w: s.w }) : s; });
   if (metro) for (const s of sheets) { s.dir = s.d ?? directionOf(TT.get(l), l, cur, s[0]) ?? ''; s.down = s.some(t => t.dir === '하행') || s[0].plan && !sheets.some(x => x.some(t => t.dir === '하행')) && s === sheets.at(-1); if (l === 1) s.forEach((t, i) => { if (t.dest === '성수') s[i] = { ...t, dest: loopName(TT.get(1), cur, t, now) }; }); }
   const body = lit && tram && sheets.length ? lrt(l, TT.get(l), cur, sheets, now) : lit && metro && sheets.length ? l < 4 ? sheets.map(s => wide(TT.get(l), l, cur, s, now, DATA.lines[l][1], font[2])).join('') : pair(TT.get(l), l, cur, sheets, now, DATA.lines[l][1]) : lit && !sheets.length ? '<p>지금 다가오는 열차가 없습니다. 전광판을 끄면 다음 열차 시각을 볼 수 있습니다.</p>' : lit && l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(TT.get(8), s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : lit ? sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('') : g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
-    : `<p>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
+    : `<p${wait ? ' class="wait"' : ''}>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
   // 제목 줄은 바뀔 때만 다시 그린다. 매초 다시 그리면 누르는 사이에 단추가 사라진다
   const rail = trainLink(cur), head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span><div class="go">${rail ? `<a href="${rail}">기차</a>` : ''}${has ? '<button class="ledb">전광판</button>' : ''}</div></h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
   if (shownHead !== head) { shownHead = head; $('rows').innerHTML = head; shownMain = ''; }
   $('rows').querySelector('.ledb')?.setAttribute('aria-pressed', led);
   if (shownMain !== main) { shownMain = main; $('body').innerHTML = main; }
   if (lit) light();
+  ease();
   $('when').className = DEMO ? 'demo' : '';
   $('when').textContent = DEMO ? '예시입니다. 실제 운행 정보가 아닙니다.' : plan ? '시간표 기준' : g.length && isFinite(asked) ? new Date(asked).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' 기준' : '';
 }
@@ -106,6 +124,16 @@ function express(now) {
   const all = near.got.flatMap(({ side, at, trains }) => passing(tt, k, side, boards(tt, 8, side, trains, now, at + skew, true).flat().map(t => ({ ...t, w: t.plan ? t.dir : directionOf(tt, 8, side, t) })), now));
   return all.filter((t, i) => !all.slice(0, i).some(a => a.w === t.w && (a.no && t.no ? a.no === t.no : Math.abs(a.eta - t.eta) < 150e3))); // 같은 열차가 두 역에 다 나오면 하나만
 }
+// 안내 칸이 새 역으로 바뀔 때: 다 받을 때까지 높이를 그대로 두었다가, 새 내용에 맞춰 부드럽게 늘이거나 줄인다
+let held = 0, grow = null;
+function hold() { held = info.hidden ? 0 : info.getBoundingClientRect().height; info.style.minHeight = held ? held + 'px' : ''; }
+function ease() {
+  if (!held) return; const done = !$('body')?.querySelector('.wait'), t = { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' };
+  const from = grow?.playState === 'running' ? info.getBoundingClientRect().height : held; grow?.cancel(); grow = null; if (done) info.style.minHeight = '';
+  const to = info.getBoundingClientRect().height; held = done ? 0 : to; if (calm.matches) return;
+  if (Math.abs(to - from) > 1) grow = info.animate([{ height: from + 'px', minHeight: 0 }, { height: to + 'px', minHeight: 0 }], t);
+  if (done) $('body').animate([{ opacity: 0 }, { opacity: 1 }], t);
+}
 async function load() {
   if (!cur) return; const k = cur, my = ++seq; asked = Date.now();
   if (DEMO) { trains = demo(k); render(); return; }
@@ -124,19 +152,22 @@ function open(k, center) {
   const p = pts.find(p => p.k === k); if (!p) return;
   if (!way.hidden && !center) { pickWay(k); return; }
   shutWay();
-  if (k !== cur) { cur = k; line = DATA.stations[k][0][0]; trains = null; note = ''; $('rows').scrollTop = 0; info.scrollTop = 0; }
-  info.hidden = false; history.replaceState(null, '', location.pathname + location.search + '#' + encodeURIComponent(k)); document.title = `${full(k)} 실시간 전철`;
+  const first = info.hidden; if (k !== cur) { hold(); cur = k; line = DATA.stations[k][0][0]; trains = null; note = ''; $('rows').scrollTop = 0; info.scrollTop = 0; }
+  info.hidden = false; if (first && !calm.matches) info.animate([{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' }); history.replaceState(null, '', location.pathname + location.search + '#' + encodeURIComponent(k)); document.title = `${full(k)} 실시간 전철`;
   svg.querySelector('#pick')?.remove(); const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   for (const [a, v] of Object.entries({ id: 'pick', cx: p.x, cy: p.y, r: p.r + 5 })) c.setAttribute(a, v); svg.querySelector('.st').append(c);
   render(); load();
   // 고른 역이 안내 칸에 가리지 않게
   const wide = innerWidth >= 760, bottom = wide ? innerHeight : info.getBoundingClientRect().top, left = wide ? 424 : 0, s = vb.w / stage.clientWidth, X = (p.x - vb.x) / s, Y = (p.y - vb.y) / s;
-  if (center || Y > bottom - 40 || Y < 70 || X < left + 20 || X > innerWidth - 20) { const w = center ? Math.min(vb.w, Math.max(430, innerWidth * .8)) : vb.w, z = w / stage.clientWidth; look(p.x + (innerWidth / 2 - (left + innerWidth) / 2) * z, p.y + (innerHeight / 2 - (60 + bottom) / 2) * z, w); }
+  if (center || Y > bottom - 40 || Y < 70 || X < left + 20 || X > innerWidth - 20) { const w = center ? Math.min(vb.w, Math.max(430, innerWidth * .8)) : vb.w, z = w / stage.clientWidth; fly(p.x + (innerWidth / 2 - (left + innerWidth) / 2) * z, p.y + (innerHeight / 2 - (60 + bottom) / 2) * z, w); }
 }
-function shut() { cur = null; seq++; info.hidden = true; svg.querySelector('#pick')?.remove(); history.replaceState(null, '', location.pathname + location.search); document.title = '실시간 전철 노선도'; }
+function shut() { cur = null; seq++; held = 0; info.style.minHeight = ''; info.hidden = true; svg.querySelector('#pick')?.remove(); history.replaceState(null, '', location.pathname + location.search); document.title = '실시간 전철 노선도'; }
 $('from').onclick = () => openWay('wf'); $('to').onclick = () => openWay('wt'); $('shut').onclick = shut; $('again').onclick = load;
 setInterval(() => { if (!cur || document.hidden) return; if (!DEMO && Date.now() - asked >= EVERY && Date.now() - touched < IDLE) load(); else if (!getSelection().toString()) render(); }, 1000);
 document.addEventListener('visibilitychange', () => { touched = Date.now(); if (!document.hidden && cur && !DEMO && Date.now() - asked >= EVERY) load(); });
+
+// 맨 위 가운데의 현재 시각. 초가 바뀌는 때에 맞춰 고친다
+(function tick() { const n = Date.now() + skew; $('clock').textContent = new Date(n + 9 * 3600e3).toISOString().slice(11, 19); setTimeout(tick, 1005 - n % 1000); })();
 
 // ---- 길찾기 ----
 const way = $('way'), wf = $('wf'), wt = $('wt'); let routes = [], chosen = 0, xfer = null, wseq = 0;
@@ -197,7 +228,7 @@ function drawWay(r) {
   svg.querySelectorAll('.st circle,.lbl text').forEach(e => { if (on.has(e.dataset.k)) e.classList.add('on'); });
   const xs = all.map(p => p.x), ys = all.map(p => p.y), wide = innerWidth >= 760, left = wide ? 424 : 0, bottom = wide ? innerHeight : way.getBoundingClientRect().top;
   const W = innerWidth - left, H = Math.max(bottom - 70, 120), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), z = Math.max((x1 - x0 + 90) / W, (y1 - y0 + 60) / H, 300 / innerWidth);
-  look((x0 + x1) / 2 + (innerWidth / 2 - (left + innerWidth) / 2) * z, (y0 + y1) / 2 + (innerHeight / 2 - (70 + bottom) / 2) * z, z * innerWidth);
+  fly((x0 + x1) / 2 + (innerWidth / 2 - (left + innerWidth) / 2) * z, (y0 + y1) / 2 + (innerHeight / 2 - (70 + bottom) / 2) * z, z * innerWidth);
 }
 $('wgo').onsubmit = e => { e.preventDefault(); runWay(); };
 $('wd').onchange = () => { if (wf.value && wt.value) runWay(); };
@@ -222,7 +253,7 @@ addEventListener('keydown', e => { if (e.key !== 'Escape' || document.activeElem
 try {
   const get = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r; };
   const [m, d] = await Promise.all([get('map.svg').then(r => r.text()), get('stations.json').then(r => r.json())]);
-  DATA = d; stage.innerHTML = m; svg = stage.querySelector('svg'); all = svg.getAttribute('viewBox').split(' ').map(Number);
+  DATA = d; stage.innerHTML = m; svg = stage.querySelector('svg'); svg.style.setProperty('--p', PAD * 100 + '%'); all = svg.getAttribute('viewBox').split(' ').map(Number);
   pts = [...svg.querySelectorAll('.st circle')].map(c => ({ k: c.dataset.k, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r') }));
   for (const p of pts) NAMES.set(shown(p.k), p.k); $('names').innerHTML = pts.map(p => `<option value="${esc(shown(p.k))}">`).join('');
   for (const f of ['500 18px Namsan', '800 18px Namsan', '500 18px Korail', '800 18px Korail', '18px Jihacheol']) document.fonts.load(f, '가'); // 노선을 바꿀 때 글꼴이 늦게 바뀌지 않게
