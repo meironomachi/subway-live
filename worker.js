@@ -2,7 +2,7 @@
 import DATA from './public/stations.json' with { type: 'json' };
 
 const API = 'http://swopenapi.seoul.go.kr/api/subway';
-const CACHE_SEC = 25;
+const CACHE_SEC = 25, NEAR_SEC = 9; // 같은 답을 돌려쓰는 시간. 열차가 가까우면(near=1) 짧게 쓴다
 // API의 노선 번호 -> stations.json 의 노선 순번
 export const LINE = { 1001: 0, 1002: 1, 1003: 2, 1004: 3, 1005: 4, 1006: 5, 1007: 6, 1008: 7, 1009: 8, 1063: 9, 1067: 10, 1075: 11, 1077: 12, 1065: 13, 1093: 14, 1081: 15, 1032: 16, 1092: 21, 1094: 22 };
 // API가 노선도와 다른 이름으로 부르는 역. 앞에서부터 모두 물어보고 합친다.
@@ -75,7 +75,8 @@ export default {
     if (!env.SEOUL_SUBWAY_KEY) return json({ error: 'nokey' }, 503);
     // 여러 사람이 같은 역을 봐도 하루 호출 한도를 아끼도록 잠깐 저장해 둔다
     const ck = new Request(`${url.origin}/api/arrivals?station=${encodeURIComponent(key)}`), hit = await caches.default.match(ck);
-    if (hit) { const r = new Response(hit.body, hit); r.headers.set('Cache-Control', 'no-store'); return r; }
+    const old = hit && url.searchParams.get('near') === '1' && Date.now() - (await hit.clone().json()).now >= NEAR_SEC * 1e3;
+    if (hit && !old) { const r = new Response(hit.body, hit); r.headers.set('Cache-Control', 'no-store'); return r; }
     try {
       const body = { now: Date.now(), trains: await arrivals(key, env.SEOUL_SUBWAY_KEY) };
       ctx.waitUntil(caches.default.put(ck, json(body, 200, CACHE_SEC)));

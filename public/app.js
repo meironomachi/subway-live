@@ -1,4 +1,4 @@
-import { NOAPI, when, where, rows, length } from './format.js';
+import { close, NOAPI, when, where, rows, length } from './format.js';
 import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
 import { board, boards } from './board.js';
 import { paint, say } from './led.js';
@@ -9,7 +9,7 @@ import { paint9, passing, say9, sides, stops3 } from './led9.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const DEMO = new URLSearchParams(location.search).has('demo'), EVERY = 30e3, IDLE = 5 * 60e3;
+const DEMO = new URLSearchParams(location.search).has('demo'), EVERY = 30e3, FAST = 10e3, IDLE = 5 * 60e3;
 const label = k => k.split('|')[0], full = k => label(k) + '역';
 let touched = Date.now(); // 하루 조회 한도를 아끼려고, 5분 동안 만지지 않으면 실시간 조회를 쉰다
 for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
@@ -162,13 +162,15 @@ function ease() {
   if (Math.abs(to - from) > 1) grow = info.animate([{ height: from + 'px', minHeight: 0 }, { height: to + 'px', minHeight: 0 }], t);
   if (done) $('body').animate([{ opacity: 0 }, { opacity: 1 }], t);
 }
+// 고른 노선에 곧 닿을 열차가 있으면 10초마다, 아니면 30초마다 받는다
+const soon = () => (trains ?? []).some(t => t.line === line && close(t, Date.now() + skew)), due = () => Date.now() - asked >= (soon() ? FAST : EVERY);
 async function load() {
   if (!cur) return; const k = cur, my = ++seq; asked = Date.now();
   if (DEMO) { trains = demo(k); render(); return; }
   if (DATA.stations[k].every(([l]) => NOAPI.includes(l))) { trains = []; render(); return; }
   let r;
   try {
-    const res = await fetch('/api/arrivals?station=' + encodeURIComponent(k)), d = await res.json();
+    const res = await fetch('/api/arrivals?station=' + encodeURIComponent(k) + (soon() ? '&near=1' : '')), d = await res.json();
     r = res.ok ? d : { fail: ERR[d.error] ?? ERR.upstream, stop: d.error === 'nokey' || d.error === 'quota' };
     if (res.ok) { const sent = Date.parse(res.headers.get('Date')); if (sent && Math.abs(sent - Date.now()) > 5e3) skew = sent - Date.now(); }
   } catch { r = { fail: '연결이 끊겼습니다. 잠시 뒤 다시 시도합니다.' }; }
@@ -192,8 +194,8 @@ function open(k, center) {
 }
 function shut() { cur = null; blocks.clear(); boardsBox.replaceChildren(); boardsBox.hidden = true; seq++; held = 0; info.style.minHeight = ''; info.hidden = true; svg.querySelector('#pick')?.remove(); history.replaceState(null, '', location.pathname + location.search); document.title = '실시간 전철 노선도'; }
 $('from').onclick = () => openWay('wf'); $('to').onclick = () => openWay('wt'); $('shut').onclick = shut; $('again').onclick = load;
-setInterval(() => { if (!cur || document.hidden) return; if (!DEMO && Date.now() - asked >= EVERY && Date.now() - touched < IDLE) load(); else if (!getSelection().toString()) render(); }, 1000);
-document.addEventListener('visibilitychange', () => { touched = Date.now(); if (!document.hidden && cur && !DEMO && Date.now() - asked >= EVERY) load(); });
+setInterval(() => { if (!cur || document.hidden) return; if (!DEMO && due() && Date.now() - touched < IDLE) load(); else if (!getSelection().toString()) render(); }, 1000);
+document.addEventListener('visibilitychange', () => { touched = Date.now(); if (!document.hidden && cur && !DEMO && due()) load(); });
 
 // 맨 위 가운데의 현재 시각. 초가 바뀌는 때에 맞춰 고친다
 (function tick() { const n = Date.now() + skew; $('clock').textContent = new Date(n + 9 * 3600e3).toISOString().slice(11, 19); setTimeout(tick, 1005 - n % 1000); })();

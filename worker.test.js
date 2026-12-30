@@ -12,7 +12,7 @@ import { LRT, lrt, gtx } from './public/lrt.js';
 import { glide, leaving } from './public/glide.js';
 import { distance, dots9, icons, passing, sides, stops3 } from './public/led9.js';
 import { findRoutes } from './public/route.js';
-import { when, where, rows, NOAPI } from './public/format.js';
+import { close, when, where, rows, NOAPI } from './public/format.js';
 
 const now = Date.parse('2026-12-28T08:00:10+09:00');
 const row = { subwayId: '1003', updnLine: '상행', trainLineNm: '대화행 - 을지로3가방면', bstatnNm: '대화', barvlDt: '240', arvlMsg2: '[3]번째 전역 (옥수)', arvlCd: '99', ordkey: '01003대화0', recptnDt: '2026-12-28 08:00:00', btrainSttus: '일반', lstcarAt: '0' };
@@ -158,7 +158,7 @@ test('전광판: 셋까지 가까운 순서, 바로 앞 역이면 안내 글, �
   assert.equal(sheet(s, now, 1)[2].cells.map(c => c.s).join(''), '전역을 출발하였습니다');
   assert.deepEqual(sheet(s, now, 0).map(r => r.cells[2].s + r.cells[3].s), ['전역출발', '용산4전 역', '종로3가9전 역']); assert.equal(sheet([t('인천', '노량진', 2)], now, 0)[0].cells[3].s, '전전 역');
   const digi = sheet([t('인천', '가산디지털단지', 3)], now, 0)[0].cells[2]; assert.deepEqual([digi.s, digi.w, digi.spread], ['가산Digi', 80, 80]);
-  assert.equal(sheet([t('용문', '디지털미디어시티', 3)], now, 0)[0].cells[2].s, '디지털미디');
+  assert.equal(sheet([t('용문', '디지털미디어시티', 3)], now, 0)[0].cells[2].s, 'D.M.C.');
   const x = boards(TT.get(0), 0, '대방', [t('동인천', '노량진', 1, { kind: '급행', state: '전역 출발' }), t('인천', '노량진', 0, { state: '진입' })], now).flat().find(y => y.kind); if (x?.halt) assert.match(x.halt, /^(신길|영등포|신도림)$/);
   const ex = [t('청량리', '영등포', 3, { kind: '급행', halt: '신길' })]; assert.deepEqual(sheet(ex, now, 1).map(r => r.cells.map(c => c.s).join('')), ['이번열차 : 청량리 급행', '다음에 정차하는 역은', '신길 역입니다']);
   for (const r of sheet(ex, now, 1)) for (const c of r.cells) for (const ch of c.s) assert.ok(font[ch], ch);
@@ -272,4 +272,15 @@ test('5~8호선: 앞 역 출발 다음은 당역 도착, 전전역 출발은 두
   assert.deepEqual(a(0, '진입', 25), [1, '전역 출발']); assert.deepEqual(a(0, '진입', 5), [0, '도착']); assert.deepEqual(a(0, '진입', null), [1, '전역 출발']); assert.deepEqual(a(0, '도착', 20), [0, '도착']); assert.deepEqual(a(1, '전역 도착', -5), [1, '전역 도착']);
   const row = { subwayId: '1006', updnLine: '하행', trainLineNm: '봉화산행 - 합정방면', bstatnNm: '봉화산', btrainNo: '6201', barvlDt: '129', arvlCd: '2', arvlMsg2: '전전역 출발', arvlMsg3: '마포구청', recptnDt: '2026-12-30 14:20:00' }, t = toTrain(row, Date.parse('2026-12-30T14:20:05+09:00'));
   assert.deepEqual([t.stops, t.state, t.at], [2, '전전역 출발', '마포구청']); assert.equal(spot(['망원', '마포구청', '월드컵경기장'], t), 1.7);
+});
+
+test('곧 닿을 열차가 있을 때만 자주 받고, 서버도 그때만 새로 묻는다', async () => {
+  const now = 1e12, c = (stops, state, sec, o = {}) => close({ stops, state, eta: sec === null ? null : now + sec * 1e3, ...o }, now);
+  assert.deepEqual([c(1, '전역 출발', 40), c(0, '진입', null), c(1, '전역 출발', null), c(1, '전역 도착', 0)], [true, true, true, true]);
+  assert.deepEqual([c(0, '도착', 10), c(3, '', 200), c(1, '전역 도착', null), c(1, '전역 출발', -60), c(1, '', 20, { plan: true })], [false, false, false, false, false]);
+  const { default: w } = await import('./worker.js'), keep = [globalThis.caches, globalThis.fetch]; let asked = 0, age = 0;
+  globalThis.caches = { default: { match: async () => new Response(JSON.stringify({ now: Date.now() - age, trains: [] })), put: async () => {} } };
+  globalThis.fetch = async () => { asked++; return new Response(JSON.stringify({ code: 'INFO-200' })); };
+  const go = async (a, q) => { age = a; asked = 0; const r = await w.fetch(new Request('https://x.dev/api/arrivals?station=' + encodeURIComponent('철산') + q), { SEOUL_SUBWAY_KEY: 'k' }, { waitUntil() {} }); assert.equal(r.status, 200); assert.ok(Array.isArray((await r.json()).trains)); return asked; };
+  try { assert.deepEqual([await go(12e3, ''), await go(12e3, '&near=1'), await go(4e3, '&near=1')], [0, 1, 0]); } finally { [globalThis.caches, globalThis.fetch] = keep; }
 });

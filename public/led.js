@@ -4,7 +4,7 @@ export const W = 240, H = 54; // 가로 15자, 세로 3줄(줄마다 18점)
 const O = '#ff9c2e', G = '#23e25b', R = '#ff2f3f', width = s => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2000 ? 16 : 8), 0);
 const cell = (s, x, w, c, spread = 0) => ({ s, x, w, c, spread });
 const ahead = n => n === 1 ? '전 역' : n === 2 ? '전전 역' : `${n}전 역`; // 몇 역 앞인지. 오른쪽에 맞추면 '전'과 '역'이 줄마다 위아래로 맞는다
-const NAME = { 서울: '서울역', 가산디지털단지: '가산Digi' }; // 전광판에서 쓰는 역 이름
+const NAME = { 서울: '서울역', 가산디지털단지: '가산Digi', 디지털미디어시티: 'D.M.C.' }; // 전광판에서 쓰는 역 이름
 // 상태는 실물처럼 '당역 도착'과 '전역 출발' 둘만 쓴다. 역에 들어오는 중이면 아직 '전역 출발'이다
 const act = t => t.plan || t.parked && t.stops !== 0 ? '' : t.stops === 0 ? (t.state === '진입' ? '출발' : '도착') : t.stops === 1 && t.state === '전역 출발' ? '출발' : '';
 // 열차 하나 -> 지금 있는 역(초록), 상태나 몇 역 앞인지(빨강)
@@ -35,22 +35,22 @@ export function sheet(list, now, page = Math.floor(now / 4e3)) {
   const show = pages[page % pages.length]; if (show) return show;
   return list.slice(0, 3).map((t, i) => {
     const [place, state] = status(t), k = tail(t), kw = width(k);
-    return { y: i * 18, cells: [cell(t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind && !itx(t) ? R : O), cell(place, 96, 80, G, 80), right(state)] };
+    return { y: i * 18, cells: [cell(NAME[t.dest] ?? t.dest, 0, 84 - kw, O, 48), cell(k, 88 - kw, kw, t.kind && !itx(t) ? R : O), cell(place, 96, 80, G, 80), right(state)] };
   });
 }
 // 켜진 점의 자리. 칸보다 긴 글은 왼쪽으로 흐른다
 export function dots(font, rows, now) {
   const out = new Map(); let runs = false;
   for (const { y, cells } of rows) for (const { s, x, w, c, spread } of cells) {
-    const g = [...s], full = width(s), over = full > w, loop = full + 32, off = over ? Math.floor(now / 70) % loop : 0; runs ||= over;
+    const g = s.match(/[A-Z]\.|./gu) ?? [], full = width(s), over = full > w, loop = full + 32, off = over ? Math.floor(now / 70) % loop : 0; runs ||= over;
     const gap = !over && spread > full && g.length > 1 ? (spread - full) / (g.length - 1) : 0;
     if (!out.has(c)) out.set(c, []); const put = out.get(c);
     let p = 0;
-    for (const ch of g) {
+    for (const part of g) { for (const ch of part) {
       const hex = font[ch] ?? font[' '], n = hex.length / 16, cw = n * 4;
       for (let r = 0; r < 16; r++) { const v = parseInt(hex.slice(r * n, r * n + n), 16); if (v) for (let b = 0; b < cw; b++) if (v >> (cw - 1 - b) & 1) for (const d of over ? [0, loop] : [0]) { const px = Math.round(p) + b - off + d; if (px >= 0 && px < w) put.push([x + px, y + 1 + r]); } }
-      p += cw + gap;
-    }
+      p += cw;
+    } p += gap; }
   }
   return { out, runs };
 }

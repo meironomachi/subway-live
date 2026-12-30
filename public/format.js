@@ -14,6 +14,12 @@ export function when(t, now) {
   if (t.est && (s > 60 || t.parked)) return `약 ${Math.max(Math.round(s / 60), 1)}분`; // 시각표로 셈한 값은 초까지 적지 않는다
   return s <= 60 ? '곧 도착' : `${Math.floor(s / 60)}분 ${s % 60}초`;
 }
+// 곧 닿을 열차인지. 이런 열차가 있을 때만 자료를 자주 받는다. 이미 도착했거나 떠난 열차는 자주 볼 까닭이 없다
+export function close(t, now) {
+  if (t.plan || t.parked || t.state === '도착' || t.state === '출발') return false;
+  if (t.eta !== null) return t.eta - now <= 50e3 && now - t.eta < 40e3;
+  return t.stops === 0 && t.state === '진입' || t.stops === 1 && t.state === '전역 출발';
+}
 export function where(t, now) {
   if (far(t, now)) return `${span((t.eta - now) / 1000).trim()} 후`;
   if (t.stops === null || t.stops === undefined) return t.plan ? clock(t.eta) : '';
