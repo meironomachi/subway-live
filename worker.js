@@ -19,7 +19,7 @@ export const ALIAS = {
 export const kst = s => { const t = Date.parse(String(s).replace(' ', 'T').slice(0, 19) + '+09:00'); return Number.isNaN(t) ? null : t; };
 const STATE = { 0: '진입', 1: '도착', 2: '출발', 3: '전역 출발', 4: '전역 진입', 5: '전역 도착' };
 
-const NAME = { 서울역: '서울', 총신대입구: '이수', 능길: '신길온천', 지제: '평택지제', 세종왕릉: '세종대왕릉', 응암순환: '응암' };
+const NAME = { 뚝섬유원지: '자양', 서울역: '서울', 총신대입구: '이수', 능길: '신길온천', 지제: '평택지제', 세종왕릉: '세종대왕릉', 응암순환: '응암' };
 const plain = s => { const n = String(s ?? '').replace(/\(.*\)/, '').trim(); return NAME[n] ?? n; };
 // API 한 줄 -> 화면에 쓸 값. 노선도에 없는 노선이거나 10분 넘게 묵은 정보는 버린다.
 export function toTrain(r, now) {

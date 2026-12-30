@@ -294,6 +294,7 @@ test('5~8호선: 앞 역을 떠난 열차의 위치가 이번 역으로 와도 �
 
 test("행선지가 '-2'로 온 열차는 시각표에서 행선지를 찾는다", () => {
   const raw = { subwayId: '1004', updnLine: '하행', trainLineNm: '-2행 - 숙대입구방면', bstatnNm: '-2', btrainNo: '4335', barvlDt: '100', arvlCd: '5', arvlMsg2: '전역 도착', arvlMsg3: '회현', recptnDt: '2026-12-30 23:50:00' }, now = Date.parse('2026-12-30T23:50:10+09:00'), tt = TT.get(3);
+  assert.equal(toTrain({ ...raw, arvlMsg3: '뚝섬유원지' }, now).at, '자양');
   assert.equal(toTrain(raw, now).dest, ''); assert.equal(toTrain({ ...raw, trainLineNm: '금정행 - 숙대입구방면' }, now).dest, '금정');
   assert.equal(boards(tt, 3, '서울', [toTrain(raw, now)], now, now, true).flat().find(t => !t.plan).dest, '금정');
   // 6분 늦게 달려도, 어느 역에서 보아도 같은 행선지다
