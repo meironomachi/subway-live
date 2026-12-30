@@ -32,13 +32,13 @@ export function nextTrains(tt, line, station, now, at0 = now, end = null) { // a
   });
   return [...best.keys()].sort().map(d => best.get(d));
 }
-// 실시간 열차가 시각표의 어느 방향에 드는지. 알 수 없으면 null
+// 실시간 열차가 시각표의 어느 방향에 드는지. 알 수 없으면 null. 역 목록에 없는 행선지(수인분당선 청량리행)는 운행에 적힌 행선지 p.d 로 찾는다
 export function directionOf(tt, line, station, t) {
   const at = tt.n.indexOf(station), dest = tt.n.indexOf(t.dest), way = (t.way ?? '').replace(/방면$/, '');
   for (const p of tt.t) for (let i = 0; i < p.s.length - 1; i++) {
     if (p.s[i] !== at) continue;
     const next = tt.n[p.s[i + 1]];
-    if (line === 1 || line === 5 && LOOP[5] === station ? next === way : p.s.indexOf(dest, i + 1) > 0) return line === 5 && LOOP[5] === station ? next : String(p.w);
+    if (line === 1 || line === 5 && LOOP[5] === station ? next === way : dest < 0 ? p.d === t.dest : p.s.indexOf(dest, i + 1) > 0) return line === 5 && LOOP[5] === station ? next : String(p.w);
   }
   return null;
 }
@@ -74,7 +74,7 @@ export function estimate(tt, station, t, now) {
     let best = null;
     for (const p of tt.t) {
       if (strict && ((p.d ?? tt.n[p.s.at(-1)]) !== t.dest || (p.k === '급행') !== (t.kind === '급행'))) continue;
-      const i = p.s.indexOf(from), j = p.s.indexOf(to, Math.max(i, 0)); if (i < 0 || j < 0 || !strict && p.s.indexOf(tt.n.indexOf(t.dest), j) < 0) continue;
+      const i = p.s.indexOf(from), j = p.s.indexOf(to, Math.max(i, 0)); if (i < 0 || j < 0 || !strict && p.d !== t.dest && p.s.indexOf(tt.n.indexOf(t.dest), j) < 0) continue;
       for (const mid of [midnight(now) - DAY, midnight(now)]) for (const [t0, f] of p[dayType(mid)]) {
         const a = mid + (t0 + p.p[f][i]) * 1e3, gap = a - now; if (gap < -40 * 60e3 || gap > 120 * 60e3 || best && Math.abs(gap) >= Math.abs(best.gap)) continue;
         best = { gap, first: i === 0, run: (p.p[f][j] - p.p[f][i]) * 1e3 };

@@ -317,3 +317,8 @@ test('시간표 열차에는 방면이 없어도 방향과 이름을 셀 수 있
   const now = Date.parse('2026-12-31T00:48:00+09:00'), l = boards(TT.get(1), 1, '신설동', [], now, now, true)[0]; assert.ok(l[0].plan);
   assert.doesNotThrow(() => directionOf(TT.get(1), 1, '신설동', l[0])); assert.doesNotThrow(() => loopName(TT.get(1), '신설동', l[0], now));
 });
+
+test('수인분당선 청량리행도 왕십리 쪽 전광판에 나온다', () => {
+  const now = Date.parse('2026-12-31T08:12:00+09:00'), t = (dest, at, stops, kind = '') => ({ line: 11, dir: '상행', dest, way: '수내방면', at, stops, state: '', msg: '', kind, no: dest, eta: null });
+  const l = boards(TT.get(11), 11, '정자', [t('왕십리', '오리', 2), t('청량리', '수원', 15, '급행')], now); assert.deepEqual(l.find(s => !s[0].plan).filter(x => !x.plan).map(x => x.dest), ['왕십리', '청량리']);
+});
