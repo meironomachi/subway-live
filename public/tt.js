@@ -34,7 +34,7 @@ export function nextTrains(tt, line, station, now, at0 = now, end = null) { // a
 }
 // 실시간 열차가 시각표의 어느 방향에 드는지. 알 수 없으면 null
 export function directionOf(tt, line, station, t) {
-  const at = tt.n.indexOf(station), dest = tt.n.indexOf(t.dest), way = t.way.replace(/방면$/, '');
+  const at = tt.n.indexOf(station), dest = tt.n.indexOf(t.dest), way = (t.way ?? '').replace(/방면$/, '');
   for (const p of tt.t) for (let i = 0; i < p.s.length - 1; i++) {
     if (p.s[i] !== at) continue;
     const next = tt.n[p.s[i + 1]];
@@ -50,13 +50,21 @@ export function named(tt, station, t, now) {
   // 서울시가 이름을 주지 않는 것은 드문 행선지뿐이므로, 흔한 행선지는 4분 더 먼 것으로 친다. 조금 늦게 달려도 뒤따르는 보통 열차로 잘못 보지 않는다
   const day = dayType(midnight(now)), end = p => p.d ?? tt.n[p.s.at(-1)], runs = {}; let all = 0, best = null;
   for (const p of tt.t) if (p.w === w) { runs[end(p)] = (runs[end(p)] ?? 0) + p[day].length; all += p[day].length; }
+  // 이 역에 닿기 전에 끝나는 열차도 섞여 온다. 그런 열차로 밝혀지면 null(오지 않는 열차)
+  const mid0 = new Set(); if (at >= 0) for (const p of tt.t) { const i = p.s.indexOf(at), j = p.s.indexOf(me); if (p.w === w && i >= 0 && j > i) for (const x of p.s.slice(i + 1, j)) mid0.add(x); }
   for (const p of tt.t) {
     if (p.w !== w) continue; const far = runs[end(p)] > all * .1 ? 240e3 : 0;
-    const j = p.s.indexOf(me), i = at < 0 ? -1 : p.s.indexOf(at); if (j < 0 || i > j) continue; // 이 역에서 끝나는 열차도 넣는다
+    const j = p.s.indexOf(me), i = at < 0 ? -1 : p.s.indexOf(at), short = i >= 0 && i < p.s.length - 1 && j < 0 && mid0.has(p.s.at(-1)); if (!short && (j < 0 || i > j)) continue; // 이 역에서 끝나는 열차도 넣는다
     const [k, when] = i >= 0 ? [i, now] : [j, t.eta ?? now + (t.stops ?? 0) * 120e3];
-    for (const mid of [midnight(now) - DAY, midnight(now)]) for (const [t0, f] of p[dayType(mid)]) { const gap = Math.abs(mid + (t0 + p.p[f][k]) * 1e3 - when) + far; if (!best || gap < best.gap) best = { gap, dest: end(p) }; }
+    for (const mid of [midnight(now) - DAY, midnight(now)]) for (const [t0, f] of p[dayType(mid)]) { const gap = Math.abs(mid + (t0 + p.p[f][k]) * 1e3 - when) + far; if (!best || gap < best.gap) best = { gap, dest: end(p), short }; }
   }
-  return best ? { ...t, dest: best.dest } : t;
+  return best ? best.short ? null : { ...t, dest: best.dest } : t;
+}
+// 이 역에 오기 전에 끝나는 열차인지. 서울시 자료에는 종점을 지난 역에도 '곧 온다'고 적혀 있다(신설동에 동묘앞행)
+export function stopsShort(tt, line, station, t) {
+  if (LOOP[line]) return false; const from = tt.n.indexOf(t.at), me = tt.n.indexOf(station), goal = tt.n.indexOf(t.dest); if (from < 0 || me < 0 || goal < 0 || from === me || goal === me || from === goal) return false;
+  const runs = (...v) => tt.t.some(p => { let i = -1; return v.every(x => (i = p.s.indexOf(x, i + 1)) >= 0); });
+  return !runs(from, me, goal) && runs(from, goal, me);
 }
 // 남은 시간이 오지 않는 열차(코레일 노선)의 도착 시각을 지금 있는 역과 시각표로 셈한다.
 // 같은 행선지의 열차 가운데 그 역을 지금과 가장 가까운 때에 지나는 것을 고른다. 아직 떠날 때가 아니면 서 있는 열차이므로 시각표대로 둔다

@@ -96,7 +96,7 @@ function oneBoard([l, op], now) {
     for (const s of sheets) s.w = s.d ?? directionOf(tt, 8, cur, s[0]) ?? '1';
     sheets = sheets.map(s => { const more = express(now).filter(t => t.w === String(s.w)); return more.length ? Object.assign([...s, ...more].sort((a, b) => (a.eta ?? now) - (b.eta ?? now)).slice(0, 4), { w: s.w }) : s; });
   }
-  if (metro) for (const s of sheets) { s.dir = s.d ?? directionOf(tt, l, cur, s[0]) ?? ''; s.down = s.some(t => t.dir === '하행') || s[0].plan && !sheets.some(x => x.some(t => t.dir === '하행')) && s === sheets.at(-1); if (l === 1) s.forEach((t, i) => { if (t.dest === '성수') s[i] = { ...t, dest: loopName(tt, cur, t, now) }; }); }
+  if (metro) for (const s of sheets) { s.dir = s.d ?? directionOf(tt, l, cur, s[0]) ?? ''; s.down = s.some(t => t.dir === '하행') || s[0].plan && !sheets.some(x => x.some(t => t.dir === '하행')) && s === sheets.at(-1); if (l === 1) s.forEach((t, i) => { if (t.dest === '성수' && !t.plan) s[i] = { ...t, dest: loopName(tt, cur, t, now) }; }); }
   if (!sheets.length) return null; const color = DATA.lines[l][1];
   const html = tram ? lrt(l, tt, cur, sheets, now) : metro ? l < 4 ? sheets.map(s => wide(tt, l, cur, s, now, color, font[2])).join('') : pair(tt, l, cur, sheets, now, color)
     : l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(tt, s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('');

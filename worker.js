@@ -20,7 +20,8 @@ export const kst = s => { const t = Date.parse(String(s).replace(' ', 'T').slice
 const STATE = { 0: '진입', 1: '도착', 2: '출발', 3: '전역 출발', 4: '전역 진입', 5: '전역 도착' };
 
 const NAME = { 뚝섬유원지: '자양', 서울역: '서울', 총신대입구: '이수', 능길: '신길온천', 지제: '평택지제', 세종왕릉: '세종대왕릉', 응암순환: '응암' };
-const plain = s => { const n = String(s ?? '').replace(/\(.*\)/, '').trim(); return NAME[n] ?? n; };
+const SAME = new Map(Object.keys(DATA.stations).map(k => k.split('|')[0]).map(n => [n.replace(/\s/g, ''), n])); // '춘의역', '4.19 민주묘지'처럼 조금 다르게 온 이름
+const plain = s => { const n = String(s ?? '').replace(/\(.*\)/, '').trim(); return NAME[n] ?? SAME.get(n.replace(/\s/g, '')) ?? SAME.get(n.replace(/\s|역$/g, '')) ?? n; };
 // API 한 줄 -> 화면에 쓸 값. 노선도에 없는 노선이거나 10분 넘게 묵은 정보는 버린다.
 export function toTrain(r, now) {
   const line = LINE[r.subwayId], at = kst(r.recptnDt);
@@ -38,7 +39,7 @@ export function toTrain(r, now) {
   // 드문 행선지는 이름 대신 '-2'로 온다. 그러면 비워 두고 화면에서 시각표로 찾는다(tt.js 의 named)
   const dest = plain([r.bstatnNm, head.replace(/행.*$/, '')].find(s => s && !/^-?\d+$/.test(s.trim()))).replace(/^응암순환$/, '응암');
   return {
-    line, dir: r.updnLine ?? '', dest, way: way.replace(/\s*\(.*\)/, '').trim().replace(/^응암순환방면$/, '역촌방면'),
+    line, dir: r.updnLine ?? '', dest, way: way.replace(/\s*\(.*\)/, '').trim().replace(/^응암순환방면$/, '역촌방면').replace(/^(.+?)(방면)?$/, (_, n, s = '') => plain(n) + s),
     at: plain(r.arvlMsg3 || msg.match(/\((.+)\)$/)?.[1]), // 지금 열차가 있는 역
     // 받은 뒤 흐른 시간을 빼지 않고 도착 예정 시각으로 넘긴다. 초를 주지 않는 노선은 null
     eta: sec > 0 && at !== null ? at + sec * 1000 : null,

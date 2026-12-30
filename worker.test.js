@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
-import { nextTrains, directionOf, loopName, estimate, named, dayType, midnight, clock } from './public/tt.js';
+import { nextTrains, directionOf, loopName, estimate, named, stopsShort, dayType, midnight, clock } from './public/tt.js';
 import { board, boards } from './public/board.js';
 import { sheet, say } from './public/led.js';
 import { trainLink } from './public/train.js';
@@ -294,7 +294,8 @@ test('5~8호선: 앞 역을 떠난 열차의 위치가 이번 역으로 와도 �
 
 test("행선지가 '-2'로 온 열차는 시각표에서 행선지를 찾는다", () => {
   const raw = { subwayId: '1004', updnLine: '하행', trainLineNm: '-2행 - 숙대입구방면', bstatnNm: '-2', btrainNo: '4335', barvlDt: '100', arvlCd: '5', arvlMsg2: '전역 도착', arvlMsg3: '회현', recptnDt: '2026-12-30 23:50:00' }, now = Date.parse('2026-12-30T23:50:10+09:00'), tt = TT.get(3);
-  assert.equal(toTrain({ ...raw, arvlMsg3: '뚝섬유원지' }, now).at, '자양');
+  assert.equal(toTrain({ ...raw, arvlMsg3: '뚝섬유원지' }, now).at, '자양'); assert.equal(toTrain({ ...raw, arvlMsg3: '춘의역' }, now).at, '춘의'); assert.equal(toTrain({ ...raw, arvlMsg3: '서울역' }, now).at, '서울');
+  for (const [a, b] of [['뚝섬유원지방면', '자양방면'], ['4.19 민주묘지방면', '4.19민주묘지방면'], ['총신대입구', '이수'], ['', '']]) assert.equal(toTrain({ ...raw, trainLineNm: '금정행 - ' + a }, now).way, b);
   assert.equal(toTrain(raw, now).dest, ''); assert.equal(toTrain({ ...raw, trainLineNm: '금정행 - 숙대입구방면' }, now).dest, '금정');
   assert.equal(boards(tt, 3, '서울', [toTrain(raw, now)], now, now, true).flat().find(t => !t.plan).dest, '금정');
   // 6분 늦게 달려도, 어느 역에서 보아도 같은 행선지다
@@ -303,4 +304,16 @@ test("행선지가 '-2'로 온 열차는 시각표에서 행선지를 찾는다"
   assert.equal(named(tt, '혜화', t('동대문', 1, '한성대입구방면'), late).dest, '한성대입구');
   const end = boards(tt, 3, '한성대입구', [t('동대문', 2, '성신여대입구방면')], late, late, true).flat(); assert.ok(end.every(x => x.dest && x.dest !== '-2')); assert.equal(end.find(x => !x.plan).dest, '당역종착');
   const here = boards(tt, 3, '한성대입구', [{ ...t('한성대입구', 0, '성신여대입구방면'), eta: null, state: '도착' }], late, late, true).find(l => l.some(x => !x.plan)); assert.deepEqual([here[0].dest, here[0].stops], ['당역종착', 0]);
+});
+
+test('이 역에 닿기 전에 끝나는 열차는 어느 역에서도 띄우지 않는다', () => {
+  const now = Date.parse('2026-12-31T00:47:40+09:00'), t = (k, stops) => ({ line: 2, dir: '상행', dest: '', way: k + '방면', at: '약수', stops, state: '', msg: '', kind: '', no: '3432', eta: now + 70e3 });
+  assert.deepEqual([['종로3가', '안국', 4], ['동대입구', '충무로', 1]].map(([k, w, n]) => named(TT.get(2), k, t(w, n), now).dest), ['독립문', '독립문']);
+  assert.deepEqual([['무악재', '홍제', 8], ['구파발', '지축', 13], ['연신내', '구파발', 12]].map(([k, w, n]) => named(TT.get(2), k, t(w, n), now)), [null, null, null]);
+  const d = { line: 0, dest: '동묘앞', at: '서울', way: '', stops: 7, eta: null }; assert.equal(stopsShort(TT.get(0), 0, '신설동', d), true); assert.equal(stopsShort(TT.get(0), 0, '종각', d), false); assert.equal(stopsShort(TT.get(0), 0, '동묘앞', d), false);
+});
+
+test('시간표 열차에는 방면이 없어도 방향과 이름을 셀 수 있다', () => {
+  const now = Date.parse('2026-12-31T00:48:00+09:00'), l = boards(TT.get(1), 1, '신설동', [], now, now, true)[0]; assert.ok(l[0].plan);
+  assert.doesNotThrow(() => directionOf(TT.get(1), 1, '신설동', l[0])); assert.doesNotThrow(() => loopName(TT.get(1), '신설동', l[0], now));
 });

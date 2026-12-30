@@ -1,7 +1,7 @@
 // 역 하나, 노선 하나에 보여 줄 열차를 고른다. 실시간 열차를 먼저 쓰고, 실시간 열차가 없는 방향은 시각표로 채운다
 import { fillPlan } from './led.js';
 import { rows } from './format.js';
-import { LOOP, named, nextTrains, directionOf, estimate, loopName, loopStops, nextHalt } from './tt.js';
+import { LOOP, named, stopsShort, nextTrains, directionOf, estimate, loopName, loopStops, nextHalt } from './tt.js';
 const MIN = 60e3;
 function usable(tt, line, station, trains, asked) {
   // 응암은 한 바퀴 도는 시작이자 끝이라 방향이 실시간 자료와 다르다. 상행은 역촌으로 돌고, 하행은 돌고 나와 새절로 간다
@@ -14,7 +14,7 @@ function usable(tt, line, station, trains, asked) {
     const from = t.eta - 60 * MIN; if (!plans.has(from)) plans.set(from, nextTrains(tt, line, station, from));
     return plans.get(from).some(p => p.dir === dir && p.eta <= t.eta + 30 * MIN);
   };
-  return trains.filter(t => t.line === line && (t.dest !== name && t.at !== t.dest || LOOP[line])) // 이 역에서 끝나는 열차는 뺀다. 종점에 이미 닿은 열차도 뺀다. 이어 도는 2·6호선은 그대로
+  return trains.filter(t => t.line === line && (t.dest !== name && t.at !== t.dest || LOOP[line] === name)) // 이 역에서 끝나는 열차는 뺀다. 종점에 이미 닿은 열차도 뺀다. 이어 도는 2·6호선은 그대로
     .map(t => estimate(tt, station, t, asked)).filter(t => t && service(t));
 }
 function pick(tt, line, station, pool, now) {
@@ -27,7 +27,7 @@ function pick(tt, line, station, pool, now) {
   return [...first, ...plan.filter(p => !have.includes(p.dir))];
 }
 const same = (t, a) => t === a || t.eta === a.eta && t.at === a.at && t.dir === a.dir && t.stops === a.stops && t.kind === a.kind; // 2호선은 행선지를 바꾼 사본이 온다
-const known = (tt, line, station, trains, asked) => trains.filter(t => t.line === line).map(t => named(tt, station, t, asked));
+const known = (tt, line, station, trains, asked) => trains.filter(t => t.line === line).map(t => named(tt, station, t, asked)).filter(t => t && !stopsShort(tt, line, station, t));
 export const board = (tt, line, station, trains, now, asked = now) => pick(tt, line, station, usable(tt, line, station, known(tt, line, station, trains, asked), asked), now);
 // 이 역에서 끝나는 열차. 전광판에는 '당역종착'으로 띄운다. 이 역을 지나 d 쪽으로 가는 열차와 같은 길로 오는 것만 넣는다(지선 승강장은 따로다)
 const END = '당역종착';
