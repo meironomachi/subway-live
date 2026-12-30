@@ -7,7 +7,7 @@ import { nextTrains, directionOf, loopName, estimate, dayType, midnight, clock }
 import { board, boards } from './public/board.js';
 import { sheet, say } from './public/led.js';
 import { trainLink } from './public/train.js';
-import { fold, road, spot, wide, pair } from './public/lcd.js';
+import { arrive, fold, road, spot, wide, pair } from './public/lcd.js';
 import { LRT, lrt, gtx } from './public/lrt.js';
 import { glide, leaving } from './public/glide.js';
 import { distance, dots9, icons, passing, sides, stops3 } from './public/led9.js';
@@ -265,4 +265,11 @@ test('전광판의 당역종착: 이 역에서 끝나는 열차도 제 방향에
   assert.ok(boards(TT.get(23), 23, '구래', [], now, now, true).some(b => b.some(t => t.end) && b.some(t => t.dest === '양촌')));
   for (const [l, k] of [[1, '성수'], [5, '응암'], [23, '사우']]) assert.ok(boards(TT.get(l), l, k, [], now, now, true).every(b => b.every(t => !t.end)), k);
   assert.ok(nextTrains(TT.get(23), 23, '구래', now).every(t => t.dest !== '구래'));
+});
+test('5~8호선: 앞 역 출발 다음은 당역 도착, 전전역 출발은 두 역 앞', () => {
+  const now = 1e12, T = (stops, state, sec, at = '철산') => ({ line: 6, dest: '도봉산', stops, state, at, eta: sec === null ? null : now + sec * 1e3 }), a = (...v) => { const t = arrive(T(...v), '철산', now); return t && [t.stops, t.state]; };
+  assert.deepEqual(a(1, '전역 출발', 20), [1, '전역 출발']); assert.deepEqual(a(1, '전역 출발', -5), [0, '도착']); assert.equal(a(1, '전역 출발', -50), null);
+  assert.deepEqual(a(0, '진입', 25), [1, '전역 출발']); assert.deepEqual(a(0, '진입', 5), [0, '도착']); assert.deepEqual(a(0, '진입', null), [1, '전역 출발']); assert.deepEqual(a(0, '도착', 20), [0, '도착']); assert.deepEqual(a(1, '전역 도착', -5), [1, '전역 도착']);
+  const row = { subwayId: '1006', updnLine: '하행', trainLineNm: '봉화산행 - 합정방면', bstatnNm: '봉화산', btrainNo: '6201', barvlDt: '129', arvlCd: '2', arvlMsg2: '전전역 출발', arvlMsg3: '마포구청', recptnDt: '2026-12-30 14:20:00' }, t = toTrain(row, Date.parse('2026-12-30T14:20:05+09:00'));
+  assert.deepEqual([t.stops, t.state, t.at], [2, '전전역 출발', '마포구청']); assert.equal(spot(['망원', '마포구청', '월드컵경기장'], t), 1.7);
 });

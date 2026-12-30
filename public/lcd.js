@@ -26,7 +26,7 @@ const wait = (t, now) => t.eta === null ? `${t.stops}역 전` : mins(t, now) < 6
 // 길 위의 자리(역 수). 막 떠난 열차는 조금 앞으로 옮긴다. 길 밖이면 null
 export function spot(path, t) {
   if (t.plan && !t.stops) return null;
-  const d = t.stops === 0 ? 0 : path.indexOf(t.at); return d < 0 ? null : d > 0 && /출발$/.test(t.state) ? d - .3 : d;
+  const d = t.stops === 0 ? 0 : path.indexOf(t.at); return d < 0 ? null : t.state === '전전역 출발' ? d + .7 : d > 0 && /출발$/.test(t.state) ? d - .3 : d;
 }
 // 열차 그림. 가로 자리는 b + m × 남은 역 수(%)
 export const slot = (key, t, d, b, m, html) => `<div class="car" data-k="${esc(`${key}|${id(t)}`)}" data-d="${d}" data-b="${b}" data-m="${m}" style="left:${b + m * d}%">${html}</div>`;
@@ -44,13 +44,22 @@ export function wide(tt, line, station, list, now, color, EN) {
 <p class="a">${kind(a)}${to(a)}${first[0]}<br>${first[1]}</p><p class="b">${b ? `${kind(b)}${to(b)} ${wait(b, now)} 도착 예정` : ''}</p>
 <div class="rail${path.some(n => name(n).length > 6) ? ' two' : ''}">${path.map((n, d) => n ? `<span class="${d ? '' : 'me'}" style="left:${x(d)}%">${fold(n, 7)}</span>` : '').join('')}${[2.5, 1.5, .5].map(d => `<u style="left:${x(d)}%">»»</u>`).join('')}${run.map(r => car(`${line}|${station}|${list.dir}`, r.t, r.d, 91, -27.3)).join('')}</div></div>`;
 }
+// 5~8호선의 도착 표시. '전역 출발' 다음은 '당역 도착'이다. 자료는 30초마다 오므로, 도착 예정 시각이 되면 다음 자료를 기다리지 않고 도착으로 바꾼다
+const STAY = 45e3; // 도착 표시를 두는 시간. 지나면 다음 열차로 넘어간다
+export function arrive(t, prev, now) {
+  if (t.plan || t.parked || t.eta === null) return t.stops === 0 && t.state === '진입' && prev ? { ...t, stops: 1, at: prev, state: '전역 출발' } : t;
+  const left = t.eta - now, coming = t.stops === 1 && t.state === '전역 출발', entering = t.stops === 0 && t.state === '진입'; // 들어오기 시작한 열차는 예정보다 조금 먼저 닿는다
+  if (coming && left <= 0 || entering && left <= 12e3) return left < -STAY ? null : { ...t, stops: 0, state: '도착' };
+  return entering && prev ? { ...t, stops: 1, at: prev, state: '전역 출발' } : t;
+}
 // 5~8호선. 왼쪽 칸은 왼쪽에서 오는 열차, 오른쪽 칸은 오른쪽에서 오는 열차
 export function pair(tt, line, station, lists, now, color) {
+  lists = lists.map(l => { const prev = road(tt, line, station, l.dir, l[0], 1).path[1], a = l.map(t => arrive(t, prev, now)).filter(Boolean); return Object.assign(a.length ? a : [...l], { dir: l.dir, down: l.down }); });
   const down = lists.find(l => l.down) ?? null, up = lists.find(l => l !== down) ?? null, R = l => l ? road(tt, line, station, l.dir, l[0], 1) : null, rd = R(down), ru = R(up);
   const k = new Date(now + 9 * 3600e3), date = `${k.getUTCMonth() + 1}.${k.getUTCDate()}.(${'일월화수목금토'[k.getUTCDay()]})`;
   const half = l => {
-    if (!l) return '<div class="h"></div>'; const t = l[0], here = t.stops === 0 && !t.plan && !t.parked, place = here ? station : t.at;
-    const state = here ? (t.state === '진입' ? '진입' : '도착') : t.plan && !t.stops ? '' : /(출발|진입)$/.test(t.state) ? t.state.replace(/^전역 /, '') : '도착', m = t.eta === null ? null : mins(t, now);
+    if (!l) return '<div class="h"></div>'; const t = l[0], here = t.stops === 0 && !t.plan && !t.parked, two = t.state === '전전역 출발' ? road(tt, line, station, l.dir, t, 2).path[2] : '', place = here ? station : two || t.at;
+    const state = here ? (t.state === '진입' ? '진입' : '도착') : t.plan && !t.stops ? '' : /(출발|진입)$/.test(t.state) ? t.state.slice(-2) : '도착', m = t.eta === null ? null : mins(t, now);
     return `<div class="h"><h3>${esc(t.dest.replace(/^(.)(.)$/, '$1 $2'))}<small>${bound(t.dest) === t.dest ? '' : '행'}</small></h3><p class="p${here ? ' here' : ''}${place && name(place).length > 4 ? ' long' : ''}">${place && state ? `<b>${fold(place)}</b> <i>${state}</i>` : ''}</p>${here || m === null ? '' : `<p class="m"><b>${m}</b><span>분후<br>도착예정</span></p>`}</div>`;
   };
   const gap = name(station).length > 4 ? 16 : 12; // 이름이 길면 가운데 역 표시가 넓어진다

@@ -29,8 +29,8 @@ export function toTrain(r, now) {
   const code = Number(r.arvlCd), msg = String(r.arvlMsg2 ?? '');
   const ord = /^\d{5}/.test(r.ordkey ?? '') ? Number(r.ordkey.slice(2, 5)) : null, n = msg.match(/\[(\d+)\]번째/);
   // 8호선은 상태 번호가 늘 1(도착)로 와서 믿을 수 없다. 글귀가 있으면 글귀를 따른다
-  const word = msg.match(/^(전역|.+) (진입|도착|출발)$/), state = word ? (word[1] === '전역' ? '전역 ' : '') + word[2] : n ? '' : STATE[code] ?? '';
-  const stops = n ? Number(n[1]) : word ? (word[1] === '전역' ? 1 : 0) : code <= 2 ? 0 : code <= 5 ? 1 : ord;
+  const word = msg.match(/^(전역|.+) (진입|도착|출발)$/), state = word ? (/^(전)?전역$/.test(word[1]) ? word[1] + ' ' : '') + word[2] : n ? '' : STATE[code] ?? '';
+  const stops = n ? Number(n[1]) : word ? ({ 전역: 1, 전전역: 2 })[word[1]] ?? 0 : code <= 2 ? 0 : code <= 5 ? 1 : ord;
   const sec = Number(r.barvlDt);
   const kind = r.btrainSttus && r.btrainSttus !== '일반' ? r.btrainSttus : '';
   // 6호선은 행선지가 '응암순환'으로 온다. 응암에서는 역촌 쪽으로 돈다

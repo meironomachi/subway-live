@@ -39,7 +39,7 @@ const dx = (tt, station, s, now) => {
 // 공항철도. 두 방향이 한 장이고, 서울역 쪽 열차는 왼쪽에서, 인천공항 쪽 열차는 오른쪽에서 온다
 const AREX = { 서울: ['A01', 'Seoul'], 공덕: ['A02', 'Gongdeok'], 홍대입구: ['A03', 'Hongik Univ.'], 디지털미디어시티: ['A04', 'Digital Media City'], 마곡나루: ['A042', 'Magongnaru'], 김포공항: ['A05', "Gimpo Int'l Airport"], 계양: ['A06', 'Gyeyang'], 검암: ['A07', 'Geomam'], 청라국제도시: ['A071', "Cheongna Int'l City"], 영종: ['A072', 'Yeongjong'], 운서: ['A08', 'Unseo'], 공항화물청사: ['A09', 'Airport Cargo Terminal'], 인천공항1터미널: ['A10', 'Airport Terminal 1'], 인천공항2터미널: ['A11', 'Airport Terminal 2'] };
 // 어느 역에 닿았는지, 떠났는지. '진입'은 실물 문구에 없으므로 아직 그 앞 역 출발로 본다
-const seat = (path, at, state, none = '') => { const i = path.indexOf(at), s = state.match(/(도착|출발|진입)$/)?.[0]; return s !== '진입' ? [at, s ?? none] : i >= 0 && path[i + 1] ? [path[i + 1], '출발'] : [at, '도착']; };
+const seat = (path, at, state, none = '') => { const i = path.indexOf(at), s = state.match(/(도착|출발|진입)$/)?.[0]; if (state === '전전역 출발' && i >= 0 && path[i + 1]) return [path[i + 1], s]; return s !== '진입' ? [at, s ?? none] : i >= 0 && path[i + 1] ? [path[i + 1], '출발'] : [at, '도착']; };
 const T12 = s => s.replace(/^인천공항(\d)터미널$/, '인천공항T$1'), arn = s => s === '서울' ? '서울역' : T12(s);
 const T2L = s => ({ 디지털미디어시티: '디지털<br>미디어시티', 공항화물청사: '공항화물<br>청사', 인천공항1터미널: '인천공항<br>T1', 인천공항2터미널: '인천공항<br>T2' })[s] ?? esc(arn(s)); // 긴 이름은 줄을 바꾼다
 const ax = (tt, station, sheets, now) => {
