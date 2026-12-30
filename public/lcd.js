@@ -60,7 +60,7 @@ export function pair(tt, line, station, lists, now, color) {
   const half = l => {
     if (!l) return '<div class="h"></div>'; const t = l[0], here = t.stops === 0 && !t.plan && !t.parked, two = t.state === '전전역 출발' ? road(tt, line, station, l.dir, t, 2).path[2] : '', place = here ? station : two || t.at;
     const state = here ? (t.state === '진입' ? '진입' : '도착') : t.plan && !t.stops ? '' : /(출발|진입)$/.test(t.state) ? t.state.slice(-2) : '도착', m = t.eta === null ? null : mins(t, now);
-    return `<div class="h"><h3>${esc(t.dest.replace(/^(.)(.)$/, '$1 $2'))}<small>${bound(t.dest) === t.dest ? '' : '행'}</small></h3><p class="p${here ? ' here' : ''}${place && name(place).length > 4 ? ' long' : ''}">${place && state ? `<b>${fold(place)}</b> <i>${state}</i>` : ''}</p>${here || m === null ? '' : `<p class="m"><b>${m}</b><span>분후<br>도착예정</span></p>`}</div>`;
+    return `<div class="h"><h3>${esc(t.dest.replace(/^(.)(.)$/, '$1 $2'))}<small>${bound(t.dest) === t.dest ? '' : '행'}</small></h3><p class="p${here ? ' here' : ''}${place && name(place).length > 4 ? ' long' : ''}">${place && state ? `<b>${fold(place)}</b> <i>${state}</i>` : ''}</p>${here || m === null ? '' : `<p class="m"><b>${m < 60 ? m : Math.floor(m / 60)}</b><span>${m < 60 ? '' : `시간 ${m % 60}`}분후<br>도착예정</span></p>`}</div>`;
   };
   const gap = name(station).length > 4 ? 16 : 12; // 이름이 길면 가운데 역 표시가 넓어진다
   const cars = [[down, rd, -1], [up, ru, 1]].flatMap(([l, r, side]) => l ? l.map(t => [t, spot(r.path, t)]).filter(a => a[1] !== null && a[1] <= 1).slice(0, 1).map(([t, d]) => car(`${line}|${station}|${l.dir}`, t, d, 50 + side * gap, side * (39 - gap))) : []).join('');
