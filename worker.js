@@ -28,8 +28,9 @@ export function toTrain(r, now) {
   const [head = '', way = ''] = String(r.trainLineNm ?? '').split(' - ');
   const code = Number(r.arvlCd), msg = String(r.arvlMsg2 ?? '');
   const ord = /^\d{5}/.test(r.ordkey ?? '') ? Number(r.ordkey.slice(2, 5)) : null, n = msg.match(/\[(\d+)\]번째/);
+  // '행당 전역출발'처럼 역 이름이 앞에 붙고 띄어쓰기 없이 오기도 한다
   // 8호선은 상태 번호가 늘 1(도착)로 와서 믿을 수 없다. 글귀가 있으면 글귀를 따른다
-  const word = msg.match(/^(전역|.+) (진입|도착|출발)$/), state = word ? (/^(전)?전역$/.test(word[1]) ? word[1] + ' ' : '') + word[2] : n ? '' : STATE[code] ?? '';
+  const word = msg.replace(/^.+ (전역|전전역) ?(진입|도착|출발)$/, '$1 $2').match(/^(전역|.+) (진입|도착|출발)$/), state = word ? (/^(전)?전역$/.test(word[1]) ? word[1] + ' ' : '') + word[2] : n ? '' : STATE[code] ?? '';
   const stops = n ? Number(n[1]) : word ? ({ 전역: 1, 전전역: 2 })[word[1]] ?? 0 : code <= 2 ? 0 : code <= 5 ? 1 : ord;
   const sec = Number(r.barvlDt);
   const kind = r.btrainSttus && r.btrainSttus !== '일반' ? r.btrainSttus : '';

@@ -276,8 +276,10 @@ test('5~8호선: 앞 역 출발 다음은 당역 도착, 전전역 출발은 두
 
 test('곧 닿을 열차가 있을 때만 자주 받고, 서버도 그때만 새로 묻는다', async () => {
   const now = 1e12, c = (stops, state, sec, o = {}) => close({ stops, state, eta: sec === null ? null : now + sec * 1e3, ...o }, now);
-  assert.deepEqual([c(1, '전역 출발', 40), c(0, '진입', null), c(1, '전역 출발', null), c(1, '전역 도착', 0)], [true, true, true, true]);
-  assert.deepEqual([c(0, '도착', 10), c(3, '', 200), c(1, '전역 도착', null), c(1, '전역 출발', -60), c(1, '', 20, { plan: true })], [false, false, false, false, false]);
+  assert.deepEqual([c(1, '전역 출발', 40), c(0, '진입', null), c(1, '전역 출발', null), c(1, '전역 도착', 0), c(0, '진입', 84), c(1, '전역 출발', 95)], [true, true, true, true, true, true]);
+  assert.deepEqual([c(0, '도착', 10), c(3, '', 200), c(1, '전역 도착', null), c(1, '전역 도착', 95), c(1, '전역 출발', -60), c(1, '', 20, { plan: true })], [false, false, false, false, false, false]);
+  const g = (arvlMsg2, arvlCd = '2') => { const t = toTrain({ subwayId: '1005', updnLine: '상행', trainLineNm: '방화행 - 왕십리방면', bstatnNm: '방화', btrainNo: '5210', barvlDt: '30', arvlCd, arvlMsg2, arvlMsg3: '행당', recptnDt: '2026-12-30 20:00:00' }, Date.parse('2026-12-30T20:00:05+09:00')); return [t.stops, t.state]; };
+  assert.deepEqual([g('행당 전역출발'), g('안암(고대병원앞) 전역출발'), g('행당 전역도착'), g('행당 출발'), g('전역 출발')], [[1, '전역 출발'], [1, '전역 출발'], [1, '전역 도착'], [0, '출발'], [1, '전역 출발']]);
   const { default: w } = await import('./worker.js'), keep = [globalThis.caches, globalThis.fetch]; let asked = 0, age = 0;
   globalThis.caches = { default: { match: async () => new Response(JSON.stringify({ now: Date.now() - age, trains: [] })), put: async () => {} } };
   globalThis.fetch = async () => { asked++; return new Response(JSON.stringify({ code: 'INFO-200' })); };

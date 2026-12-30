@@ -17,8 +17,9 @@ export function when(t, now) {
 // 곧 닿을 열차인지. 이런 열차가 있을 때만 자료를 자주 받는다. 이미 도착했거나 떠난 열차는 자주 볼 까닭이 없다
 export function close(t, now) {
   if (t.plan || t.parked || t.state === '도착' || t.state === '출발') return false;
-  if (t.eta !== null) return t.eta - now <= 50e3 && now - t.eta < 40e3;
-  return t.stops === 0 && t.state === '진입' || t.stops === 1 && t.state === '전역 출발';
+  if (t.eta !== null && now - t.eta > 40e3) return false;
+  // 들어오는 열차에 80초가 남았다고 오기도 하므로, 남은 시간보다 상태를 먼저 믿는다
+  return t.stops === 0 && t.state === '진입' || t.stops === 1 && t.state === '전역 출발' || t.eta !== null && t.eta - now <= 50e3;
 }
 export function where(t, now) {
   if (far(t, now)) return `${span((t.eta - now) / 1000).trim()} 후`;

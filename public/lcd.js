@@ -54,7 +54,7 @@ export function arrive(t, prev, now) {
 }
 // 5~8호선. 왼쪽 칸은 왼쪽에서 오는 열차, 오른쪽 칸은 오른쪽에서 오는 열차
 export function pair(tt, line, station, lists, now, color) {
-  lists = lists.map(l => { const prev = road(tt, line, station, l.dir, l[0], 1).path[1], a = l.map(t => arrive(t, prev, now)).filter(Boolean); return Object.assign(a.length ? a : [...l], { dir: l.dir, down: l.down }); });
+  lists = lists.map(l => { const prev = road(tt, line, station, l.dir, l[0], 1).path[1], a = l.map(t => arrive(prev && t.stops === 1 && t.at === station ? { ...t, at: prev } : t, prev, now)).filter(Boolean); return Object.assign(a.length ? a : [...l], { dir: l.dir, down: l.down }); });
   const down = lists.find(l => l.down) ?? null, up = lists.find(l => l !== down) ?? null, R = l => l ? road(tt, line, station, l.dir, l[0], 1) : null, rd = R(down), ru = R(up);
   const k = new Date(now + 9 * 3600e3), date = `${k.getUTCMonth() + 1}.${k.getUTCDate()}.(${'일월화수목금토'[k.getUTCDay()]})`;
   const half = l => {
