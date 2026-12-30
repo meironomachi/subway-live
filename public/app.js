@@ -9,6 +9,7 @@ import { paint9, passing, say9, sides, stops3 } from './led9.js';
 import { findRoutes } from './route.js';
 const $ = id => document.getElementById(id), stage = $('stage'), info = $('info');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+window.started = true; try { sessionStorage.removeItem('retry'); } catch {} // index.html 의 다시 불러오기를 끈다
 const DEMO = new URLSearchParams(location.search).has('demo'), EVERY = 30e3, FAST = 10e3, IDLE = 5 * 60e3;
 const label = k => k.split('|')[0], full = k => label(k) + '역';
 let touched = Date.now(); // 하루 조회 한도를 아끼려고, 5분 동안 만지지 않으면 실시간 조회를 쉰다
