@@ -35,7 +35,8 @@ export function toTrain(r, now) {
   const sec = Number(r.barvlDt);
   const kind = r.btrainSttus && r.btrainSttus !== '일반' ? r.btrainSttus : '';
   // 6호선은 행선지가 '응암순환'으로 온다. 응암에서는 역촌 쪽으로 돈다
-  const dest = plain(r.bstatnNm || head.replace(/행.*$/, '')).replace(/^응암순환$/, '응암');
+  // 드문 행선지는 이름 대신 '-2'로 온다. 그러면 비워 두고 화면에서 시각표로 찾는다(tt.js 의 named)
+  const dest = plain([r.bstatnNm, head.replace(/행.*$/, '')].find(s => s && !/^-?\d+$/.test(s.trim()))).replace(/^응암순환$/, '응암');
   return {
     line, dir: r.updnLine ?? '', dest, way: way.replace(/\s*\(.*\)/, '').trim().replace(/^응암순환방면$/, '역촌방면'),
     at: plain(r.arvlMsg3 || msg.match(/\((.+)\)$/)?.[1]), // 지금 열차가 있는 역

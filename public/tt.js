@@ -42,6 +42,22 @@ export function directionOf(tt, line, station, t) {
   }
   return null;
 }
+// 행선지를 모르는 열차에 시각표에서 찾은 행선지를 붙인다. 같은 쪽으로 가는 열차 가운데, 지금 있는 역을 지금과 가장 가까운 때에 지나는 것을 고른다
+export function named(tt, station, t, now) {
+  if (t.dest && !/^-?\d+$/.test(t.dest)) return t;
+  const me = tt.n.indexOf(station), at = tt.n.indexOf(t.at), way = tt.n.indexOf(t.way.replace(/방면$/, '')); if (me < 0 || way < 0) return t;
+  const w = tt.t.find(p => p.s.some((x, i) => x === me && p.s[i + 1] === way))?.w; if (w === undefined) return t;
+  // 서울시가 이름을 주지 않는 것은 드문 행선지뿐이므로, 흔한 행선지는 4분 더 먼 것으로 친다. 조금 늦게 달려도 뒤따르는 보통 열차로 잘못 보지 않는다
+  const day = dayType(midnight(now)), end = p => p.d ?? tt.n[p.s.at(-1)], runs = {}; let all = 0, best = null;
+  for (const p of tt.t) if (p.w === w) { runs[end(p)] = (runs[end(p)] ?? 0) + p[day].length; all += p[day].length; }
+  for (const p of tt.t) {
+    if (p.w !== w) continue; const far = runs[end(p)] > all * .1 ? 240e3 : 0;
+    const j = p.s.indexOf(me), i = at < 0 ? -1 : p.s.indexOf(at); if (j < 0 || i > j) continue; // 이 역에서 끝나는 열차도 넣는다
+    const [k, when] = i >= 0 ? [i, now] : [j, t.eta ?? now + (t.stops ?? 0) * 120e3];
+    for (const mid of [midnight(now) - DAY, midnight(now)]) for (const [t0, f] of p[dayType(mid)]) { const gap = Math.abs(mid + (t0 + p.p[f][k]) * 1e3 - when) + far; if (!best || gap < best.gap) best = { gap, dest: end(p) }; }
+  }
+  return best ? { ...t, dest: best.dest } : t;
+}
 // 남은 시간이 오지 않는 열차(코레일 노선)의 도착 시각을 지금 있는 역과 시각표로 셈한다.
 // 같은 행선지의 열차 가운데 그 역을 지금과 가장 가까운 때에 지나는 것을 고른다. 아직 떠날 때가 아니면 서 있는 열차이므로 시각표대로 둔다
 export function estimate(tt, station, t, now) {

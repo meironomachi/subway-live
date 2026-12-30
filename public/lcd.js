@@ -40,7 +40,7 @@ export function wide(tt, line, station, list, now, color, EN) {
   // 문구는 '○○행 열차 / 전역 출발'과 '당역 도착' 둘. 들어오는 중이면 아직 '전역 출발'이다(코레일 전광판과 같다)
   const here = a.stops === 0 && !a.plan && !a.parked, first = here && a.state !== '진입' ? [' 열차', '당역 도착'] : here || a.stops === 1 && a.state === '전역 출발' ? [' 열차', '전역 출발'] : ['', `${wait(a, now)} 도착 예정`];
   const x = d => 91 - d * 27.3, run = list.map(t => ({ t, d: spot(path, t) })).filter(r => r.d !== null).reverse();
-  return `<div class="lcd w" style="--l:${color}"><div class="hd"><span>서울교통공사<small>Seoul Metro</small></span><strong${name(station).length > 6 ? ' class="long"' : ''}>${fold(station, 7)}<small>${esc(EN[name(station)] ?? '')}</small></strong><span>${next ? `${fold(next, 7)}역 방면<small>to ${esc(EN[name(next)] ?? '')}</small>` : ''}</span></div>
+  return `<div class="lcd w" style="--l:${color}"><div class="hd"><span>서울교통공사<small>Seoul Metro</small></span><strong${name(station).length > 6 ? ' class="long"' : ''}>${fold(station, 7)}<small>${esc(EN[name(station)] ?? '')}</small></strong><span${name(next).length > 5 ? ' class="long"' : ''}>${next ? `${fold(next, 7)}역 방면<small>to ${esc(EN[name(next)] ?? '')}</small>` : ''}</span></div>
 <p class="a">${kind(a)}${to(a)}${first[0]}<br>${first[1]}</p><p class="b">${b ? `${kind(b)}${to(b)} ${wait(b, now)} 도착 예정` : ''}</p>
 <div class="rail${path.some(n => name(n).length > 6) ? ' two' : ''}">${path.map((n, d) => n ? `<span class="${d ? '' : 'me'}" style="left:${x(d)}%">${fold(n, 7)}</span>` : '').join('')}${[2.5, 1.5, .5].map(d => `<u style="left:${x(d)}%">»»</u>`).join('')}${run.map(r => car(`${line}|${station}|${list.dir}`, r.t, r.d, 91, -27.3)).join('')}</div></div>`;
 }
