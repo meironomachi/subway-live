@@ -286,3 +286,8 @@ test('곧 닿을 열차가 있을 때만 자주 받고, 서버도 그때만 새�
   const go = async (a, q) => { age = a; asked = 0; const r = await w.fetch(new Request('https://x.dev/api/arrivals?station=' + encodeURIComponent('철산') + q), { SEOUL_SUBWAY_KEY: 'k' }, { waitUntil() {} }); assert.equal(r.status, 200); assert.ok(Array.isArray((await r.json()).trains)); return asked; };
   try { assert.deepEqual([await go(12e3, ''), await go(12e3, '&near=1'), await go(4e3, '&near=1')], [0, 1, 0]); } finally { [globalThis.caches, globalThis.fetch] = keep; }
 });
+
+test('5~8호선: 앞 역을 떠난 열차의 위치가 이번 역으로 와도 앞 역 이름을 쓴다', () => {
+  const now = Date.parse('2026-12-30T20:20:00+09:00'), text = sec => { const l = Object.assign([{ line: 5, dir: '하행', dest: '봉화산', at: '안암', way: '', stops: 1, state: '전역 출발', eta: now + sec * 1e3, kind: '', no: '1', msg: '' }], { dir: directionOf(TT.get(5), 5, '안암', { dest: '봉화산', way: '' }), down: true }); return pair(TT.get(5), 5, '안암', [l], now, '#a').match(/<p class="p.*?<\/p>/)[0].replace(/<[^>]+>/g, ''); };
+  assert.deepEqual([text(20), text(-50), text(-5)], ['보문 출발', '보문 출발', '안암 도착']);
+});
