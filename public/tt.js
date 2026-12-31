@@ -32,7 +32,7 @@ export function nextTrains(tt, line, station, now, at0 = now, end = null) { // a
   });
   return [...best.keys()].sort().map(d => best.get(d));
 }
-// 실시간 열차가 시각표의 어느 방향에 드는지. 알 수 없으면 null. 역 목록에 없는 행선지(수인분당선 청량리행)는 운행에 적힌 행선지 p.d 로 찾는다
+// 실시간 열차가 시각표의 어느 방향에 드는지. 알 수 없으면 null. 역 목록에 없는 행선지(경춘선 청량리행)는 운행에 적힌 행선지 p.d 로 찾는다
 export function directionOf(tt, line, station, t) {
   const at = tt.n.indexOf(station), dest = tt.n.indexOf(t.dest), way = (t.way ?? '').replace(/방면$/, '');
   for (const p of tt.t) for (let i = 0; i < p.s.length - 1; i++) {

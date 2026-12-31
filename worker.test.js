@@ -322,3 +322,10 @@ test('수인분당선 청량리행도 왕십리 쪽 전광판에 나온다', () 
   const now = Date.parse('2026-12-31T08:12:00+09:00'), t = (dest, at, stops, kind = '') => ({ line: 11, dir: '상행', dest, way: '수내방면', at, stops, state: '', msg: '', kind, no: dest, eta: null });
   const l = boards(TT.get(11), 11, '정자', [t('왕십리', '오리', 2), t('청량리', '수원', 15, '급행')], now); assert.deepEqual(l.find(s => !s[0].plan).filter(x => !x.plan).map(x => x.dest), ['왕십리', '청량리']);
 });
+
+test('수인분당선은 청량리까지 이어진다', () => {
+  assert.ok(DATA.stations['청량리'].some(([l]) => l === 11));
+  const tt = TT.get(11), q = tt.n.indexOf('청량리'), w = tt.n.indexOf('왕십리'), up = tt.t.filter(p => p.s.at(-1) === q), down = tt.t.filter(p => p.s[0] === q);
+  assert.ok(up.length && down.length); assert.ok(up.every(p => p.s.at(-2) === w) && down.every(p => p.s[1] === w));
+  assert.equal(directionOf(tt, 11, '왕십리', { dest: '청량리', way: '청량리방면' }), String(up[0].w)); assert.equal(directionOf(tt, 11, '청량리', { dest: '고색', way: '왕십리방면' }), String(down[0].w));
+});
