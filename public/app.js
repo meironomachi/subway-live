@@ -2,7 +2,7 @@ import { close, NOAPI, when, where, rows, length } from './format.js';
 import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
 import { board, boards } from './board.js';
 import { paint, say } from './led.js';
-import { drive, wide, pair } from './lcd.js';
+import { hall, drive, wide, pair } from './lcd.js';
 import { LRT, lrt, gtx } from './lrt.js';
 import { trainLink } from './train.js';
 import { paint9, passing, say9, sides, stops3 } from './led9.js';
@@ -81,6 +81,8 @@ function shownTrains(l, now) {
 const boardsBox = $('boards'), WIDE = matchMedia('(min-width:1000px)'), blocks = new Map(); let led = localStorage.getItem('led') === '1', font = null, ledTimer = 0, shownHead = '', shownMain = '', opened = 0, pending = false;
 const dock = () => (WIDE.matches ? document.body : info).append(boardsBox); dock(); WIDE.onchange = () => { dock(); if (cur) render(); };
 const getFont = () => { if (font === null) { font = 0; Promise.all(['led.json', 'led9.json', 'en.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
+let inside = false; try { inside = localStorage.getItem('hall') === '1'; } catch {} // 1~4호선: 승강장 화면 대신 대합실 화면
+boardsBox.onclick = e => { const b = e.target.closest('.sw button'); if (!b) return; inside = b.dataset.h === '1'; try { localStorage.setItem('hall', inside ? '1' : '0'); } catch {} render(); };
 $('rows').onclick = e => { if (!e.target.closest('.ledb')) return; led = !led; try { localStorage.setItem('led', led ? '1' : '0'); } catch {} render(); };
 function light() {
   clearTimeout(ledTimer); if (boardsBox.hidden) return; if (ptr.size && moved > 6) { ledTimer = setTimeout(light, 120); return; } let runs = false; const n = Date.now() + skew;
@@ -99,7 +101,7 @@ function oneBoard([l, op], now) {
   }
   if (metro) for (const s of sheets) { s.dir = s.d ?? directionOf(tt, l, cur, s[0]) ?? ''; s.down = s.some(t => t.dir === '하행') || s[0].plan && !sheets.some(x => x.some(t => t.dir === '하행')) && s === sheets.at(-1); if (l === 1) s.forEach((t, i) => { if (t.dest === '성수' && !t.plan) s[i] = { ...t, dest: loopName(tt, cur, t, now) }; }); }
   if (!sheets.length) return null; const color = DATA.lines[l][1];
-  const html = tram ? lrt(l, tt, cur, sheets, now) : metro ? l < 4 ? sheets.map(s => wide(tt, l, cur, s, now, color, font[2])).join('') : pair(tt, l, cur, sheets, now, color)
+  const html = tram ? lrt(l, tt, cur, sheets, now) : metro ? l < 4 ? `<div class="sw"><button data-h="0" aria-pressed="${!inside}">승강장</button><button data-h="1" aria-pressed="${inside}">대합실</button></div>${sheets.map(s => inside ? hall(tt, l, cur, s, now, color) : wide(tt, l, cur, s, now, color, font[2])).join('')}` : pair(tt, l, cur, sheets, now, color)
     : l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(tt, s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('');
   return { sheets, html };
 }
@@ -112,7 +114,7 @@ function renderBoards(now, l) {
   got.forEach(([[k, op], { sheets, html }], i) => {
     let b = blocks.get(k); if (!b) { b = { el: document.createElement('div'), html: '' }; blocks.set(k, b); }
     b.sheets = sheets; b.k = cur; b.el.className = `l ${op}`; b.el.style.setProperty('--c', DATA.lines[k][1]);
-    const all = `${WIDE.matches && ls.length > 1 ? `<h3><i></i>${esc(DATA.lines[k][0])}</h3>` : ''}${html}`; if (b.html !== all) { b.html = all; b.el.innerHTML = all; }
+    const all = `${WIDE.matches && ls.length > 1 ? `<h3><i></i>${esc(DATA.lines[k][0])}</h3>` : ''}${html}`; if (b.html !== all) { b.html = all; b.el.style.setProperty('--t', `-${Date.now() % 3000}ms`); b.el.innerHTML = all; }
     if (boardsBox.children[i] !== b.el) boardsBox.insertBefore(b.el, boardsBox.children[i] ?? null);
   });
   boardsBox.hidden = !got.length; info.classList.toggle('lit', !!got.length && !WIDE.matches); if (got.length) light();

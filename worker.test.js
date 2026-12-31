@@ -7,7 +7,7 @@ import { nextTrains, directionOf, loopName, estimate, named, stopsShort, dayType
 import { board, boards } from './public/board.js';
 import { sheet, say } from './public/led.js';
 import { trainLink } from './public/train.js';
-import { arrive, fold, road, spot, wide, pair } from './public/lcd.js';
+import { arrive, hall, place, fold, road, spot, wide, pair } from './public/lcd.js';
 import { LRT, lrt, gtx } from './public/lrt.js';
 import { glide, leaving } from './public/glide.js';
 import { distance, dots9, icons, passing, sides, stops3 } from './public/led9.js';
@@ -338,4 +338,13 @@ test('경춘선은 청량리와 광운대까지 이어진다', () => {
     assert.ok(up.length && down.length); assert.ok(up.every(p => p.w === 1 && tt.n[p.s.at(-2)] === next) && down.every(p => p.w === 0 && tt.n[p.s[1]] === next));
     assert.equal(directionOf(tt, 10, '상봉', { dest: k, way: next + '방면' }), '1');
   }
+});
+
+test('1~4호선 대합실 화면: 2호선만 방향, 나머지는 행선지. 닿으면 당역 도착', () => {
+  const now = Date.parse('2026-12-31T22:28:00+09:00'), t = (line, dest, at, stops, state) => ({ line, dir: '외선', dest, way: '', at, stops, state, eta: null, kind: '', no: '1', msg: '' }), say = (l, k, dir, ...ts) => hall(TT.get(l), l, k, Object.assign(ts, { dir }), now, '#0a0').match(/aria-label="([^"]*)"/)[1];
+  const d2 = directionOf(TT.get(1), 1, '구로디지털단지', { dest: '성수', way: '신대방방면' }), d4 = directionOf(TT.get(3), 3, '한성대입구', { dest: '사당', way: '' });
+  assert.equal(say(1, '구로디지털단지', d2, t(1, '외선순환', '신도림', 2, '전전역 출발'), t(1, '외선순환', '문래', 3, '')), '신대방역 방향 신도림역 출발, 신대방역 방향 문래역 도착');
+  assert.equal(say(1, '구로디지털단지', d2, t(1, '외선순환', '구로디지털단지', 0, '도착')), '신대방역 방향 당역 도착');
+  assert.equal(say(3, '한성대입구', d4, t(3, '사당', '성신여대입구', 1, '전역 진입'), t(3, '오이도', '성신여대입구', 1, '전역 도착')), '사당행 길음역 출발, 오이도행 성신여대입구역 도착');
+  assert.deepEqual(place(['한성대입구', '성신여대입구'], '한성대입구', t(3, '사당', '한성대입구', 0, '진입')), ['성신여대입구역', '출발']);
 });

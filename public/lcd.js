@@ -1,5 +1,5 @@
 // 서울교통공사 승강장 화면. 1~4호선은 방향마다 한 장, 5~8호선은 두 방향을 한 장에 담는다
-import { LOOP, bound } from './tt.js';
+import { LOOP, bound, clock } from './tt.js';
 import { glide, id } from './glide.js';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), name = k => k.split('|')[0];
 // 긴 역명은 뜻이 끊기는 곳에서 줄을 바꾼다
@@ -26,7 +26,7 @@ const wait = (t, now) => t.eta === null ? `${t.stops}역 전` : mins(t, now) < 6
 // 길 위의 자리(역 수). 막 떠난 열차는 조금 앞으로 옮긴다. 길 밖이면 null
 export function spot(path, t) {
   if (t.plan && !t.stops) return null;
-  const d = t.stops === 0 ? 0 : path.indexOf(t.at); return d < 0 ? null : t.state === '전전역 출발' ? d + .7 : d > 0 && /출발$/.test(t.state) ? d - .3 : d;
+  const d = t.stops === 0 ? 0 : path.indexOf(t.at); return d < 0 ? null : t.state === '전전역 출발' ? 1.7 : d > 0 && /출발$/.test(t.state) ? d - .3 : d;
 }
 // 열차 그림. 가로 자리는 b + m × 남은 역 수(%)
 export const slot = (key, t, d, b, m, html) => `<div class="car" data-k="${esc(`${key}|${id(t)}`)}" data-d="${d}" data-b="${b}" data-m="${m}" style="left:${b + m * d}%">${html}</div>`;
@@ -43,6 +43,30 @@ export function wide(tt, line, station, list, now, color, EN) {
   return `<div class="lcd w" style="--l:${color}"><div class="hd"><span>서울교통공사<small>Seoul Metro</small></span><strong${name(station).length > 6 ? ' class="long"' : ''}>${fold(station, 7)}<small>${esc(EN[name(station)] ?? '')}</small></strong><span${name(next).length > 5 ? ' class="long"' : ''}>${next ? `${fold(next, 7)}역 방면<small>to ${esc(EN[name(next)] ?? '')}</small>` : ''}</span></div>
 <p class="a">${kind(a)}${to(a)}${first[0]}<br>${first[1]}</p><p class="b">${b ? `${kind(b)}${to(b)} ${wait(b, now)} 도착 예정` : ''}</p>
 <div class="rail${path.some(n => name(n).length > 6) ? ' two' : ''}">${path.map((n, d) => n ? `<span class="${d ? '' : 'me'}" style="left:${x(d)}%">${fold(n, 7)}</span>` : '').join('')}${[2.5, 1.5, .5].map(d => `<u style="left:${x(d)}%">»»</u>`).join('')}${run.map(r => car(`${line}|${station}|${list.dir}`, r.t, r.d, 91, -27.3)).join('')}</div></div>`;
+}
+// 1~4호선 대합실 화면. 구로디지털단지역(2호선) 현장 사진을 보고 새로 그렸다(사진은 쓰지 않음)
+// 글은 실물처럼 조금 홀쭉하게 그리고, 칸보다 길면 더 눌러 담는다
+const press = (s, x, y, size, max, cls, anchor = 'middle') => { const em = [...s].reduce((a, c) => a + (c === ' ' ? .32 : c > '\u2000' ? .84 : .5), 0) * size; return `<text class="${cls}" x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" textLength="${Math.round(Math.min(em, max))}" lengthAdjust="spacingAndGlyphs">${esc(s)}</text>`; };
+// 긴 역명은 두 줄로 나눈다
+const two = (s, x, y, size, max, cls) => { const m = s.match(/^(.+?)(역 방향|역|행)$/), n = m ? m[1] : s, [a, b] = fold(n, 7).split('<br>'); return b ? press(a, x, y - size * .5, size * .72, max, cls) + press(b + (m ? m[2] : ''), x, y + size * .26, size * .72, max, cls) : press(s, x, y, size, max, cls); };
+const top = now => { const k = new Date(now + 9 * 3600e3); return `${press('서울교통공사', 40, 70, 34, 230, 'g', 'start')}${press(clock(now), 500, 82, 62, 200, 'g')}${press(`${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일(${'일월화수목금토'[k.getUTCDay()]}요일)`, 960, 70, 32, 300, 'g', 'end')}`; };
+// 열차가 있는 역과 '도착'·'출발'. 들어오는 중이면 아직 앞 역을 떠난 것으로 적는다
+export function place(path, station, t) {
+  if (t.plan && !t.at) return [clock(t.eta), '도착 예정'];
+  const at = t.stops === 0 ? station : t.at === station ? path[1] : t.at, i = path.indexOf(at), before = path[i + 1];
+  if (t.state === '전전역 출발' && path[2]) return [`${name(path[2])}역`, '출발'];
+  if (/진입$/.test(t.state) && i >= 0 && before) return [`${name(before)}역`, '출발'];
+  return at ? [`${name(at)}역`, /출발$/.test(t.state) && t.stops ? '출발' : '도착'] : ['', ''];
+}
+// 2호선만 '○○역 방향'이고, 다른 노선은 행선지를 그대로 적는다. 열차가 닿으면 '당 역 도 착'을 가운데에 크게 띄운다
+export const heading = (line, next, t) => line === 1 ? `${name(next)}역 방향` : bound(t.dest);
+export function hall(tt, line, station, list, now, color) {
+  const { path, next } = road(tt, line, station, list.dir, list[0], 5), near = path.slice(0, 4), x = d => 91 - d * 27.3, run = list.map(t => ({ t, d: spot(near, t) })).filter(r => r.d !== null).map(r => ({ ...r, d: r.d % 1 ? Math.ceil(r.d) - .45 : r.d })).reverse(); // 떠난 열차는 역과 역 가운데쯤에 둔다
+  const a = list[0], here = a.stops === 0 && !a.plan && !a.parked && a.state !== '진입';
+  const row = (t, y) => { if (!t) return ''; const [p, s] = place(path, station, t); return `${two(heading(line, next, t), 215, y, 78, 370, 'y')}${two(p, 610, y, 78, 340, '')}${press(s, 890, y, 78, 170, '')}`; };
+  const say = here ? `${heading(line, next, a)} 당역 도착` : list.slice(0, 2).map(t => [heading(line, next, t), ...place(path, station, t)].join(' ')).join(', ');
+  return `<div class="lcd w hl" style="--l:${color}"><svg viewBox="0 0 1000 395" role="img" aria-label="${esc(say)}">${top(now)}${here ? press(heading(line, next, a), 500, 215, 96, 900, 'y') + press('당 역 도 착', 500, 345, 96, 900, '') : row(a, 215) + row(list[1], 345)}</svg>
+<div class="rail${near.some(n => name(n).length > 6) ? ' two' : ''}"><u>${[-1, 0, 1, 2, 3].map(d => `<s style="left:${9.1 + d * 27.3}%">››››</s>`).join('')}</u>${near.map((n, d) => n ? `<span class="${d ? '' : 'me'}" style="left:${x(d)}%">${fold(n, 7)}</span>` : '').join('')}${run.map(r => car(`${line}|${station}|${list.dir}|h`, r.t, r.d, 91, -27.3)).join('')}</div></div>`;
 }
 // 5~8호선의 도착 표시. '전역 출발' 다음은 '당역 도착'이다. 자료는 30초마다 오므로, 도착 예정 시각이 되면 다음 자료를 기다리지 않고 도착으로 바꾼다
 const STAY = 45e3; // 도착 표시를 두는 시간. 지나면 다음 열차로 넘어간다
