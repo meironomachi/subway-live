@@ -8,7 +8,7 @@ import { berth, settle, HOLD, COME } from './public/berth.js';
 import { board, boards } from './public/board.js';
 import { sheet, say } from './public/led.js';
 import { trainLink } from './public/train.js';
-import { arrive, hall, lasts, turn, place, fold, road, spot, wide, pair } from './public/lcd.js';
+import { arrive, hall, firsts, lasts, turn, place, fold, road, spot, wide, pair } from './public/lcd.js';
 import { LRT, lrt, gtx } from './public/lrt.js';
 import { glide, leaving } from './public/glide.js';
 import { distance, dots9, icons, passing, sides, stops3 } from './public/led9.js';
@@ -359,9 +359,9 @@ test('서울교통공사 전광판 문구의 글자가 모두 글꼴에 있다',
 test('막차 화면: 모든 행선지를 둘씩 차례로, 짧게', () => {
   const now = Date.parse('2026-12-30T22:32:00+09:00'), tt = TT.get(1), dir = directionOf(tt, 1, '구로디지털단지', { dest: '성수', way: '신대방방면' }), x = lasts(tt, '구로디지털단지', dir, now);
   assert.equal(x.day, '평일'); assert.deepEqual(x.rows.slice(0, 2), [['서울대입구', '00:52'], ['삼성', '00:31']]);
-  const seen = new Set(); let on = 0; for (let s = 0; s < 600; s++) { const p = turn(x, now + s * 1e3); if (p) { on++; p.rows.forEach(r => seen.add(r[0])); } }
+  const seen = new Set(); let on = 0; for (let s = 0; s < 600; s++) { const p = turn([x], now + s * 1e3); if (p) { on++; p.rows.forEach(r => seen.add(r[0])); } }
   assert.equal(seen.size, x.rows.length); assert.equal(on, 150);
-  const t = (stops, state) => Object.assign([{ dest: '외선순환', at: '대림', way: '', stops, state, eta: null, kind: '', no: '1' }], { dir }), last = { day: x.day, rows: x.rows.slice(0, 2) };
+  const t = (stops, state) => Object.assign([{ dest: '외선순환', at: '대림', way: '', stops, state, eta: null, kind: '', no: '1' }], { dir }), last = { ...x, rows: x.rows.slice(0, 2) };
   assert.match(hall(tt, 1, '구로디지털단지', t(1, ''), now, '#0a0', last), /막차\(평일\) 서울대입구행 00:52, 삼성행 00:31/);
   assert.match(hall(tt, 1, '구로디지털단지', t(0, '도착'), now, '#0a0', last), /당역 도착/);
   assert.match(hall(tt, 1, '구로디지털단지', t(1, '전역 도착'), now, '#0a0', last), /막차/); for (const [n, st] of [[1, '전역 출발'], [0, '진입']]) assert.doesNotMatch(hall(tt, 1, '구로디지털단지', t(n, st), now, '#0a0', last), /막차/);
@@ -385,4 +385,11 @@ test('역에 닿은 열차는 적어도 30초 동안 도착으로 남는다', ()
   seen.clear(); raw = [t(0, '도착')]; settle(seen, raw, 0); raw = [t(0, '출발')]; settle(seen, raw, 1e4); assert.equal(at(raw, 2e4), '도착'); assert.equal(at(raw, HOLD), '출발');
   seen.clear(); raw = [t(0, '도착')]; settle(seen, raw, 0); assert.equal(at(raw, 6e4), '도착'); // 자료가 아직 도착이면 그대로
   settle(seen, [], 9e4); assert.equal(seen.size, 0);
+});
+
+test('첫차 화면: 이른 것부터, 낮 12시가 지나면 다음 날 첫차', () => {
+  const tt = TT.get(3), dir = directionOf(tt, 3, '한성대입구', { dest: '사당', way: '혜화방면' }), at = s => firsts(tt, '한성대입구', dir, Date.parse(s + '+09:00'));
+  const a = at('2026-12-30T09:00:00'); assert.equal(a.what, '첫차'); assert.equal(a.day, '평일'); assert.ok(a.rows.length); assert.deepEqual(a.rows.map(r => r[1]), a.rows.map(r => r[1]).sort()); assert.ok(a.rows.every(r => r[1] >= '05:00' && r[1] < '10:00'));
+  assert.equal(at('2026-12-31T23:00:00').day, '주말'); assert.equal(at('2027-01-01T01:30:00').day, '주말'); assert.equal(at('2027-01-03T20:00:00').day, '평일');
+  const l = lasts(tt, '한성대입구', dir, Date.parse('2026-12-30T22:00:00+09:00')), seen = new Set(); for (let s = 0; s < 1200; s++) { const p = turn([l, a], s * 1e3); if (p) seen.add(p.what); } assert.deepEqual([...seen].sort(), ['막차', '첫차']);
 });
