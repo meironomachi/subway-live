@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
 import { NIGHT, special, extend, nextTrains, directionOf, loopName, estimate, named, stopsShort, dayType, midnight, clock } from './public/tt.js';
+import { berth, settle, HOLD, COME } from './public/berth.js';
 import { board, boards } from './public/board.js';
 import { sheet, say } from './public/led.js';
 import { trainLink } from './public/train.js';
@@ -373,4 +374,14 @@ test('연말 연장 운행: 그날 밤만 열차를 더하고 뺀다', () => {
   assert.deepEqual(lasts(tt, '구로디지털단지', dir, now).rows.slice(0, 2), [['서울대입구', '02:00'], ['삼성', '01:43']]);
   for (const l of Object.keys(night.add)) for (const p of night.add[l]) { assert.equal(p.s.length, p.p[0].length); assert.ok(p.p[0].every((x, i, a) => !i || x > a[i - 1])); assert.ok(p.wk[0][0] + p.p[0].at(-1) < 26.4 * 3600); }
   for (const [l, c] of Object.entries(night.cut)) for (const [i, t0] of c) assert.ok(TT.get(+l).t[i].wk.some(x => x[0] === t0));
+});
+
+test('역에 닿은 열차는 적어도 30초 동안 도착으로 남는다', () => {
+  const t = (stops, state, no = '1') => ({ line: 1, dir: '외선', no, stops, state, eta: null }), seen = new Map(), at = (raw, now) => berth(seen, raw, now).filter(x => x.no === '1').map(x => x.state).join();
+  let raw = [t(0, '진입'), t(3, '', '2')]; settle(seen, raw, 0); assert.equal(at(raw, 5e3), '진입'); assert.equal(at(raw, COME), '도착');
+  raw = [t(3, '', '2')]; settle(seen, raw, 1e4); // 도착을 못 본 채 자료에서 사라짐
+  assert.equal(at(raw, 1e4), '도착'); assert.equal(at(raw, 1e4 + HOLD - 1), '도착'); assert.equal(at(raw, 1e4 + HOLD), ''); assert.equal(berth(seen, raw, 1e4).length, 2);
+  seen.clear(); raw = [t(0, '도착')]; settle(seen, raw, 0); raw = [t(0, '출발')]; settle(seen, raw, 1e4); assert.equal(at(raw, 2e4), '도착'); assert.equal(at(raw, HOLD), '출발');
+  seen.clear(); raw = [t(0, '도착')]; settle(seen, raw, 0); assert.equal(at(raw, 6e4), '도착'); // 자료가 아직 도착이면 그대로
+  settle(seen, [], 9e4); assert.equal(seen.size, 0);
 });

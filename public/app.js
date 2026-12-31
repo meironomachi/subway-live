@@ -1,3 +1,4 @@
+import { berth, settle as arrived } from './berth.js';
 import { close, NOAPI, when, where, rows, length } from './format.js';
 import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
 import { board, boards } from './board.js';
@@ -12,9 +13,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 window.started = true; try { sessionStorage.removeItem('retry'); } catch {} // index.html 의 다시 불러오기를 끈다
 const DEMO = new URLSearchParams(location.search).has('demo'), EVERY = 30e3, FAST = 10e3, IDLE = 5 * 60e3;
 const label = k => k.split('|')[0], full = k => label(k) + '역';
+const seen = new Map(); // 역에 닿은 열차(berth.js). raw 는 받은 그대로, trains 는 그 열차를 붙들어 둔 것
 let touched = Date.now(); // 하루 조회 한도를 아끼려고, 5분 동안 만지지 않으면 실시간 조회를 쉰다
 for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
-let svg, vb, all, DATA, pts = [], cur = null, trains = null, note = '', skew = 0, asked = 0, seq = 0;
+let svg, vb, all, DATA, pts = [], cur = null, trains = null, raw = null, note = '', skew = 0, asked = 0, seq = 0;
 
 // ---- 지도 ----
 // 움직이는 동안에는 화면보다 크게 그려 둔 그림을 옮기기만 하고(글자 수백 개를 매번 다시 그리면 끊긴다), 멈추면 한 번 또렷하게 다시 그린다
@@ -81,7 +83,7 @@ function shownTrains(l, now) {
 const boardsBox = $('boards'), WIDE = matchMedia('(min-width:1000px)'), blocks = new Map(); let led = localStorage.getItem('led') === '1', font = null, ledTimer = 0, shownHead = '', shownMain = '', opened = 0, pending = false;
 const dock = () => (WIDE.matches ? document.body : info).append(boardsBox); dock(); WIDE.onchange = () => { dock(); if (cur) render(); };
 const getFont = () => { if (font === null) { font = 0; Promise.all(['led.json', 'led9.json', 'en.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
-let inside = false; try { inside = localStorage.getItem('hall') === '1'; } catch {} // 2~4호선: 승강장 화면 대신 대합실 화면. 1호선은 안내판이 교체 전이라 두지 않는다
+let inside = false; try { inside = localStorage.getItem('hall') === '1'; } catch {} // 1~4호선: 승강장 화면 대신 대합실 화면
 boardsBox.onclick = e => { const b = e.target.closest('.sw button'); if (!b) return; inside = b.dataset.h === '1'; try { localStorage.setItem('hall', inside ? '1' : '0'); } catch {} render(); };
 $('rows').onclick = e => { if (!e.target.closest('.ledb')) return; led = !led; try { localStorage.setItem('led', led ? '1' : '0'); } catch {} render(); };
 function light() {
@@ -101,7 +103,7 @@ function oneBoard([l, op], now) {
   }
   if (metro) for (const s of sheets) { s.dir = s.d ?? directionOf(tt, l, cur, s[0]) ?? ''; s.down = s.some(t => t.dir === '하행') || s[0].plan && !sheets.some(x => x.some(t => t.dir === '하행')) && s === sheets.at(-1); if (l === 1) s.forEach((t, i) => { if (t.dest === '성수' && !t.plan) s[i] = { ...t, dest: loopName(tt, cur, t, now) }; }); }
   if (!sheets.length) return null; const color = DATA.lines[l][1];
-  const html = tram ? lrt(l, tt, cur, sheets, now) : metro ? l < 4 ? `${l ? `<div class="sw"><button data-h="0" aria-pressed="${!inside}">승강장</button><button data-h="1" aria-pressed="${inside}">대합실</button></div>` : ''}${sheets.map(s => l && inside ? hall(tt, l, cur, s, now, color) : wide(tt, l, cur, s, now, color, font[2])).join('')}` : pair(tt, l, cur, sheets, now, color)
+  const html = tram ? lrt(l, tt, cur, sheets, now) : metro ? l < 4 ? `<div class="sw"><button data-h="0" aria-pressed="${!inside}">승강장</button><button data-h="1" aria-pressed="${inside}">대합실</button></div>${sheets.map(s => inside ? hall(tt, l, cur, s, now, color) : wide(tt, l, cur, s, now, color, font[2])).join('')}` : pair(tt, l, cur, sheets, now, color)
     : l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(tt, s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('');
   return { sheets, html };
 }
@@ -120,7 +122,7 @@ function renderBoards(now, l) {
   boardsBox.hidden = !got.length; info.classList.toggle('lit', !!got.length && !WIDE.matches); if (got.length) light();
 }
 function render() {
-  if (!cur) return; const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
+  if (!cur) return; if (raw) trains = berth(seen, raw, Date.now() + skew); const now = Date.now() + skew, ls = DATA.stations[cur], [l, op] = ls.find(a => a[0] === line) ?? ls[0], live = !NOAPI.includes(l);
   const tabs = ls.length < 2 ? '' : ls.map(([k]) => `<button data-l="${k}" aria-pressed="${k === l}" aria-label="${esc(DATA.lines[k][0])}">${badge(k)}</button>`).join('');
   if ($('tabs').dataset.v !== cur) { $('tabs').dataset.v = cur; $('tabs').innerHTML = tabs; }
   for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.l === l);
@@ -166,7 +168,7 @@ function ease() {
   if (done) $('body').animate([{ opacity: 0 }, { opacity: 1 }], t);
 }
 // 고른 노선에 곧 닿을 열차가 있으면 10초마다, 아니면 30초마다 받는다
-const soon = () => (trains ?? []).some(t => t.line === line && close(t, Date.now() + skew)), due = () => Date.now() - asked >= (soon() ? FAST : EVERY);
+const soon = () => (raw ?? trains ?? []).some(t => t.line === line && close(t, Date.now() + skew)), due = () => Date.now() - asked >= (soon() ? FAST : EVERY);
 async function load() {
   if (!cur) return; const k = cur, my = ++seq; asked = Date.now();
   if (DEMO) { trains = demo(k); render(); return; }
@@ -178,7 +180,7 @@ async function load() {
     if (res.ok) { const sent = Date.parse(res.headers.get('Date')); if (sent && Math.abs(sent - Date.now()) > 5e3) skew = sent - Date.now(); }
   } catch { r = { fail: '연결이 끊겼습니다. 잠시 뒤 다시 시도합니다.' }; }
   if (my !== seq || k !== cur) return;
-  if (r.fail) { note = r.fail; trains = null; if (r.stop) asked = Infinity; } else { note = ''; trains = r.trains; }
+  if (r.fail) { note = r.fail; trains = raw = null; if (r.stop) asked = Infinity; } else { note = ''; raw = trains = r.trains; arrived(seen, raw, Date.now() + skew); }
   render();
 }
 const topEdge = () => innerWidth >= 760 ? 60 : $('find').getBoundingClientRect().bottom + 6; // 상단 바에 가리지 않는 곳
@@ -186,7 +188,7 @@ function open(k, center) {
   const p = pts.find(p => p.k === k); if (!p) return;
   if (!way.hidden && !center) { pickWay(k); return; }
   shutWay();
-  const first = info.hidden; if (k !== cur) { hold(); opened = Date.now(); boardsBox.scrollTop = 0; cur = k; line = DATA.stations[k][0][0]; trains = null; note = ''; $('rows').scrollTop = 0; info.scrollTop = 0; }
+  const first = info.hidden; if (k !== cur) { hold(); opened = Date.now(); boardsBox.scrollTop = 0; cur = k; line = DATA.stations[k][0][0]; trains = raw = null; seen.clear(); note = ''; $('rows').scrollTop = 0; info.scrollTop = 0; }
   info.hidden = false; if (first && !calm.matches) info.animate([{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' }); history.replaceState(null, '', location.pathname + location.search + '#' + encodeURIComponent(k)); document.title = `${full(k)} 실시간 전철`;
   svg.querySelector('#pick')?.remove(); const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   for (const [a, v] of Object.entries({ id: 'pick', cx: p.x, cy: p.y, r: p.r + 5 })) c.setAttribute(a, v); svg.querySelector('.st').append(c);
