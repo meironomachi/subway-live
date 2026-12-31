@@ -47,11 +47,13 @@ export function wide(tt, line, station, list, now, color, EN) {
 // 1~4호선 대합실 화면. 구로디지털단지역(2호선) 현장 사진을 보고 새로 그렸다(사진은 쓰지 않음)
 // 글자는 누르지 않고 자간을 그대로 둔다. 자리가 모자라면 크기만 줄인다. 너비는 서울남산체의 실제 글자 너비(em)로 센다
 const em = s => [...s].reduce((a, c) => a + (c > '\u2000' ? .9 : c === ' ' ? .33 : c === ':' ? .41 : /[()]/.test(c) ? .384 : .552), 0), fit = (s, size, max) => Math.min(size, max / em(s));
-const press = (s, x, y, size, max, cls, anchor = 'middle') => `<text class="${cls}" x="${x}" y="${y}" font-size="${+fit(s, size, max).toFixed(1)}" text-anchor="${anchor}">${esc(s)}</text>`;
+// y 는 글자 가운데의 높이다. 크기가 달라도, 화면이 바뀌어도 줄의 높이가 같다
+const press = (s, x, y, size, max, cls, anchor = 'middle') => base(s, x, +(y + fit(s, size, max) * .36).toFixed(1), size, max, cls, anchor);
+const base = (s, x, y, size, max, cls, anchor) => `<text class="${cls}" x="${x}" y="${y}" font-size="${+fit(s, size, max).toFixed(1)}" text-anchor="${anchor}">${esc(s)}</text>`;
 // 긴 역명은 두 줄로 나눈다
 const split = s => { const m = s.match(/^(.+?)(역 방향|역|행)$/), [a, b] = fold(m ? m[1] : s, 6).split('<br>'); return b ? [a, b + (m ? m[2] : '')] : [s]; };
-const two = (l, x, y, size, max, cls) => l.length > 1 ? press(l[0], x, y - size * .52, size * .8, max, cls) + press(l[1], x, y + size * .36, size * .8, max, cls) : press(l[0], x, y, size, max, cls);
-const top = now => { const k = new Date(now + 9 * 3600e3); return `${press('서울교통공사', 40, 68, 32, 230, 'g', 'start')}${press(clock(now), 500, 82, 62, 200, 'g')}${press(`${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일(${'일월화수목금토'[k.getUTCDay()]}요일)`, 965, 68, 28, 340, 'g', 'end')}`; };
+const two = (l, x, y, size, max, cls) => l.length > 1 ? press(l[0], x, y - size * .44, size * .8, max, cls) + press(l[1], x, y + size * .44, size * .8, max, cls) : press(l[0], x, y, size, max, cls);
+const top = now => { const k = new Date(now + 9 * 3600e3); return `${press('서울교통공사', 40, 57, 32, 230, 'g', 'start')}${press(clock(now), 500, 58, 62, 200, 'g')}${press(`${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일(${'일월화수목금토'[k.getUTCDay()]}요일)`, 965, 58, 28, 340, 'g', 'end')}`; };
 // 열차가 있는 역과 '도착'·'출발'. 들어오는 중이면 아직 앞 역을 떠난 것으로 적는다
 export function place(path, station, t) {
   if (t.plan && !t.at) return [clock(t.eta), '도착 예정'];
@@ -79,11 +81,12 @@ export function turn(cards, now) {
   const pages = cards.flatMap(c => Array.from({ length: Math.ceil(c.rows.length / 2) }, (_, i) => ({ ...c, rows: c.rows.slice(i * 2, i * 2 + 2) })));
   return pages.length ? pages[Math.floor(now / (INFO + LAST)) % pages.length] : null;
 }
+const ROW = [192, 322]; // 두 줄의 높이
 const final = ({ what, day, rows }) => {
   const names = rows.map(([to]) => /순환$/.test(to) ? [to, ''] : [to, '행']), z = Math.min(...names.map(([a]) => fit(a, 76, 300))), small = z * .62;
-  return press(what, 170, 245, 96, 260, '') + press(`(${day})`, 170, 312, 42, 200, 'n') + rows.map(([, at], i) => {
-    const y = rows.length > 1 ? [205, 335][i] : 270, [a, b] = names[i], w = em(a) * z, x = 540 - (w + (b ? 14 + em(b) * small : 0)) / 2;
-    return press(a, x, y, z, 400, 'y', 'start') + (b ? press(b, x + w + 14, y, small, 99, 'y', 'start') : '') + press(at, 965, y, 70, 230, 'n', 'end');
+  return press(what, 170, 225, 96, 260, '') + press(`(${day})`, 170, 300, 42, 200, 'n') + rows.map(([, at], i) => {
+    const y = rows.length > 1 ? ROW[i] : (ROW[0] + ROW[1]) / 2, [a, b] = names[i], w = em(a) * z, x = 540 - (w + (b ? 14 + em(b) * small : 0)) / 2;
+    return press(a, x, y, z, 400, 'y', 'start') + (b ? base(b, x + w + 14, +(y + z * .36).toFixed(1), small, 99, 'y', 'start') : '') + press(at, 965, y, 70, 230, 'n', 'end');
   }).join('');
 };
 export function hall(tt, line, station, list, now, color, last = turn([lasts(tt, station, list.dir, now), firsts(tt, station, list.dir, now)], now)) {
@@ -93,7 +96,7 @@ export function hall(tt, line, station, list, now, color, last = turn([lasts(tt,
   // 한 줄 안에서는 글자 크기를 같게 한다
   const row = (t, y) => { if (!t) return ''; const [p, s] = place(path, station, t), c = [[split(heading(line, next, t)), 212, 385, 'y'], [split(p), 610, 350, ''], [[s], 893, 180, '']], z = Math.min(...c.map(([l, , max]) => l.length > 1 ? Math.min(...l.map(v => fit(v, 53, max))) / .8 : fit(l[0], 66, max))); return c.map(([l, x, max, k]) => two(l, x, y, z, max, k)).join(''); };
   const say = last ? `${last.what}(${last.day}) ${last.rows.map(([to, at]) => `${bound(to)} ${at}`).join(', ')}` : here ? `${heading(line, next, a)} ${here === '당 역 도 착' ? '당역 도착' : here}` : list.slice(0, 2).map(t => [heading(line, next, t), ...place(path, station, t)].join(' ')).join(', ');
-  return `<div class="lcd w hl" style="--l:${color}"><svg viewBox="0 0 1000 395" role="img" aria-label="${esc(say)}">${top(now)}${last ? final(last) : here ? press(heading(line, next, a), 500, 215, 96, 900, 'y') + press(here, 500, 345, 96, 900, '') : row(a, 215) + row(list[1], 345)}</svg>
+  return `<div class="lcd w hl" style="--l:${color}"><svg viewBox="0 0 1000 395" role="img" aria-label="${esc(say)}">${top(now)}${last ? final(last) : here ? press(heading(line, next, a), 500, ROW[0], 96, 900, 'y') + press(here, 500, ROW[1], 96, 900, '') : row(a, ROW[0]) + row(list[1], ROW[1])}</svg>
 <div class="rail${near.some(n => name(n).length > 6) ? ' two' : ''}"><u>${[-1, 0, 1, 2, 3].map(d => `<s style="left:${9.1 + d * 27.3}%"><svg viewBox="0 0 150 34"><path d="M4 7l11 10-11 10M41 7l11 10-11 10M78 7l11 10-11 10M115 7l11 10-11 10"/></svg></s>`).join('')}</u>${near.map((n, d) => n ? `<span class="${d ? '' : 'me'}" style="left:${x(d)}%">${fold(n, 7)}</span>` : '').join('')}${run.map(r => car(`${line}|${station}|${list.dir}|h`, r.t, r.d, 91, -27.3)).join('')}</div></div>`;
 }
 // 5~8호선의 도착 표시. '전역 출발' 다음은 '당역 도착'이다. 자료는 30초마다 오므로, 도착 예정 시각이 되면 다음 자료를 기다리지 않고 도착으로 바꾼다
