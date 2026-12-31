@@ -58,14 +58,14 @@ export function place(path, station, t) {
   if (/진입$/.test(t.state) && i >= 0 && before) return [`${name(before)}역`, '출발'];
   return at ? [`${name(at)}역`, /출발$/.test(t.state) && t.stops ? '출발' : '도착'] : ['', ''];
 }
-// 2호선만 '○○역 방향'이고, 다른 노선은 행선지를 그대로 적는다. 열차가 닿으면 '당 역 도 착'을 가운데에 크게 띄운다
+// 2호선만 '○○역 방향'이고, 다른 노선은 행선지를 그대로 적는다. 들어오는 중이면 '열차 접근 중', 닿으면 '당 역 도 착'을 가운데에 크게 띄운다
 export const heading = (line, next, t) => line === 1 ? `${name(next)}역 방향` : bound(t.dest);
 export function hall(tt, line, station, list, now, color) {
-  const { path, next } = road(tt, line, station, list.dir, list[0], 5), near = path.slice(0, 4), x = d => 91 - d * 27.3, run = list.map(t => ({ t, d: spot(near, t) })).filter(r => r.d !== null).map(r => ({ ...r, d: r.d % 1 ? Math.ceil(r.d) - .45 : r.d })).reverse(); // 떠난 열차는 역과 역 가운데쯤에 둔다
-  const a = list[0], here = a.stops === 0 && !a.plan && !a.parked && a.state !== '진입';
+  const { path, next } = road(tt, line, station, list.dir, list[0], 5), near = path.slice(0, 4), x = d => 91 - d * 27.3, run = list.map(t => ({ t, d: spot(near, t) })).filter(r => r.d !== null).map(r => ({ ...r, d: r.t.stops === 0 && r.t.state === '진입' ? .3 : r.d % 1 ? Math.ceil(r.d) - .45 : r.d })).reverse(); // 떠난 열차는 역과 역 가운데쯤에 둔다
+  const a = list[0], here = a.stops !== 0 || a.plan || a.parked ? '' : a.state === '진입' ? '열차 접근 중' : '당 역 도 착';
   const row = (t, y) => { if (!t) return ''; const [p, s] = place(path, station, t); return `${two(heading(line, next, t), 215, y, 78, 370, 'y')}${two(p, 610, y, 78, 340, '')}${press(s, 890, y, 78, 170, '')}`; };
-  const say = here ? `${heading(line, next, a)} 당역 도착` : list.slice(0, 2).map(t => [heading(line, next, t), ...place(path, station, t)].join(' ')).join(', ');
-  return `<div class="lcd w hl" style="--l:${color}"><svg viewBox="0 0 1000 395" role="img" aria-label="${esc(say)}">${top(now)}${here ? press(heading(line, next, a), 500, 215, 96, 900, 'y') + press('당 역 도 착', 500, 345, 96, 900, '') : row(a, 215) + row(list[1], 345)}</svg>
+  const say = here ? `${heading(line, next, a)} ${here === '당 역 도 착' ? '당역 도착' : here}` : list.slice(0, 2).map(t => [heading(line, next, t), ...place(path, station, t)].join(' ')).join(', ');
+  return `<div class="lcd w hl" style="--l:${color}"><svg viewBox="0 0 1000 395" role="img" aria-label="${esc(say)}">${top(now)}${here ? press(heading(line, next, a), 500, 215, 96, 900, 'y') + press(here, 500, 345, 96, 900, '') : row(a, 215) + row(list[1], 345)}</svg>
 <div class="rail${near.some(n => name(n).length > 6) ? ' two' : ''}"><u>${[-1, 0, 1, 2, 3].map(d => `<s style="left:${9.1 + d * 27.3}%">››››</s>`).join('')}</u>${near.map((n, d) => n ? `<span class="${d ? '' : 'me'}" style="left:${x(d)}%">${fold(n, 7)}</span>` : '').join('')}${run.map(r => car(`${line}|${station}|${list.dir}|h`, r.t, r.d, 91, -27.3)).join('')}</div></div>`;
 }
 // 5~8호선의 도착 표시. '전역 출발' 다음은 '당역 도착'이다. 자료는 30초마다 오므로, 도착 예정 시각이 되면 다음 자료를 기다리지 않고 도착으로 바꾼다
