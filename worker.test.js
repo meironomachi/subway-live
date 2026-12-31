@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
-import { nextTrains, directionOf, loopName, estimate, named, stopsShort, dayType, midnight, clock } from './public/tt.js';
+import { NIGHT, special, extend, nextTrains, directionOf, loopName, estimate, named, stopsShort, dayType, midnight, clock } from './public/tt.js';
 import { board, boards } from './public/board.js';
 import { sheet, say } from './public/led.js';
 import { trainLink } from './public/train.js';
-import { arrive, hall, place, fold, road, spot, wide, pair } from './public/lcd.js';
+import { arrive, hall, lasts, turn, place, fold, road, spot, wide, pair } from './public/lcd.js';
 import { LRT, lrt, gtx } from './public/lrt.js';
 import { glide, leaving } from './public/glide.js';
 import { distance, dots9, icons, passing, sides, stops3 } from './public/led9.js';
@@ -353,4 +353,24 @@ test('1~4호선 대합실 화면: 2호선만 방향, 나머지는 행선지. 닿
 test('서울교통공사 전광판 문구의 글자가 모두 글꼴에 있다', () => {
   const has = JSON.parse(fs.readFileSync(new URL('tools/chars.json', import.meta.url))), src = fs.readFileSync(new URL('public/lcd.js', import.meta.url), 'utf8').replace(/\/\/.*/g, '');
   for (const f of ['SeoulNamsan-Medium', 'SeoulNamsan-ExtraBold']) assert.deepEqual([...new Set(src.match(/[가-힣]/g))].filter(c => !has[f].includes(c)), []);
+});
+
+test('막차 화면: 모든 행선지를 둘씩 차례로, 짧게', () => {
+  const now = Date.parse('2026-12-30T22:32:00+09:00'), tt = TT.get(1), dir = directionOf(tt, 1, '구로디지털단지', { dest: '성수', way: '신대방방면' }), x = lasts(tt, '구로디지털단지', dir, now);
+  assert.equal(x.day, '평일'); assert.deepEqual(x.rows.slice(0, 2), [['서울대입구', '00:52'], ['삼성', '00:31']]);
+  const seen = new Set(); let on = 0; for (let s = 0; s < 600; s++) { const p = turn(x, now + s * 1e3); if (p) { on++; p.rows.forEach(r => seen.add(r[0])); } }
+  assert.equal(seen.size, x.rows.length); assert.equal(on, 150);
+  const t = (stops, state) => Object.assign([{ dest: '외선순환', at: '대림', way: '', stops, state, eta: null, kind: '', no: '1' }], { dir }), last = { day: x.day, rows: x.rows.slice(0, 2) };
+  assert.match(hall(tt, 1, '구로디지털단지', t(1, ''), now, '#0a0', last), /막차\(평일\) 서울대입구행 00:52, 삼성행 00:31/);
+  assert.match(hall(tt, 1, '구로디지털단지', t(0, '도착'), now, '#0a0', last), /당역 도착/);
+});
+
+test('연말 연장 운행: 그날 밤만 열차를 더하고 뺀다', () => {
+  const night = JSON.parse(fs.readFileSync(new URL('public/tt/night.json', import.meta.url)));
+  assert.equal(night.date, NIGHT);
+  assert.ok(special(Date.parse('2026-12-31T23:00:00+09:00'))); assert.ok(special(Date.parse('2027-01-01T01:30:00+09:00'))); assert.ok(!special(Date.parse('2027-01-01T05:00:00+09:00'))); assert.ok(!special(Date.parse('2026-12-31T03:00:00+09:00')));
+  const tt = extend(TT.get(1), 1, night), now = Date.parse('2027-01-01T00:40:00+09:00'), dir = directionOf(tt, 1, '구로디지털단지', { dest: '성수', way: '신대방방면' });
+  assert.deepEqual(lasts(tt, '구로디지털단지', dir, now).rows.slice(0, 2), [['서울대입구', '02:00'], ['삼성', '01:43']]);
+  for (const l of Object.keys(night.add)) for (const p of night.add[l]) { assert.equal(p.s.length, p.p[0].length); assert.ok(p.p[0].every((x, i, a) => !i || x > a[i - 1])); assert.ok(p.wk[0][0] + p.p[0].at(-1) < 26.4 * 3600); }
+  for (const [l, c] of Object.entries(night.cut)) for (const [i, t0] of c) assert.ok(TT.get(+l).t[i].wk.some(x => x[0] === t0));
 });

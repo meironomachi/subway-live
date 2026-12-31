@@ -6,9 +6,17 @@ export const midnight = ms => Math.floor((ms + KST) / DAY) * DAY - KST;
 export const dayType = mid => { const d = new Date(mid + KST); return d.getUTCDay() % 6 === 0 || HOL.has(d.toISOString().slice(0, 10)) ? 'hol' : 'wk'; };
 export const clock = ms => new Date(ms + KST).toISOString().slice(11, 16);
 export const LOOP = { 1: '성수', 5: '응암' }; // 한 바퀴 돌아온 열차가 그대로 이어 달리는 역
-const files = new Map();
+// 특별 연장 운행일. 그날(새벽 4시까지)만 tt/night.json 의 열차를 더하고 뺀다(tools/night.py). 새 날짜가 생기면 여기와 파일을 함께 바꾼다
+export const NIGHT = '2026-12-31';
+export const special = now => new Date(now - 4 * 3600e3 + KST).toISOString().slice(0, 10) === NIGHT;
+export function extend(tt, l, night) {
+  const cut = new Set((night.cut[l] ?? []).map(String));
+  return { ...tt, t: [...tt.t.map((p, i) => ({ ...p, wk: p.wk.filter(([t0]) => !cut.has(`${i},${t0}`)) })), ...(night.add[l] ?? []).map(p => ({ k: '', ...p }))] };
+}
+const files = new Map(); let night = null;
+const extra = () => night ??= fetch('tt/night.json').then(r => r.ok ? r.json() : null).catch(() => (night = null));
 export function timetable(l) {
-  if (!files.has(l)) files.set(l, fetch(`tt/${l}.json`).then(r => { if (!r.ok) throw new Error(l); return r.json(); }).catch(e => { files.delete(l); throw e; }));
+  if (!files.has(l)) files.set(l, fetch(`tt/${l}.json`).then(r => { if (!r.ok) throw new Error(l); return r.json(); }).then(async tt => { const n = l < 8 && special(Date.now()) ? await extra() : null; return n ? extend(tt, l, n) : tt; }).catch(e => { files.delete(l); throw e; }));
   return files.get(l);
 }
 // 이 역에 다음으로 오는 열차를 방향마다 하나씩. 여기서 끝나는 열차와 표가 따로인 직통열차는 뺀다
