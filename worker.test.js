@@ -329,3 +329,13 @@ test('수인분당선은 청량리까지 이어진다', () => {
   assert.ok(up.length && down.length); assert.ok(up.every(p => p.s.at(-2) === w) && down.every(p => p.s[1] === w));
   assert.equal(directionOf(tt, 11, '왕십리', { dest: '청량리', way: '청량리방면' }), String(up[0].w)); assert.equal(directionOf(tt, 11, '청량리', { dest: '고색', way: '왕십리방면' }), String(down[0].w));
 });
+
+test('경춘선은 청량리와 광운대까지 이어진다', () => {
+  const tt = TT.get(10), W = { 청량리: '회기', 광운대: '상봉' };
+  for (const [k, next] of Object.entries(W)) {
+    assert.ok(DATA.stations[k].some(([l]) => l === 10), k);
+    const q = tt.n.indexOf(k), up = tt.t.filter(p => p.s.at(-1) === q), down = tt.t.filter(p => p.s[0] === q);
+    assert.ok(up.length && down.length); assert.ok(up.every(p => p.w === 1 && tt.n[p.s.at(-2)] === next) && down.every(p => p.w === 0 && tt.n[p.s[1]] === next));
+    assert.equal(directionOf(tt, 10, '상봉', { dest: k, way: next + '방면' }), '1');
+  }
+});

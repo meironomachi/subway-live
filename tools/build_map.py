@@ -87,6 +87,8 @@ def shift(pts,o):  # 꺾은선을 오른쪽으로 o 만큼
             q=1+ns[0][0]*ns[1][0]+ns[0][1]*ns[1][1]; n=((ns[0][0]+ns[1][0])/q,(ns[0][1]+ns[1][1])/q)
         out.append((p[0]+n[0]*o,p[1]+n[1]*o))
     return out
+def cross(a,b,c,d):  # 직선 ab와 cd가 만나는 점
+    r=(b[0]-a[0],b[1]-a[1]); q=(d[0]-c[0],d[1]-c[1]); t=((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/(r[0]*q[1]-r[1]*q[0]); return a[0]+t*r[0],a[1]+t*r[1]
 def clean(v):
     o=[v[0]]
     for p in v[1:]:
@@ -106,8 +108,10 @@ def path(v,r=13):
 paths=[]; segs=[]
 ordr=sorted(range(len(P)),key=lambda i:(P[i][0]==1,))  # 2호선은 맨 위에
 for i in ordr:
-    it=LAY[i]; names=[n for n,_ in it]; v=[]; cuts=sorted((sorted((names.index(a),names.index(b))),o) for k,a,b,o in OFF if k==i); k=0
-    for (a,b),o in cuts: v+=[p for _,p in it[k:a+1]]+shift(clean([p for _,p in it[a:b+1]]),o); k=b
+    it=LAY[i]; names=[n for n,_ in it]; v=[]; cuts=sorted((sorted((names.index(a),names.index(b))),o,e) for k,a,b,o,*e in OFF if k==i); k=0
+    for (a,b),o,e in cuts:
+        w=shift(clean([p for _,p in it[a:b+1]]),o); v+=[p for _,p in it[k:a+1]]+w; k=b
+        if e: v.append(cross(w[-2],w[-1],it[b+1][1],it[b+2][1])); k=b+2  # 역을 지나 다음 꺾이는 곳까지 어긋난 채로 간다
     v+=[p for _,p in it[k:]]; d,vv=path(v,4 if P[i][0]==1 else 13); paths.append(f'<path d="{d}" stroke="{P[i][1]}" stroke-width="{P[i][2]:g}" data-l="{P[i][0]}"/>'); segs+=zip(vv,vv[1:])
 # --- 역 이름 자리: 선·역·다른 이름과 덜 겹치는 곳 ---
 random.seed(3); names=list(pos)
