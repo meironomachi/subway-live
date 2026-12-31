@@ -81,7 +81,7 @@ function shownTrains(l, now) {
 const boardsBox = $('boards'), WIDE = matchMedia('(min-width:1000px)'), blocks = new Map(); let led = localStorage.getItem('led') === '1', font = null, ledTimer = 0, shownHead = '', shownMain = '', opened = 0, pending = false;
 const dock = () => (WIDE.matches ? document.body : info).append(boardsBox); dock(); WIDE.onchange = () => { dock(); if (cur) render(); };
 const getFont = () => { if (font === null) { font = 0; Promise.all(['led.json', 'led9.json', 'en.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(f => { font = f; render(); }).catch(() => { font = null; }); } return font; };
-let inside = false; try { inside = localStorage.getItem('hall') === '1'; } catch {} // 1~4호선: 승강장 화면 대신 대합실 화면
+let inside = false; try { inside = localStorage.getItem('hall') === '1'; } catch {} // 2~4호선: 승강장 화면 대신 대합실 화면. 1호선은 안내판이 교체 전이라 두지 않는다
 boardsBox.onclick = e => { const b = e.target.closest('.sw button'); if (!b) return; inside = b.dataset.h === '1'; try { localStorage.setItem('hall', inside ? '1' : '0'); } catch {} render(); };
 $('rows').onclick = e => { if (!e.target.closest('.ledb')) return; led = !led; try { localStorage.setItem('led', led ? '1' : '0'); } catch {} render(); };
 function light() {
@@ -101,7 +101,7 @@ function oneBoard([l, op], now) {
   }
   if (metro) for (const s of sheets) { s.dir = s.d ?? directionOf(tt, l, cur, s[0]) ?? ''; s.down = s.some(t => t.dir === '하행') || s[0].plan && !sheets.some(x => x.some(t => t.dir === '하행')) && s === sheets.at(-1); if (l === 1) s.forEach((t, i) => { if (t.dest === '성수' && !t.plan) s[i] = { ...t, dest: loopName(tt, cur, t, now) }; }); }
   if (!sheets.length) return null; const color = DATA.lines[l][1];
-  const html = tram ? lrt(l, tt, cur, sheets, now) : metro ? l < 4 ? `<div class="sw"><button data-h="0" aria-pressed="${!inside}">승강장</button><button data-h="1" aria-pressed="${inside}">대합실</button></div>${sheets.map(s => inside ? hall(tt, l, cur, s, now, color) : wide(tt, l, cur, s, now, color, font[2])).join('')}` : pair(tt, l, cur, sheets, now, color)
+  const html = tram ? lrt(l, tt, cur, sheets, now) : metro ? l < 4 ? `${l ? `<div class="sw"><button data-h="0" aria-pressed="${!inside}">승강장</button><button data-h="1" aria-pressed="${inside}">대합실</button></div>` : ''}${sheets.map(s => l && inside ? hall(tt, l, cur, s, now, color) : wide(tt, l, cur, s, now, color, font[2])).join('')}` : pair(tt, l, cur, sheets, now, color)
     : l === 8 ? sheets.map(s => `<div class="led9"><canvas class="led" role="img" aria-label="${esc(say9(s))}"></canvas><p>${stops3(tt, s.w, cur).map(n => `<span>${esc(label(n))}</span>`).join('')}</p></div>`).join('') : sheets.map(s => `<canvas class="led" role="img" aria-label="${esc(say(s))}"></canvas>`).join('');
   return { sheets, html };
 }
