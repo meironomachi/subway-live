@@ -349,3 +349,8 @@ test('1~4호선 대합실 화면: 2호선만 방향, 나머지는 행선지. 닿
   assert.equal(say(3, '한성대입구', d4, t(3, '사당', '성신여대입구', 1, '전역 진입'), t(3, '오이도', '성신여대입구', 1, '전역 도착')), '사당행 길음역 출발, 오이도행 성신여대입구역 도착');
   assert.deepEqual(place(['한성대입구', '성신여대입구'], '한성대입구', t(3, '사당', '한성대입구', 0, '진입')), ['성신여대입구역', '출발']);
 });
+
+test('서울교통공사 전광판 문구의 글자가 모두 글꼴에 있다', () => {
+  const has = JSON.parse(fs.readFileSync(new URL('tools/chars.json', import.meta.url))), src = fs.readFileSync(new URL('public/lcd.js', import.meta.url), 'utf8').replace(/\/\/.*/g, '');
+  for (const f of ['SeoulNamsan-Medium', 'SeoulNamsan-ExtraBold']) assert.deepEqual([...new Set(src.match(/[가-힣]/g))].filter(c => !has[f].includes(c)), []);
+});
