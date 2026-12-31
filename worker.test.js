@@ -364,6 +364,7 @@ test('막차 화면: 모든 행선지를 둘씩 차례로, 짧게', () => {
   const t = (stops, state) => Object.assign([{ dest: '외선순환', at: '대림', way: '', stops, state, eta: null, kind: '', no: '1' }], { dir }), last = { day: x.day, rows: x.rows.slice(0, 2) };
   assert.match(hall(tt, 1, '구로디지털단지', t(1, ''), now, '#0a0', last), /막차\(평일\) 서울대입구행 00:52, 삼성행 00:31/);
   assert.match(hall(tt, 1, '구로디지털단지', t(0, '도착'), now, '#0a0', last), /당역 도착/);
+  assert.match(hall(tt, 1, '구로디지털단지', t(1, '전역 도착'), now, '#0a0', last), /막차/); for (const [n, st] of [[1, '전역 출발'], [0, '진입']]) assert.doesNotMatch(hall(tt, 1, '구로디지털단지', t(n, st), now, '#0a0', last), /막차/);
 });
 
 test('연말 연장 운행: 그날 밤만 열차를 더하고 뺀다', () => {

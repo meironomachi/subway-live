@@ -1,3 +1,4 @@
+import { patch } from './patch.js';
 import { berth, settle as arrived } from './berth.js';
 import { close, NOAPI, when, where, rows, length } from './format.js';
 import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
@@ -116,7 +117,7 @@ function renderBoards(now, l) {
   got.forEach(([[k, op], { sheets, html }], i) => {
     let b = blocks.get(k); if (!b) { b = { el: document.createElement('div'), html: '' }; blocks.set(k, b); }
     b.sheets = sheets; b.k = cur; b.el.className = `l ${op}`; b.el.style.setProperty('--c', DATA.lines[k][1]);
-    const all = `${WIDE.matches && ls.length > 1 ? `<h3><i></i>${esc(DATA.lines[k][0])}</h3>` : ''}${html}`; if (b.html !== all) { b.html = all; b.el.style.setProperty('--t', `-${Date.now() % 3000}ms`); b.el.innerHTML = all; }
+    const all = `${WIDE.matches && ls.length > 1 ? `<h3><i></i>${esc(DATA.lines[k][0])}</h3>` : ''}${html}`; if (b.html !== all) { b.html = all; patch(b.el, all); }
     if (boardsBox.children[i] !== b.el) boardsBox.insertBefore(b.el, boardsBox.children[i] ?? null);
   });
   boardsBox.hidden = !got.length; info.classList.toggle('lit', !!got.length && !WIDE.matches); if (got.length) light();
@@ -135,7 +136,7 @@ function render() {
   const rail = trainLink(cur), head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span><div class="go">${rail ? `<a href="${rail}">기차</a>` : ''}${hasBoard([l, op]) ? '<button class="ledb">전광판</button>' : ''}</div></h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
   if (shownHead !== head) { shownHead = head; $('rows').innerHTML = head; shownMain = ''; }
   $('rows').querySelector('.ledb')?.setAttribute('aria-pressed', led);
-  if (shownMain !== main) { shownMain = main; $('body').innerHTML = main; }
+  if (shownMain !== main) { shownMain = main; patch($('body'), main); }
   renderBoards(now, l); ease();
   $('when').className = DEMO ? 'demo' : '';
   $('when').textContent = DEMO ? '예시입니다. 실제 운행 정보가 아닙니다.' : plan ? '시간표 기준' : g.length && isFinite(asked) ? new Date(asked).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' 기준' : '';

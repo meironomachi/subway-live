@@ -84,7 +84,7 @@ const final = ({ day, rows }) => {
 export function hall(tt, line, station, list, now, color, last = turn(lasts(tt, station, list.dir, now), now)) {
   const { path, next } = road(tt, line, station, list.dir, list[0], 5), near = path.slice(0, 4), x = d => 91 - d * 27.3, run = list.map(t => ({ t, d: spot(near, t) })).filter(r => r.d !== null).map(r => ({ ...r, d: r.t.stops === 0 && r.t.state === '진입' ? .3 : r.d % 1 ? Math.ceil(r.d) - .45 : r.d })).reverse(); // 떠난 열차는 역과 역 가운데쯤에 둔다
   const a = list[0], here = a.stops !== 0 || a.plan || a.parked ? '' : a.state === '진입' ? '열차 접근 중' : '당 역 도 착';
-  if (here) last = null; // 열차가 들어오거나 닿았으면 막차보다 먼저 알린다
+  if (here || !a.plan && !a.parked && a.stops === 1 && a.state === '전역 출발') last = null; // 전역을 떠난 때부터는 막차를 띄우지 않고 열차만 알린다
   // 한 줄 안에서는 글자 크기를 같게 한다
   const row = (t, y) => { if (!t) return ''; const [p, s] = place(path, station, t), c = [[split(heading(line, next, t)), 212, 385, 'y'], [split(p), 610, 350, ''], [[s], 893, 180, '']], z = Math.min(...c.map(([l, , max]) => l.length > 1 ? Math.min(...l.map(v => fit(v, 53, max))) / .8 : fit(l[0], 66, max))); return c.map(([l, x, max, k]) => two(l, x, y, z, max, k)).join(''); };
   const say = last ? `막차(${last.day}) ${last.rows.map(([to, at]) => `${bound(to)} ${at}`).join(', ')}` : here ? `${heading(line, next, a)} ${here === '당 역 도 착' ? '당역 도착' : here}` : list.slice(0, 2).map(t => [heading(line, next, t), ...place(path, station, t)].join(' ')).join(', ');
