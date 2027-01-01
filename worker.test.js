@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import DATA from './public/stations.json' with { type: 'json' };
 import { arrivals, toTrain, ALIAS, LINE } from './worker.js';
-import { NIGHT, special, extend, nextTrains, directionOf, loopName, estimate, named, stopsShort, dayType, midnight, clock } from './public/tt.js';
+import { sign, NIGHT, special, extend, nextTrains, directionOf, loopName, estimate, named, stopsShort, dayType, midnight, clock } from './public/tt.js';
 import { berth, settle, HOLD, COME } from './public/berth.js';
 import { board, boards } from './public/board.js';
 import { sheet, say } from './public/led.js';
@@ -392,4 +392,11 @@ test('첫차 화면: 이른 것부터, 낮 12시가 지나면 다음 날 첫차'
   const a = at('2026-12-30T09:00:00'); assert.equal(a.what, '첫차'); assert.equal(a.day, '평일'); assert.ok(a.rows.length); assert.deepEqual(a.rows.map(r => r[1]), a.rows.map(r => r[1]).sort()); assert.ok(a.rows.every(r => r[1] >= '05:00' && r[1] < '10:00'));
   assert.equal(at('2026-12-31T23:00:00').day, '주말'); assert.equal(at('2027-01-01T01:30:00').day, '주말'); assert.equal(at('2027-01-03T20:00:00').day, '평일');
   const l = lasts(tt, '한성대입구', dir, Date.parse('2026-12-30T22:00:00+09:00')), seen = new Set(); for (let s = 0; s < 1200; s++) { const p = turn([l, a], s * 1e3); if (p) seen.add(p.what); } assert.deepEqual([...seen].sort(), ['막차', '첫차']);
+});
+
+test('4호선에서는 총신대입구(이수), 7호선에서는 이수', () => {
+  const now = Date.parse('2027-01-02T12:00:00+09:00'), t = (line, at, stops) => ({ line, dir: '하행', dest: '오이도', at, way: '사당방면', stops, state: '', eta: now + 3e5, kind: '', no: '1' }), tt = TT.get(3);
+  const at = (k, a) => { const d = directionOf(tt, 3, k, t(3, a, 1)), l = Object.assign([t(3, a, 1)], { dir: d }); return [hall(tt, 3, k, l, now, '#0a0', null), wide(tt, 3, k, l, now, '#0a0', { '총신대입구(이수)': 'Chongshin Univ.(Isu)' })]; };
+  const [h, w] = at('이수', '동작'); assert.match(h, /총신대입구<br>\(이수\)/); assert.match(w, /총신대입구<br>\(이수\)<small>Chongshin Univ\.\(Isu\)/);
+  assert.match(at('사당', '이수')[0], />총신대입구<.*>\(이수\)역</s); assert.equal(sign('이수', 6), '이수'); assert.equal(sign('이수', 3), '총신대입구(이수)'); assert.equal(sign('양평|5', 4), '양평');
 });
