@@ -1,9 +1,9 @@
 // 서울교통공사 승강장 화면. 1~4호선은 방향마다 한 장, 5~8호선은 두 방향을 한 장에 담는다
-import { LOOP, bound, clock, dayType, midnight, sign } from './tt.js';
+import { LOOP, bound, clock, dayType, midnight } from './tt.js';
 import { glide, id } from './glide.js';
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), name = k => sign(k, on); let on = 0; // on: 지금 그리는 노선
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), name = k => k.split('|')[0];
 // 긴 역명은 뜻이 끊기는 곳에서 줄을 바꾼다
-const CUT = /^(동대문역사|디지털|구로|가산|부천|성신여대|정부과천|월드컵|어린이|신대방|총신대입구|장자호수|암사역사|남한산성)(문화공원|미디어시티|디지털단지|종합운동장|입구|청사|경기장|대공원|삼거리|공원|\(이수\))$/;
+const CUT = /^(동대문역사|디지털|구로|가산|부천|성신여대|정부과천|월드컵|어린이|신대방|장자호수|암사역사|남한산성)(문화공원|미디어시티|디지털단지|종합운동장|입구|청사|경기장|대공원|삼거리|공원)$/;
 export const fold = (k, from = 6) => { const n = name(k), m = n.length >= from && n.match(CUT); return m ? `${esc(m[1])}<br>${esc(m[2])}` : esc(n); };
 // 이 역으로 오는 길. path[0]이 이 역, path[1]이 바로 앞 역. next는 다음 역
 export function road(tt, line, station, dir, t, far = 3) {
@@ -36,7 +36,6 @@ export function drive(root, now) { let run = false; for (const c of root.querySe
 const tag = t => `<b>${esc(bound(t.dest))}</b><i>${esc(t.no || (t.kind || '일반'))}</i>`;
 // 1~4호선. EN은 역 이름 -> 로마자
 export function wide(tt, line, station, list, now, color, EN) {
-  on = line;
   const [a, b] = list, { path, next } = road(tt, line, station, list.dir, a), kind = t => line === 0 || line === 3 ? `<em${t.kind ? ' class="x"' : ''}>${esc(t.kind || '일반')}</em>` : '', to = t => `<b>${esc(bound(t.dest))}</b>`;
   // 문구는 '○○행 열차 / 전역 출발'과 '당역 도착' 둘. 들어오는 중이면 아직 '전역 출발'이다(코레일 전광판과 같다)
   const here = a.stops === 0 && !a.plan && !a.parked, first = here && a.state !== '진입' ? [' 열차', '당역 도착'] : here || a.stops === 1 && a.state === '전역 출발' ? [' 열차', '전역 출발'] : ['', `${wait(a, now)} 도착 예정`];
@@ -91,7 +90,6 @@ const final = ({ what, day, rows }) => {
   }).join('');
 };
 export function hall(tt, line, station, list, now, color, last = turn([lasts(tt, station, list.dir, now), firsts(tt, station, list.dir, now)], now)) {
-  on = line;
   const { path, next } = road(tt, line, station, list.dir, list[0], 5), near = path.slice(0, 4), x = d => 91 - d * 27.3, run = list.map(t => ({ t, d: spot(near, t) })).filter(r => r.d !== null).map(r => ({ ...r, d: r.t.stops === 0 && r.t.state === '진입' ? .3 : r.d % 1 ? Math.ceil(r.d) - .45 : r.d })).reverse(); // 떠난 열차는 역과 역 가운데쯤에 둔다
   const a = list[0], here = a.stops !== 0 || a.plan || a.parked ? '' : a.state === '진입' ? '열차 접근 중' : '당 역 도 착';
   if (here || !a.plan && !a.parked && a.stops === 1 && a.state === '전역 출발') last = null; // 전역을 떠난 때부터는 막차를 띄우지 않고 열차만 알린다
@@ -111,7 +109,6 @@ export function arrive(t, prev, now) {
 }
 // 5~8호선. 왼쪽 칸은 왼쪽에서 오는 열차, 오른쪽 칸은 오른쪽에서 오는 열차
 export function pair(tt, line, station, lists, now, color) {
-  on = line;
   lists = lists.map(l => { const prev = road(tt, line, station, l.dir, l[0], 1).path[1], r = l.map(t => prev && t.stops === 1 && t.at === station ? { ...t, at: prev } : t), a = r.map(t => arrive(t, prev, now)).filter(Boolean); return Object.assign(a.length ? a : r, { dir: l.dir, down: l.down }); });
   const down = lists.find(l => l.down) ?? null, up = lists.find(l => l !== down) ?? null, R = l => l ? road(tt, line, station, l.dir, l[0], 1) : null, rd = R(down), ru = R(up);
   const k = new Date(now + 9 * 3600e3), date = `${k.getUTCMonth() + 1}.${k.getUTCDate()}.(${'일월화수목금토'[k.getUTCDay()]})`;

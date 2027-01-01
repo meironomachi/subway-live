@@ -1,7 +1,7 @@
 import { patch } from './patch.js';
 import { berth, settle as arrived } from './berth.js';
 import { close, NOAPI, when, where, rows, length } from './format.js';
-import { timetable, clock, bound, LOOP, directionOf, loopName, sign, ISU } from './tt.js';
+import { timetable, clock, bound, LOOP, directionOf, loopName } from './tt.js';
 import { board, boards } from './board.js';
 import { paint, say } from './led.js';
 import { hall, drive, wide, pair } from './lcd.js';
@@ -133,7 +133,7 @@ function render() {
   const body = g.length ? `<table>${g.map(t => `<tr><td>${esc(bound(t.dest))}${(l === 1 || LOOP[l] === cur) && (t.next || t.way) ? `<small>${esc(t.next ? t.next + ' 방면' : t.way.replace(/방면$/, ' 방면'))}</small>` : ''}${t.kind ? `<small class="ex">${esc(t.kind)}</small>` : ''}${t.last ? '<small class="last">막차</small>' : ''}${t.plan && !plan ? '<small>시간표</small>' : ''}</td><td>${when(t, now) === '곧 도착' ? `<span class="soon"><i style="animation-delay:-${Date.now() % 1600}ms"></i>곧 도착</span>` : esc(when(t, now))}</td><td>${esc(where(t, now))}</td></tr>`).join('')}</table>`
     : `<p${wait ? ' class="wait"' : ''}>${wait ? '불러오는 중' : l === 20 ? '시간표가 공개되지 않은 노선입니다. 시간대에 따라 4~10분 간격으로 다닙니다.' : '들어오는 열차 정보가 없습니다.'}</p>`;
   // 제목 줄은 바뀔 때만 다시 그린다. 매초 다시 그리면 누르는 사이에 단추가 사라진다
-  const rail = trainLink(cur), head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(sign(cur, l))}역</span><div class="go">${rail ? `<a href="${rail}">기차</a>` : ''}${hasBoard([l, op]) ? '<button class="ledb">전광판</button>' : ''}</div></h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
+  const rail = trainLink(cur), head = `<div class="l ${op}" style="--c:${DATA.lines[l][1]}"><h2><i></i><span>${esc(DATA.lines[l][0])} ${esc(label(cur))}역</span><div class="go">${rail ? `<a href="${rail}">기차</a>` : ''}${hasBoard([l, op]) ? '<button class="ledb">전광판</button>' : ''}</div></h2><div id="body"></div></div>`, main = `${body}${note && live ? `<p class="why">${esc(note)}</p>` : ''}`;
   if (shownHead !== head) { shownHead = head; $('rows').innerHTML = head; shownMain = ''; }
   $('rows').querySelector('.ledb')?.setAttribute('aria-pressed', led);
   if (shownMain !== main) { shownMain = main; patch($('body'), main); }
@@ -234,7 +234,7 @@ async function runWay() {
 }
 function listWay() {
   const tab = (r, i) => `<button data-i="${i}" aria-pressed="${i === chosen}">${i ? '환승 적은 길' : '빠른 길'} <b>${r.legs.some(l => l.est) ? '약 ' : ''}${length(r.arr - r.dep)}</b></button>`, r = routes[chosen];
-  $('wr').innerHTML = `${routes.length > 1 ? `<div class="alt">${routes.map(tab).join('')}</div>` : ''}<h2>${clock(r.dep)} 출발, ${clock(r.arr)} 도착</h2><p>${r.legs.some(l => l.est) ? '약 ' : ''}${length(r.arr - r.dep)}, ${r.xfers ? `환승 ${r.xfers}번` : '환승 없음'}</p><ol>${r.legs.map(l => `<li>${badge(l.line)}<div><p><b>${esc(sign(l.stops[0], l.line))}</b><time>${clock(l.dep)}</time></p><p class="m"><span>${esc(bound(l.dest))}${l.kind ? ` <span class="ex">${esc(l.kind)}</span>` : ''}, ${l.stops.length - 1}개 역</span></p><p><b>${esc(sign(l.stops.at(-1), l.line))}</b><time>${clock(l.arr)}</time></p></div></li>`).join('')}</ol>${r.legs.some(l => l.est) ? '<p class="why">용인에버라인은 시간표가 공개되지 않아 어림한 시각입니다.</p>' : ''}<p class="why">시간표 기준입니다. GTX-A와 공항철도 직통열차는 넣지 않았습니다.</p>`;
+  $('wr').innerHTML = `${routes.length > 1 ? `<div class="alt">${routes.map(tab).join('')}</div>` : ''}<h2>${clock(r.dep)} 출발, ${clock(r.arr)} 도착</h2><p>${r.legs.some(l => l.est) ? '약 ' : ''}${length(r.arr - r.dep)}, ${r.xfers ? `환승 ${r.xfers}번` : '환승 없음'}</p><ol>${r.legs.map(l => `<li>${badge(l.line)}<div><p><b>${esc(label(l.stops[0]))}</b><time>${clock(l.dep)}</time></p><p class="m"><span>${esc(bound(l.dest))}${l.kind ? ` <span class="ex">${esc(l.kind)}</span>` : ''}, ${l.stops.length - 1}개 역</span></p><p><b>${esc(label(l.stops.at(-1)))}</b><time>${clock(l.arr)}</time></p></div></li>`).join('')}</ol>${r.legs.some(l => l.est) ? '<p class="why">용인에버라인은 시간표가 공개되지 않아 어림한 시각입니다.</p>' : ''}<p class="why">시간표 기준입니다. GTX-A와 공항철도 직통열차는 넣지 않았습니다.</p>`;
 }
 $('wr').onclick = e => { const b = e.target.closest('.alt button'); if (b) { chosen = +b.dataset.i; listWay(); drawWay(routes[chosen]); $('wr').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } };
 // 노선도의 선을 따라 역과 역 사이를 잘라 낸다
@@ -280,10 +280,10 @@ $('home').onclick = () => { if (!svg) return; if (cur) shut(); shutWay(); q.valu
 const q = $('q'), hits = $('hits'); let sel = 0, found = [];
 function search() {
   const v = q.value.trim().replace(/(.)역$/, '$1'); sel = 0;
-  found = v ? pts.map(p => p.k).filter(k => k.includes(v) || k === '이수' && ISU.includes(v)).sort((a, b) => (label(a) !== v) - (label(b) !== v) || !a.startsWith(v) - !b.startsWith(v) || a.localeCompare(b, 'ko')).slice(0, 8) : [];
+  found = v ? pts.map(p => p.k).filter(k => k.includes(v)).sort((a, b) => (label(a) !== v) - (label(b) !== v) || !a.startsWith(v) - !b.startsWith(v) || a.localeCompare(b, 'ko')).slice(0, 8) : [];
   hits.hidden = !v; q.setAttribute('aria-expanded', !!v); list();
 }
-function list() { hits.innerHTML = found.length ? found.map((k, i) => `<li role="option" aria-selected="${i === sel}"><button tabindex="-1" data-k="${esc(k)}">${esc(k === '이수' ? ISU : label(k))}<small>${DATA.stations[k].map(([l]) => esc(DATA.lines[l][0])).join(', ')}</small></button></li>`).join('') : '<li style="padding:10px 12px">찾는 역이 없습니다.</li>'; }
+function list() { hits.innerHTML = found.length ? found.map((k, i) => `<li role="option" aria-selected="${i === sel}"><button tabindex="-1" data-k="${esc(k)}">${esc(label(k))}<small>${DATA.stations[k].map(([l]) => esc(DATA.lines[l][0])).join(', ')}</small></button></li>`).join('') : '<li style="padding:10px 12px">찾는 역이 없습니다.</li>'; }
 function go(k) { q.value = ''; search(); q.blur(); open(k, true); }
 q.addEventListener('input', () => DATA && search());
 q.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter' && found[sel]) go(found[sel]); else if (e.key === 'Escape') { q.value = ''; search(); } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && found.length) { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length; list(); } });
@@ -295,7 +295,7 @@ try {
   const [m, d] = await Promise.all([get('map.svg').then(r => r.text()), get('stations.json').then(r => r.json())]);
   DATA = d; stage.innerHTML = m; svg = stage.querySelector('svg'); svg.style.setProperty('--p', PAD * 100 + '%'); all = svg.getAttribute('viewBox').split(' ').map(Number);
   pts = [...svg.querySelectorAll('.st circle')].map(c => ({ k: c.dataset.k, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r') }));
-  for (const p of pts) NAMES.set(shown(p.k), p.k); NAMES.set(ISU, '이수').set('총신대입구', '이수'); $('names').innerHTML = pts.map(p => `<option value="${esc(shown(p.k))}">`).join('');
+  for (const p of pts) NAMES.set(shown(p.k), p.k); $('names').innerHTML = pts.map(p => `<option value="${esc(shown(p.k))}">`).join('');
   for (const f of ['500 18px Namsan', '800 18px Namsan', '500 18px Korail', '800 18px Korail', '18px Jihacheol']) document.fonts.load(f, '가'); // 노선을 바꿀 때 글꼴이 늦게 바뀌지 않게
   home();
   const k = decodeURIComponent(location.hash.slice(1)); if (k) open(k, true);

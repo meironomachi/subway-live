@@ -170,7 +170,7 @@ for n in sorted(names,key=lambda n:list(R).index(n)):
     o.append('<circle'+(' class="x"' if len(l)>1 else f' stroke="{LINES[l[0]][1]}"')+f' cx="{x:.1f}" cy="{y:.1f}" r="{R[n]:g}" {t} data-l="{" ".join(map(str,l))}"/>')
 o.append('</g><g class="lbl">')
 for n in names:
-    x,y,a=C[n][ch[n]][1]; o.append(f'<text class="{"i" if len(LS[n])>1 else "r"}" x="{x:.1f}" y="{y:.1f}" text-anchor="{a}" data-k="{n}">{"총신대입구(이수)" if n=="이수" else n.split("|")[0]}</text>')
+    x,y,a=C[n][ch[n]][1]; o.append(f'<text class="{"i" if len(LS[n])>1 else "r"}" x="{x:.1f}" y="{y:.1f}" text-anchor="{a}" data-k="{n}">{n.split("|")[0]}</text>')
 o.append('</g></svg>'); open(f'{OUT}/map.svg','w').write('\n'.join(o))
 def op(n,k):
     o=next((s['op'] for s in SIGNS.get(n.split('|')[0],[]) if s['l']==LINES[k][0]),'etc')
